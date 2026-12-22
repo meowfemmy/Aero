@@ -128,6 +128,13 @@ local function deserializeValue(v)
     return v
 end
 
+function Library:_applyTheme(nameOrTable)
+    if type(nameOrTable) == "string" then
+        self.ThemeName = nameOrTable
+    end
+    return self:SetTheme(nameOrTable)
+end
+
 function Library:SetTheme(nameOrTable)
     local t = type(nameOrTable)=="string" and self.Themes[nameOrTable] or nameOrTable
     if type(t) ~= "table" then return end
