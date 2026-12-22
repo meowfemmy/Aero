@@ -2,7 +2,7 @@
 -- Ejemplo completo de la librería Aero
 -- Repo: https://github.com/meowfemmy/Aero
 
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua?t=" .. tostring(tick())))()
 
 Library:SetConfigFolder("AeroConfig")
 
