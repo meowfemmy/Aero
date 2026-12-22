@@ -1,23 +1,26 @@
--- Spectra UI Library (v2) - single-file, executor-friendly, Linoria/Obsidian-style API
--- Author: Spectra UI | Designed for ease of use + completeness
+﻿-- Aero UI Library (v2) - single-file, executor-friendly, Linoria/Obsidian-style API
+-- Author: Aero | Polished, easy-to-use UI library for Roblox
 
 local Library = {
-    Version = "2.0.0",
+    Version = "2.1.0",
     Flags = {},
     Options = {},
     Theme = {
-        Accent = Color3.fromRGB(138, 100, 255),
-        Background = Color3.fromRGB(16, 16, 20),
-        Surface = Color3.fromRGB(24, 24, 30),
-        Surface2 = Color3.fromRGB(32, 32, 40),
-        Outline = Color3.fromRGB(52, 52, 64),
-        Text = Color3.fromRGB(235, 235, 240),
-        Muted = Color3.fromRGB(150, 150, 160),
-        Danger = Color3.fromRGB(255, 90, 90),
-        Success = Color3.fromRGB(90, 220, 140),
+        Accent = Color3.fromRGB(112, 140, 255),
+        AccentDark = Color3.fromRGB(86, 110, 220),
+        Background = Color3.fromRGB(14, 15, 20),
+        Surface = Color3.fromRGB(22, 24, 31),
+        Surface2 = Color3.fromRGB(30, 33, 42),
+        Section = Color3.fromRGB(26, 28, 36),
+        Element = Color3.fromRGB(20, 22, 29),
+        Outline = Color3.fromRGB(48, 52, 66),
+        Text = Color3.fromRGB(240, 242, 248),
+        Muted = Color3.fromRGB(145, 152, 170),
+        Danger = Color3.fromRGB(255, 98, 98),
+        Success = Color3.fromRGB(92, 214, 146),
     },
     Themes = {},
-    ConfigFolder = "SpectraUI",
+    ConfigFolder = "Aero",
     ConfigExtension = ".json",
     Registry = {}, -- {option}
     _connections = {},
@@ -40,23 +43,55 @@ local CoreGui = game:GetService("CoreGui")
 local TextService = game:GetService("TextService")
 local LP = Players.LocalPlayer
 
-Library.Themes.Dark = {
-    Accent = Color3.fromRGB(138, 100, 255), Background = Color3.fromRGB(16, 16, 20), Surface = Color3.fromRGB(24, 24, 30),
-    Surface2 = Color3.fromRGB(32, 32, 40), Outline = Color3.fromRGB(52, 52, 64), Text = Color3.fromRGB(235, 235, 240),
-    Muted = Color3.fromRGB(150, 150, 160), Danger = Color3.fromRGB(255, 90, 90), Success = Color3.fromRGB(90, 220, 140),
-}
-Library.Themes.Ocean = {
-    Accent = Color3.fromRGB(80, 170, 255), Background = Color3.fromRGB(14, 18, 24), Surface = Color3.fromRGB(20, 28, 36),
-    Surface2 = Color3.fromRGB(28, 38, 50), Outline = Color3.fromRGB(50, 70, 90), Text = Color3.fromRGB(230, 240, 250),
+local function fillTheme(t)
+    local d = Library.Theme
+    t.Accent = t.Accent or d.Accent
+    t.AccentDark = t.AccentDark or t.Accent
+    t.Background = t.Background or d.Background
+    t.Surface = t.Surface or d.Surface
+    t.Surface2 = t.Surface2 or d.Surface2
+    t.Section = t.Section or t.Surface2 or d.Section
+    t.SectionHeader = t.SectionHeader or t.Surface or d.SectionHeader or d.Surface
+    t.Element = t.Element or t.Background or d.Element
+    t.ElementHover = t.ElementHover or t.Surface2 or d.ElementHover or d.Surface2
+    t.Outline = t.Outline or d.Outline
+    t.Text = t.Text or d.Text
+    t.Muted = t.Muted or d.Muted
+    t.Danger = t.Danger or d.Danger
+    t.Success = t.Success or d.Success
+    return t
+end
+
+Library.Themes.Dark = fillTheme({
+    Accent = Color3.fromRGB(112, 140, 255), AccentDark = Color3.fromRGB(86, 110, 220),
+    Background = Color3.fromRGB(14, 15, 20), Surface = Color3.fromRGB(22, 24, 31), Surface2 = Color3.fromRGB(30, 33, 42),
+    Section = Color3.fromRGB(26, 28, 36), SectionHeader = Color3.fromRGB(20, 22, 28),
+    Element = Color3.fromRGB(20, 22, 29), ElementHover = Color3.fromRGB(36, 40, 52),
+    Outline = Color3.fromRGB(48, 52, 66), Text = Color3.fromRGB(240, 242, 248),
+    Muted = Color3.fromRGB(145, 152, 170), Danger = Color3.fromRGB(255, 98, 98), Success = Color3.fromRGB(92, 214, 146),
+})
+Library.Themes.Ocean = fillTheme({
+    Accent = Color3.fromRGB(80, 170, 255), AccentDark = Color3.fromRGB(60, 130, 220),
+    Background = Color3.fromRGB(12, 16, 22), Surface = Color3.fromRGB(18, 24, 32), Surface2 = Color3.fromRGB(24, 34, 46),
+    Section = Color3.fromRGB(20, 28, 38), SectionHeader = Color3.fromRGB(16, 22, 30),
+    Element = Color3.fromRGB(16, 22, 30), ElementHover = Color3.fromRGB(30, 42, 58),
+    Outline = Color3.fromRGB(46, 66, 86), Text = Color3.fromRGB(230, 240, 250),
     Muted = Color3.fromRGB(140, 160, 180), Danger = Color3.fromRGB(255, 100, 100), Success = Color3.fromRGB(90, 220, 160),
-}
-Library.Themes.Amethyst = Library.Themes.Dark
+})
+Library.Themes.Amethyst = fillTheme({
+    Accent = Color3.fromRGB(160, 110, 255), AccentDark = Color3.fromRGB(120, 80, 220),
+    Background = Color3.fromRGB(16, 14, 22), Surface = Color3.fromRGB(24, 22, 32), Surface2 = Color3.fromRGB(34, 30, 44),
+    Section = Color3.fromRGB(28, 25, 38), SectionHeader = Color3.fromRGB(22, 20, 30),
+    Element = Color3.fromRGB(20, 18, 28), ElementHover = Color3.fromRGB(42, 36, 56),
+    Outline = Color3.fromRGB(58, 52, 76), Text = Color3.fromRGB(240, 236, 248),
+    Muted = Color3.fromRGB(155, 145, 175), Danger = Color3.fromRGB(255, 100, 120), Success = Color3.fromRGB(100, 220, 160),
+})
 
 -- utils
 local function copy(t) local n={} for k,v in pairs(t) do n[k]=v end return n end
 local function round(n, d) local m=10^(d or 0) return math.floor(n*m+0.5)/m end
 local function clamp(n,a,b) return math.max(a, math.min(b,n)) end
-local function safe(cb, ...) if type(cb)=="function" then local ok,err=pcall(cb,...) if not ok then warn("[SpectraUI] callback: ", err) end end end
+local function safe(cb, ...) if type(cb)=="function" then local ok,err=pcall(cb,...) if not ok then warn("[AeroUI] callback: ", err) end end end
 local function connect(sig, fn) local c=sig:Connect(fn) table.insert(Library._connections,c) return c end
 
 local function new(class, props, children)
@@ -138,8 +173,10 @@ end
 function Library:SetTheme(nameOrTable)
     if type(nameOrTable) == "string" then self.ThemeName = nameOrTable end
     local t = type(nameOrTable)=="string" and self.Themes[nameOrTable] or nameOrTable
-    if type(t) ~= "table" then return end
-    for k,v in pairs(t) do self.Theme[k]=v end
+    if type(t) == "table" then
+        for k,v in pairs(t) do self.Theme[k]=v end
+    end
+    fillTheme(self.Theme)
     -- live update basics
     if self._gui and self._gui:FindFirstChild("Main") then
         local main = self._gui.Main
@@ -147,6 +184,7 @@ function Library:SetTheme(nameOrTable)
         local strokeObj = main:FindFirstChildOfClass("UIStroke")
         if strokeObj then strokeObj.Color = self.Theme.Outline end
     end
+    return self.Theme
 end
 
 function Library:Notify(opts)
@@ -155,18 +193,20 @@ function Library:Notify(opts)
     local desc = opts.Description or opts.Text or ""
     local timeSec = opts.Time or 3
     if not self._notifHolder then return end
-    local card = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=self._notifHolder})
-    corner(card,8); stroke(card,self.Theme.Outline)
-    pad(card,10,10,10,10)
-    local vl = vlist(card,4)
-    local tLabel = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,18),Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text=title,LayoutOrder=1,Parent=card})
-    local dLabel = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Font=Enum.Font.Gotham,TextSize=13,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text=desc,LayoutOrder=2,Parent=card})
-    card.BackgroundTransparency=1; tLabel.TextTransparency=1; dLabel.TextTransparency=1
-    tween(card,{BackgroundTransparency=0},0.2); tween(tLabel,{TextTransparency=0},0.2); tween(dLabel,{TextTransparency=0},0.2)
+    local card = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,ClipsDescendants=true,Parent=self._notifHolder})
+    corner(card,10); stroke(card,self.Theme.Outline)
+    local accent = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.new(0,3,1,0),Parent=card})
+    corner(accent,10)
+    local content = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,-14,0,0),AutomaticSize=Enum.AutomaticSize.Y,Position=UDim2.new(0,12,0,0),Parent=card})
+    pad(content,10,10,10,10); vlist(content,4)
+    local tLabel = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,18),Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text=title,LayoutOrder=1,Parent=content})
+    local dLabel = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Font=Enum.Font.Gotham,TextSize=12,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text=desc,LayoutOrder=2,Parent=content})
+    card.BackgroundTransparency=1; tLabel.TextTransparency=1; dLabel.TextTransparency=1; accent.BackgroundTransparency=1
+    tween(card,{BackgroundTransparency=0},0.2); tween(tLabel,{TextTransparency=0},0.2); tween(dLabel,{TextTransparency=0},0.2); tween(accent,{BackgroundTransparency=0},0.2)
     task.delay(timeSec,function()
         if not card.Parent then return end
-        tween(card,{BackgroundTransparency=1},0.25); tween(tLabel,{TextTransparency=1},0.25); tween(dLabel,{TextTransparency=1},0.25)
-        task.delay(0.3,function() if card then card:Destroy() end end)
+        tween(card,{BackgroundTransparency=1},0.25); tween(tLabel,{TextTransparency=1},0.25); tween(dLabel,{TextTransparency=1},0.25); tween(accent,{BackgroundTransparency=1},0.25)
+        task.delay(0.3,function() if card and card.Parent then card:Destroy() end end)
     end)
 end
 
@@ -291,14 +331,15 @@ end
 -- tooltip
 local function ensureTooltip(gui)
     if Library._tooltip and Library._tooltip.Parent then return Library._tooltip end
-    local tip = new("Frame",{Name="Tooltip",BackgroundColor3=Library.Theme.Surface2,Size=UDim2.fromOffset(220,0),AutomaticSize=Enum.AutomaticSize.Y,Visible=false,ZIndex=100,Parent=gui})
-    corner(tip,6); stroke(tip,Library.Theme.Outline)
-    pad(tip,8,8,8,8)
+    local tip = new("Frame",{Name="Tooltip",BackgroundColor3=Library.Theme.Element,Size=UDim2.fromOffset(240,0),AutomaticSize=Enum.AutomaticSize.Y,Visible=false,ZIndex=100,Parent=gui})
+    corner(tip,8); stroke(tip,Library.Theme.Accent)
+    pad(tip,10,10,10,10)
     local lbl = new("TextLabel",{Name="Text",BackgroundTransparency=1,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,TextWrapped=true,Font=Enum.Font.Gotham,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=Library.Theme.Text,ZIndex=101,Parent=tip})
     Library._tooltip = tip
     return tip
 end
 local function attachTooltip(gui, target, textProvider)
+    if not gui then return {Show=function() end, Hide=function() end} end
     local tip = ensureTooltip(gui)
     local function show()
         local txt = type(textProvider)=="function" and textProvider() or textProvider
@@ -385,9 +426,9 @@ local function makeOptionBase(kind, opts)
 end
 
 local function makeRow(parent, height)
-    local row = new("Frame",{BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(1,0,0,height or 36),AutomaticSize=(height==nil) and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,Parent=parent})
-    corner(row,6); stroke(row,Library.Theme.Outline)
-    pad(row,8,8,8,8)
+    local row = new("Frame",{BackgroundColor3=Library.Theme.Element,Size=UDim2.new(1,0,0,height or 38),AutomaticSize=(height==nil) and Enum.AutomaticSize.Y or Enum.AutomaticSize.None,Parent=parent})
+    corner(row,8); stroke(row,Library.Theme.Outline)
+    pad(row,10,10,10,10)
     return row
 end
 
@@ -433,23 +474,31 @@ local function createButton(parent, opts)
     opts = opts or {}
     if opts.Double and opts.Buttons then -- not used, but safe
     end
-    local row = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,32),Parent=parent})
+    local row = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,36),Parent=parent})
     local function makeOne(text, cb, risky, doubleClick, order, widthScale, xScale)
-        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(widthScale or 1, xScale or 0, 1, 0),Position=UDim2.new(0,0,0,0),Font=Enum.Font.GothamBold,TextSize=13,TextColor3=risky and Library.Theme.Danger or Library.Theme.Text,Text=text or "Button",Parent=row})
+        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=risky and Library.Theme.Surface2 or Library.Theme.Accent,Size=UDim2.new(widthScale or 1, xScale or 0, 1, 0),Position=UDim2.new(0,0,0,0),Font=Enum.Font.GothamBold,TextSize=13,TextColor3=risky and Library.Theme.Danger or Color3.new(1,1,1),Text=text or "Button",Parent=row})
         if widthScale and widthScale < 1 then btn.Position = UDim2.new(order==2 and 0.5 or 0, order==2 and 4 or 0, 0, 0); btn.Size=UDim2.new(0.5,-4,1,0) end
-        corner(btn,6); stroke(btn,Library.Theme.Outline)
+        corner(btn,8); stroke(btn, risky and Library.Theme.Danger or (Library.Theme.AccentDark or Library.Theme.Accent))
         local pending=false
-        connect(btn.MouseEnter,function() if not btn:GetAttribute("Disabled") then tween(btn,{BackgroundColor3=Library.Theme.Outline},0.12) end end)
-        connect(btn.MouseLeave,function() btn:SetAttribute("Confirm",false); pending=false; tween(btn,{BackgroundColor3=Library.Theme.Surface2},0.12); btn.Text=text end)
+        connect(btn.MouseEnter,function()
+            if btn:GetAttribute("Disabled") then return end
+            tween(btn,{BackgroundColor3=risky and Library.Theme.Danger or (Library.Theme.AccentDark or Library.Theme.Accent)},0.12)
+            if risky then btn.TextColor3 = Color3.new(1,1,1) end
+        end)
+        connect(btn.MouseLeave,function()
+            btn:SetAttribute("Confirm",false); pending=false
+            tween(btn,{BackgroundColor3=risky and Library.Theme.Surface2 or Library.Theme.Accent,TextColor3=risky and Library.Theme.Danger or Color3.new(1,1,1)},0.12)
+            btn.Text=text
+        end)
         connect(btn.MouseButton1Click,function()
             if btn:GetAttribute("Disabled") then return end
             if doubleClick and not pending then
-                pending=true; btn.Text="Confirm?"; task.delay(1.5,function() if pending then pending=false; btn.Text=text end end); return
+                pending=true; btn.Text="Confirm?"; tween(btn,{BackgroundColor3=Library.Theme.Danger,TextColor3=Color3.new(1,1,1)},0.1)
+                task.delay(1.5,function() if pending then pending=false; btn.Text=text; tween(btn,{BackgroundColor3=risky and Library.Theme.Surface2 or Library.Theme.Accent,TextColor3=risky and Library.Theme.Danger or Color3.new(1,1,1)},0.1) end end); return
             end
             pending=false; btn.Text=text
             safe(cb)
         end)
-        btn._row = row
         return btn
     end
 
@@ -474,10 +523,12 @@ local function createToggle(parent, opts)
     label.Size = UDim2.new(1,-70,1,0)
     if opts.Tooltip then attachTooltip(Library._gui, row, opts.Tooltip) end
 
-    local box = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Background,Size=UDim2.fromOffset(42,22),Position=UDim2.new(1,-42,0.5,-11),Text="",Parent=row})
-    corner(box,11); local st=stroke(box,Library.Theme.Outline)
-    local knob = new("Frame",{BackgroundColor3=Library.Theme.Muted,Size=UDim2.fromOffset(16,16),Position=UDim2.fromOffset(3,3),Parent=box})
-    corner(knob,8)
+    local box = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Background,Size=UDim2.fromOffset(44,24),Position=UDim2.new(1,-44,0.5,-12),Text="",Parent=row})
+    corner(box,12); local st=stroke(box,Library.Theme.Outline)
+    local fill = new("Frame",{BackgroundColor3=Library.Theme.Accent,BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Parent=box})
+    corner(fill,12)
+    local knob = new("Frame",{BackgroundColor3=Color3.fromRGB(245,245,248),Size=UDim2.fromOffset(18,18),Position=UDim2.fromOffset(3,3),Parent=box})
+    corner(knob,9); stroke(knob, Color3.fromRGB(210,210,220), 1)
 
     -- optional integrated keybind display
     local keyLabel
@@ -488,8 +539,9 @@ local function createToggle(parent, opts)
 
     function opt:UpdateVisual()
         local on = self.Value and true or false
+        tween(fill,{BackgroundTransparency = on and 0 or 1},0.15)
         tween(box,{BackgroundColor3= on and Library.Theme.Accent or Library.Theme.Background},0.15)
-        tween(knob,{Position= on and UDim2.fromOffset(23,3) or UDim2.fromOffset(3,3), BackgroundColor3 = on and Color3.new(1,1,1) or Library.Theme.Muted},0.15)
+        tween(knob,{Position= on and UDim2.fromOffset(23,3) or UDim2.fromOffset(3,3), BackgroundColor3 = on and Color3.new(1,1,1) or Color3.fromRGB(200,200,210)},0.15)
         st.Color = on and Library.Theme.Accent or Library.Theme.Outline
     end
     function opt:SetValue(v, fire)
@@ -560,8 +612,8 @@ local function createKeybind(parent, opts)
     local mode = opts.Mode or "Toggle" -- Toggle/Hold/Always
     local row = makeRow(parent, 38); opt._row=row
     local label = mkLabel(row, opts.Text or "Keybind", 13, false, Library.Theme.Text); label.Size=UDim2.new(0.6,-4,1,0)
-    local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Background,Size=UDim2.new(0.4,-4,1,-4),Position=UDim2.new(0.6,4,0,2),Font=Enum.Font.Gotham,TextSize=12,TextColor3=Library.Theme.Text,Text="None",Parent=row})
-    corner(btn,4); stroke(btn,Library.Theme.Outline)
+    local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(0.4,-4,1,-6),Position=UDim2.new(0.6,4,0,3),Font=Enum.Font.GothamSemibold,TextSize=12,TextColor3=Library.Theme.Accent,Text="None",Parent=row})
+    corner(btn,6); stroke(btn,Library.Theme.Outline)
     local listening=false
     local function keyName(k)
         if not k then return "None" end
@@ -879,116 +931,6 @@ local function createDropdown(parent, opts)
     return opt, row
 end
 
-local function createKeybind(parent, opts)
-    opts = opts or {}
-    local opt = makeOptionBase("Keybind", opts)
-    local mode = opts.Mode or "Toggle" -- Toggle/Hold/Always
-    local row = makeRow(parent, 38); opt._row=row
-    local label = mkLabel(row, opts.Text or "Keybind", 13, false, Library.Theme.Text); label.Size=UDim2.new(0.6,-4,1,0)
-    local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Background,Size=UDim2.new(0.4,-4,1,-4),Position=UDim2.new(0.6,4,0,2),Font=Enum.Font.Gotham,TextSize=12,TextColor3=Library.Theme.Text,Text="None",Parent=row})
-    corner(btn,4); stroke(btn,Library.Theme.Outline)
-    local listening=false
-    local function keyName(k)
-        if not k then return "None" end
-        if typeof(k)=="EnumItem" then
-            local n=k.Name
-            if k.EnumType==Enum.KeyCode then return n end
-            if n:match("^MouseButton") then return n:gsub("MouseButton","MB") end
-            return n
-        end
-        return tostring(k)
-    end
-    local function display() btn.Text = listening and "..." or keyName(opt.Value) end
-    function opt:SetValue(v, fire) self.Value=v; Library.Flags[self.Flag]=v; display(); if fire~=false then self:Fire(v) end end
-    function opt:GetState()
-        if mode=="Always" then return true end
-        local v=self.Value; if not v then return false end
-        local down=false
-        if typeof(v)=="EnumItem" and v.EnumType==Enum.KeyCode then down = UIS:IsKeyDown(v)
-        elseif v==Enum.UserInputType.MouseButton1 then down = UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
-        elseif v==Enum.UserInputType.MouseButton2 then down = UIS:IsMouseButtonPressed(Enum.UserInputType.MouseButton2) end
-        if mode=="Hold" then return down end
-        return self._toggled == true
-    end
-    connect(btn.MouseButton1Click,function() if opt.Disabled then return end listening=true; display() end)
-    connect(UIS.InputBegan,function(input,gp)
-        if listening then
-            if input.UserInputType==Enum.UserInputType.Keyboard then opt:SetValue(input.KeyCode==Enum.KeyCode.Escape and nil or input.KeyCode)
-            elseif input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.MouseButton2 or input.UserInputType==Enum.UserInputType.MouseButton3 then opt:SetValue(input.UserInputType) end
-            listening=false; display(); return
-        end
-        if gp or opt.Disabled then return end
-        local v=opt.Value; if not v then return end
-        local match = (input.UserInputType==Enum.UserInputType.Keyboard and input.KeyCode==v) or (input.UserInputType==v)
-        if not match then return end
-        if mode=="Toggle" then opt._toggled = not opt._toggled; opt:Fire(opt._toggled) end
-        if mode=="Hold" then opt:Fire(true) end
-    end)
-    connect(UIS.InputEnded,function(input)
-        if mode~="Hold" or opt.Disabled then return end
-        local v=opt.Value; if not v then return end
-        local match = (input.UserInputType==Enum.UserInputType.Keyboard and input.KeyCode==v) or (input.UserInputType==v)
-        if match then opt:Fire(false) end
-    end)
-    opt.Mode=mode; opt._toggled=false; opt.Value=opts.Default; Library.Flags[opt.Flag]=opt.Value; display()
-    opt._row = row
-    return opt, row
-end
-
-local function createColorPicker(parent, opts)
-    opts = opts or {}
-    local opt = makeOptionBase("ColorPicker", opts)
-    local hasAlpha = opts.HasAlpha or opts.Transparency ~= nil or opts.DefaultTransparency ~= nil
-    local row = makeRow(parent, 38); opt._row=row
-    if opts.Tooltip then attachTooltip(Library._gui,row,opts.Tooltip) end
-    local label = mkLabel(row, opts.Text or "Color", 13, false, Library.Theme.Text); label.Size=UDim2.new(1,-60,1,0)
-    local swatch = new("TextButton",{AutoButtonColor=false,BackgroundColor3=opts.Default or Color3.fromRGB(255,255,255),Size=UDim2.fromOffset(42,22),Position=UDim2.new(1,-42,0.5,-11),Text="",Parent=row})
-    corner(swatch,5); stroke(swatch,Library.Theme.Outline)
-    local panel = new("Frame",{Visible=false,BackgroundColor3=Library.Theme.Surface,Size=UDim2.new(1,0,0, hasAlpha and 132 or 112),Position=UDim2.new(0,0,1,6),ZIndex=30,Parent=row})
-    corner(panel,6); stroke(panel,Library.Theme.Outline); pad(panel,8,8,8,8)
-    local sv = new("ImageButton",{AutoButtonColor=false,BackgroundColor3=Color3.fromRGB(255,0,0),Size=UDim2.new(1,0,0,72),Image="rbxassetid://4155801252",ZIndex=31,Parent=panel})
-    corner(sv,4)
-    local svCursor = new("Frame",{BackgroundColor3=Color3.new(1,1,1),Size=UDim2.fromOffset(6,6),AnchorPoint=Vector2.new(0.5,0.5),ZIndex=32,Parent=sv}); corner(svCursor,3); stroke(svCursor,Color3.new(0,0,0),1)
-    local hueBar = new("ImageButton",{AutoButtonColor=false,Size=UDim2.new(1,0,0,10),Position=UDim2.new(0,0,0,78),ZIndex=31,Parent=panel})
-    corner(hueBar,4)
-    new("UIGradient",{Color=ColorSequence.new{ColorSequenceKeypoint.new(0,Color3.fromRGB(255,0,0)),ColorSequenceKeypoint.new(1/6,Color3.fromRGB(255,255,0)),ColorSequenceKeypoint.new(2/6,Color3.fromRGB(0,255,0)),ColorSequenceKeypoint.new(3/6,Color3.fromRGB(0,255,255)),ColorSequenceKeypoint.new(4/6,Color3.fromRGB(0,0,255)),ColorSequenceKeypoint.new(5/6,Color3.fromRGB(255,0,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,0,0))},Parent=hueBar})
-    local hueCursor = new("Frame",{BackgroundColor3=Color3.new(1,1,1),Size=UDim2.fromOffset(4,12),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0,0.5),ZIndex=32,Parent=hueBar}); corner(hueCursor,2)
-    local alphaBar, alphaCursor, alphaGrad
-    local alpha = opts.DefaultTransparency or 0
-    if hasAlpha then
-        alphaBar = new("ImageButton",{AutoButtonColor=false,BackgroundColor3=Color3.new(1,1,1),Size=UDim2.new(1,0,0,10),Position=UDim2.new(0,0,0,94),ZIndex=31,Parent=panel})
-        corner(alphaBar,4)
-        alphaGrad = new("UIGradient",{Color=ColorSequence.new(Color3.new(1,1,1), Color3.new(1,1,1)),Parent=alphaBar})
-        alphaCursor = new("Frame",{BackgroundColor3=Color3.new(1,1,1),Size=UDim2.fromOffset(4,12),AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0,0.5),ZIndex=32,Parent=alphaBar}); corner(alphaCursor,2)
-    end
-    local h,s,v = 0,0,1
-    local function updateVisual(fire)
-        local c = Color3.fromHSV(h,s,v); opt.Value=c; opt.Transparency=alpha
-        Library.Flags[opt.Flag]=c; if opt.Flag then Library.Flags[opt.Flag.."_Transparency"]=alpha end
-        swatch.BackgroundColor3=c; sv.BackgroundColor3=Color3.fromHSV(h,1,1)
-        svCursor.Position=UDim2.fromScale(s,1-v); hueCursor.Position=UDim2.fromScale(h,0.5)
-        if alphaBar then alphaCursor.Position=UDim2.fromScale(1-alpha,0.5); alphaGrad.Color=ColorSequence.new(c,Color3.new(0,0,0)) end
-        if fire~=false then opt:Fire(c) end
-    end
-    function opt:SetValue(color, fire) local hh,ss,vv=color:ToHSV(); h,s,v=hh,ss,vv; updateVisual(fire) end
-    function opt:SetTransparency(a, fire) alpha=clamp(a,0,1); updateVisual(fire) end
-    local draggingSV,dragH,dragA=false,false,false
-    local function pickSV(i) s=clamp((i.Position.X-sv.AbsolutePosition.X)/sv.AbsoluteSize.X,0,1); v=1-clamp((i.Position.Y-sv.AbsolutePosition.Y)/sv.AbsoluteSize.Y,0,1); updateVisual(true) end
-    local function pickHue(i) h=clamp((i.Position.X-hueBar.AbsolutePosition.X)/hueBar.AbsoluteSize.X,0,1); updateVisual(true) end
-    local function pickAlpha(i) alpha=1-clamp((i.Position.X-alphaBar.AbsolutePosition.X)/alphaBar.AbsoluteSize.X,0,1); updateVisual(true) end
-    connect(sv.InputBegan,function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then draggingSV=true; pickSV(i) end end)
-    connect(hueBar.InputBegan,function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragH=true; pickHue(i) end end)
-    if alphaBar then connect(alphaBar.InputBegan,function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dragA=true; pickAlpha(i) end end) end
-    connect(UIS.InputChanged,function(i) if i.UserInputType~=Enum.UserInputType.MouseMovement and i.UserInputType~=Enum.UserInputType.Touch then return end if draggingSV then pickSV(i) end if dragH then pickHue(i) end if dragA and alphaBar then pickAlpha(i) end end)
-    connect(UIS.InputEnded,function(i) if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then draggingSV=false; dragH=false; dragA=false end end)
-    connect(swatch.MouseButton1Click,function() panel.Visible=not panel.Visible; row.Size = panel.Visible and UDim2.new(1,0,0, hasAlpha and 178 or 158) or UDim2.new(1,0,0,38) end)
-    opt:SetValue(opts.Default or Color3.fromRGB(255,255,255), false)
-    if hasAlpha then opt.Transparency = alpha; if opt.Flag then Library.Flags[opt.Flag.."_Transparency"]=alpha end end
-    if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
-    opt._row = row
-    return opt, row
-end
-
 -- Window / Tabs / Groupboxes / Tabboxes
 function Library:CreateWindow(opts)
     opts = opts or {}
@@ -1015,37 +957,48 @@ function Library:CreateWindow(opts)
     end
 
     local window = {Gui=gui, Tabs={}, CurrentTab=nil, Theme=self.Theme, ThemeName=self.ThemeName}
-    local main = new("Frame",{Name="Main",BackgroundColor3=self.Theme.Background,Size=opts.Size or UDim2.fromOffset(660,480),Position=UDim2.fromScale(0.5,0.5),AnchorPoint=Vector2.new(0.5,0.5),Parent=gui})
-    corner(main,10); stroke(main,self.Theme.Outline); window.Main = main
+    local main = new("Frame",{Name="Main",BackgroundColor3=self.Theme.Background,Size=opts.Size or UDim2.fromOffset(720,500),Position=UDim2.fromScale(0.5,0.5),AnchorPoint=Vector2.new(0.5,0.5),ClipsDescendants=true,Parent=gui})
+    corner(main,12); stroke(main,self.Theme.Outline,1); window.Main = main
     makeDraggable(main, main)
+    -- subtle top accent
+    local accentLine = new("Frame",{BackgroundColor3=self.Theme.Accent,BorderSizePixel=0,Size=UDim2.new(1,0,0,2),ZIndex=5,Parent=main})
 
-    local top = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,44),Parent=main})
-    corner(top,10)
-    new("Frame",{BackgroundColor3=self.Theme.Surface,BorderSizePixel=0,Size=UDim2.new(1,0,0,10),Position=UDim2.new(0,0,1,-10),Parent=top})
-    local title = mkLabel(top, opts.Title or "Aero", 15, true, self.Theme.Text)
-    title.Position=UDim2.new(0,14,0,4); title.Size=UDim2.new(1,-140,0,20)
+    local top = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,52),Parent=main})
+    corner(top,12)
+    new("Frame",{BackgroundColor3=self.Theme.Surface,BorderSizePixel=0,Size=UDim2.new(1,0,0,12),Position=UDim2.new(0,0,1,-12),Parent=top})
+    local title = mkLabel(top, opts.Title or "Aero", 17, true, self.Theme.Text)
+    title.Position=UDim2.new(0,16,0,8); title.Size=UDim2.new(1,-160,0,20)
     local sub = mkLabel(top, opts.SubTitle or "UI Library", 12, false, self.Theme.Muted)
-    sub.Position=UDim2.new(0,14,0,24); sub.Size=UDim2.new(1,-140,0,14); sub.Visible = (sub.Text ~= "")
+    sub.Position=UDim2.new(0,16,0,30); sub.Size=UDim2.new(1,-160,0,14); sub.Visible = (sub.Text ~= "")
 
-    local closeBtn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Section,Size=UDim2.fromOffset(28,28),Position=UDim2.new(1,-38,0.5,-14),Font=Enum.Font.GothamBold,TextSize=14,Text="X",TextColor3=self.Theme.Text,Parent=top})
-    corner(closeBtn,6); stroke(closeBtn,self.Theme.Outline)
-    local minBtn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Section,Size=UDim2.fromOffset(28,28),Position=UDim2.new(1,-72,0.5,-14),Font=Enum.Font.GothamBold,TextSize=14,Text="-",TextColor3=self.Theme.Text,Parent=top})
-    corner(minBtn,6); stroke(minBtn,self.Theme.Outline)
+    local function topBtn(txt, xOff)
+        local b = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Surface2,Size=UDim2.fromOffset(30,30),Position=UDim2.new(1,xOff,0.5,-15),Font=Enum.Font.GothamBold,TextSize=14,Text=txt,TextColor3=self.Theme.Muted,Parent=top})
+        corner(b,8); stroke(b,self.Theme.Outline)
+        connect(b.MouseEnter,function() tween(b,{BackgroundColor3=self.Theme.Element,TextColor3=self.Theme.Text},0.12) end)
+        connect(b.MouseLeave,function() tween(b,{BackgroundColor3=self.Theme.Surface2,TextColor3=self.Theme.Muted},0.12) end)
+        return b
+    end
+    local closeBtn = topBtn("X", -42)
+    local minBtn = topBtn("-", -78)
+    connect(closeBtn.MouseEnter,function() tween(closeBtn,{BackgroundColor3=self.Theme.Danger,TextColor3=Color3.new(1,1,1)},0.12) end)
+    connect(closeBtn.MouseLeave,function() tween(closeBtn,{BackgroundColor3=self.Theme.Surface2,TextColor3=self.Theme.Muted},0.12) end)
 
-    local body = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,0,0,50),Size=UDim2.new(1,0,1,-56),Parent=main})
-    local tabBar = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(0,150,1,0),Parent=body})
-    corner(tabBar,8); stroke(tabBar,self.Theme.Outline)
-    local tabScroll = new("ScrollingFrame",{BackgroundTransparency=1,Size=UDim2.new(1,-12,1,-12),Position=UDim2.new(0,6,0,6),CanvasSize=UDim2.new(0,0,0,0),ScrollBarThickness=2,ScrollBarImageColor3=self.Theme.Accent,BorderSizePixel=0,Parent=tabBar})
+    local body = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,10,0,60),Size=UDim2.new(1,-20,1,-70),Parent=main})
+    local tabBar = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(0,160,1,0),Parent=body})
+    corner(tabBar,10); stroke(tabBar,self.Theme.Outline)
+    local tabTitle = mkLabel(tabBar, "NAVIGATION", 11, true, self.Theme.Muted)
+    tabTitle.Position=UDim2.new(0,12,0,10); tabTitle.Size=UDim2.new(1,-24,0,14)
+    local tabScroll = new("ScrollingFrame",{BackgroundTransparency=1,Size=UDim2.new(1,-12,1,-36),Position=UDim2.new(0,6,0,30),CanvasSize=UDim2.new(0,0,0,0),ScrollBarThickness=2,ScrollBarImageColor3=self.Theme.Accent,BorderSizePixel=0,Parent=tabBar})
     local tabScrollLayout = vlist(tabScroll,6)
     connect(tabScrollLayout:GetPropertyChangedSignal("AbsoluteContentSize"), function() tabScroll.CanvasSize = UDim2.new(0,0,0,tabScrollLayout.AbsoluteContentSize.Y+4) end)
 
-    local pages = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,158,0,0),Size=UDim2.new(1,-158,1,0),ClipsDescendants=true,Parent=body})
-    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-16,1,-16),Size=UDim2.fromOffset(280,320),Parent=gui})
+    local pages = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,170,0,0),Size=UDim2.new(1,-170,1,0),ClipsDescendants=true,Parent=body})
+    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-18,1,-18),Size=UDim2.fromOffset(300,360),Parent=gui})
     local notifyLayout = vlist(notifyHolder,8); notifyLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
     self._notifyHolder = notifyHolder
 
     local minimized=false
-    connect(minBtn.MouseButton1Click,function() minimized=not minimized; body.Visible = not minimized; main.Size = minimized and UDim2.new(main.Size.X.Scale, main.Size.X.Offset, 0, 44) or (opts.Size or UDim2.fromOffset(660,480)) end)
+    connect(minBtn.MouseButton1Click,function() minimized=not minimized; body.Visible = not minimized; main.Size = minimized and UDim2.new(main.Size.X.Scale, main.Size.X.Offset, 0, 52) or (opts.Size or UDim2.fromOffset(720,500)) end)
     connect(closeBtn.MouseButton1Click,function() self:Unload() end)
 
     local toggleKey = opts.ToggleKey or Enum.KeyCode.RightShift
@@ -1055,31 +1008,38 @@ function Library:CreateWindow(opts)
 
     local function selectTab(tab)
         for _,t in ipairs(window.Tabs) do
-            t.Page.Visible = (t == tab)
-            t.Button.BackgroundColor3 = (t == tab) and self.Theme.Accent or self.Theme.Section
-            t.Button.TextColor3 = (t == tab) and Color3.new(1,1,1) or self.Theme.Text
+            local active = (t == tab)
+            t.Page.Visible = active
+            t.Button.BackgroundColor3 = active and self.Theme.Accent or self.Theme.Section
+            t.Button.TextColor3 = active and Color3.new(1,1,1) or self.Theme.Muted
+            if t.Indicator then t.Indicator.BackgroundTransparency = active and 0 or 1 end
+            if t.Stroke then t.Stroke.Color = active and self.Theme.Accent or self.Theme.Outline end
         end
         window.CurrentTab = tab
     end
 
     function window:AddTab(name)
         local tab = {Name=name, Window=window}
-        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Section,Size=UDim2.new(1,0,0,34),Font=Enum.Font.GothamSemibold,TextSize=13,Text=name,TextColor3=self.Theme.Text,Parent=tabScroll})
-        corner(btn,6); stroke(btn,self.Theme.Outline)
+        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Section,Size=UDim2.new(1,0,0,36),Font=Enum.Font.GothamSemibold,TextSize=13,Text=name,TextColor3=self.Theme.Muted,Parent=tabScroll})
+        corner(btn,8); local bstroke = stroke(btn,self.Theme.Outline)
+        local indicator = new("Frame",{BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=1,Size=UDim2.new(0,3,0,16),Position=UDim2.new(0,6,0.5,-8),Parent=btn})
+        corner(indicator,2)
+        connect(btn.MouseEnter,function() if window.CurrentTab ~= tab then tween(btn,{BackgroundColor3=self.Theme.Surface2,TextColor3=self.Theme.Text},0.12) end end)
+        connect(btn.MouseLeave,function() if window.CurrentTab ~= tab then tween(btn,{BackgroundColor3=self.Theme.Section,TextColor3=self.Theme.Muted},0.12) end end)
         local page = new("ScrollingFrame",{BackgroundTransparency=1,Visible=false,Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),ScrollBarThickness=3,ScrollBarImageColor3=self.Theme.Accent,BorderSizePixel=0,Parent=pages})
-        local pagePad = pad(page,0,6,0,0)
+        local pagePad = pad(page,0,8,0,2)
         local left = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(0.5,-6,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=page})
-        local right = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0.5,4,0,0),Size=UDim2.new(0.5,-6,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=page})
+        local right = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0.5,6,0,0),Size=UDim2.new(0.5,-6,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=page})
         local leftLayout = vlist(left,10)
         local rightLayout = vlist(right,10)
         local function resize()
             local h = math.max(leftLayout.AbsoluteContentSize.Y, rightLayout.AbsoluteContentSize.Y)
-            page.CanvasSize = UDim2.new(0,0,0,h+10)
+            page.CanvasSize = UDim2.new(0,0,0,h+14)
         end
         connect(leftLayout:GetPropertyChangedSignal("AbsoluteContentSize"), resize)
         connect(rightLayout:GetPropertyChangedSignal("AbsoluteContentSize"), resize)
 
-        tab.Button = btn; tab.Page = page; tab.Left = left; tab.Right = right
+        tab.Button = btn; tab.Page = page; tab.Left = left; tab.Right = right; tab.Indicator = indicator; tab.Stroke = bstroke
         table.insert(window.Tabs, tab)
         connect(btn.MouseButton1Click,function() selectTab(tab) end)
         if not window.CurrentTab then selectTab(tab) end
@@ -1087,12 +1047,17 @@ function Library:CreateWindow(opts)
         local function makeGroupbox(column, titleText)
             local box = {}
             local holder = new("Frame",{BackgroundColor3=self.Theme.Section,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=column})
-            corner(holder,8); stroke(holder,self.Theme.Outline)
-            local titleL = mkLabel(holder, titleText or "Group", 13, true, self.Theme.Text)
-            titleL.Position=UDim2.new(0,10,0,8); titleL.Size=UDim2.new(1,-20,0,18)
-            local container = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,10,0,30),Size=UDim2.new(1,-20,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=holder})
-            local containerLayout = vlist(container,6)
-            local spacer = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,8),LayoutOrder=999,Parent=container})
+            corner(holder,10); stroke(holder,self.Theme.Outline)
+            local header = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,34),Parent=holder})
+            corner(header,10)
+            new("Frame",{BackgroundColor3=self.Theme.Surface,BorderSizePixel=0,Size=UDim2.new(1,0,0,10),Position=UDim2.new(0,0,1,-10),Parent=header})
+            local titleL = mkLabel(header, titleText or "Group", 13, true, self.Theme.Text)
+            titleL.Position=UDim2.new(0,12,0,0); titleL.Size=UDim2.new(1,-24,1,0); titleL.TextYAlignment=Enum.TextYAlignment.Center
+            local accentDot = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.new(0,3,0,14),Position=UDim2.new(0,0,0.5,-7),Parent=header})
+            corner(accentDot,2)
+            local container = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,10,0,40),Size=UDim2.new(1,-20,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=holder})
+            local containerLayout = vlist(container,8)
+            local spacer = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,10),LayoutOrder=999,Parent=container})
 
             function box:AddToggle(id, o) o=o or {}; o.Idx=id; o.Flag=o.Flag or id; return createToggle(container,o) end
             function box:AddButton(id, o) if type(o)=="function" then o={Func=o} end; o=o or {}; o.Idx=id; return createButton(container,o) end
