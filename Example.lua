@@ -45,8 +45,10 @@ local SpeedSlider = PlayerBox:AddSlider("WalkSpeed", {
     Suffix = " studs",
     Callback = function(v)
         local plr = game.Players.LocalPlayer
-        if plr.Character and plr.Character:FindFirstChildOfClass("Humanoid") then
-            plr.Character:FindFirstChildOfClass("Humanoid").WalkSpeed = v
+        local char = plr.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then
+            hum.WalkSpeed = v
         end
     end
 })
@@ -120,7 +122,7 @@ CombatBox:AddDropdown("HitParts", {
 })
 
 -- Keybind con modos (Toggle/Hold/Always)
-local AimKey = CombatBox:AddKeybind("AimKey", {
+local _AimKey = CombatBox:AddKeybind("AimKey", {
     Text = "Aim Key",
     Default = Enum.KeyCode.E,
     Mode = "Toggle", -- Toggle / Hold / Always
@@ -185,8 +187,8 @@ task.spawn(function()
             -- do farm
         end
         -- keybind state example:
-        local aim = Library.Options.AimKey and Library.Options.AimKey:GetState()
-        -- if aim then ... end
+        local _aim = Library.Options.AimKey and Library.Options.AimKey:GetState()
+        -- if _aim then ... end
     end
 end)
 
