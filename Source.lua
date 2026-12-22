@@ -849,8 +849,22 @@ function Library:CreateWindow(opts)
 
     local gui = new("ScreenGui",{Name="AeroUI",ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,IgnoreGuiInset=true})
     self._gui = gui
-    local ok = pcall(function() if gethui then gui.Parent = gethui() else gui.Parent = CoreGui end end)
-    if not ok then gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+    local ok = pcall(function()
+        if gethui then
+            gui.Parent = gethui()
+        elseif syn and syn.protect_gui then
+            syn.protect_gui(gui)
+            gui.Parent = CoreGui
+        else
+            gui.Parent = CoreGui
+        end
+    end)
+    if not ok or not gui.Parent then
+        local lp = LP or Players.LocalPlayer
+        if lp then
+            gui.Parent = lp:WaitForChild("PlayerGui")
+        end
+    end
 
     local window = {Gui=gui, Tabs={}, CurrentTab=nil}
     local main = new("Frame",{Name="Main",BackgroundColor3=self.Theme.Background,Size=opts.Size or UDim2.fromOffset(660,480),Position=UDim2.fromScale(0.5,0.5),AnchorPoint=Vector2.new(0.5,0.5),Parent=gui})
