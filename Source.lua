@@ -1280,6 +1280,14 @@ function Library:SetAccent(color)
     self:ApplyTheme(name)
 end
 
+function Library:SetGradient(opts)
+    if type(opts) ~= "table" then return end
+    if opts.Enabled ~= nil then self.Gradient.Enabled = opts.Enabled and true or false end
+    if opts.Angle ~= nil then self.Gradient.Angle = tonumber(opts.Angle) or self.Gradient.Angle end
+    -- re-apply current theme to refresh gradient/accents
+    self:ApplyTheme(self.ThemeName or self.Theme, false)
+end
+
 -- Config & Theme builder helpers
 function Library:BuildConfigSection(tab, opts)
     opts = opts or {}
