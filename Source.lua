@@ -136,6 +136,7 @@ function Library:_applyTheme(nameOrTable)
 end
 
 function Library:SetTheme(nameOrTable)
+    if type(nameOrTable) == "string" then self.ThemeName = nameOrTable end
     local t = type(nameOrTable)=="string" and self.Themes[nameOrTable] or nameOrTable
     if type(t) ~= "table" then return end
     for k,v in pairs(t) do self.Theme[k]=v end
@@ -1013,7 +1014,7 @@ function Library:CreateWindow(opts)
         end
     end
 
-    local window = {Gui=gui, Tabs={}, CurrentTab=nil}
+    local window = {Gui=gui, Tabs={}, CurrentTab=nil, Theme=self.Theme, ThemeName=self.ThemeName}
     local main = new("Frame",{Name="Main",BackgroundColor3=self.Theme.Background,Size=opts.Size or UDim2.fromOffset(660,480),Position=UDim2.fromScale(0.5,0.5),AnchorPoint=Vector2.new(0.5,0.5),Parent=gui})
     corner(main,10); stroke(main,self.Theme.Outline); window.Main = main
     makeDraggable(main, main)
