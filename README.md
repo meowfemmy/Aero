@@ -1,20 +1,20 @@
-﻿# Aero UI (v2)
+﻿# Aero UI (v2.3)
 
-A dark, executor-friendly, Linoria/Obsidian-style UI library for Roblox. Single-file, no dependencies, English-only API.
+A dark, executor-friendly, Linoria/Obsidian-style UI library for Roblox. Single-file, no dependencies, English-only API. **Default theme: Mono (black & white).**
 
 - **Repo:** https://github.com/meowfemmy/Aero
 - **Source:** `Source.lua`
 - **Example:** `Example.lua`
 - **Demo:** `demo.html` (interactive web preview)
 
-## Features
-- **UX/Visual:** global search, collapsible sections, resizable window, snap-to-edges, consistent animations, UI scale, tooltips, status/watermark, tab icons, accent dot.
-- **Components:** Label, Paragraph, Divider, Button (primary/secondary/danger/ghost, loading, double-click), Toggle (with side button), Keybind (Toggle/Hold/Always), Slider (manual input, prefix/suffix), Textbox (validation/numeric/max length), Dropdown (searchable, multi-select, Select all/Clear), ColorPicker (HSV + HEX/RGB/alpha + copy), Image, Progress/Status, Badge, Console/Log.
+## Highlights
+- **Dark B/W default (Mono)** inspired by Aero/Zero-style palettes, plus dark presets: `Graphite`, `Void`, `Crimson`, `Rose`, `Ember`, `Forest`, `Ocean` (and legacy `Dark/Midnight/Ocean/Amethyst/Emerald/Light`).
+- **Sidebar layout:** brand + version, searchable tab list with active indicator, status/footer, topbar with page title + search + status + minimize/close, accent bar (gradient-capable) and soft accent glow.
+- **Theme system:** `Accent` + `Accent2`, gradient toggle/angle, contrast-safe check/primary text (`Check` auto-computed), font selector, UI scale, dim background, minimize. Copy/paste theme (Lua table / JSON).
+- **Components:** Label, Paragraph, Divider, Button (primary/secondary/danger/ghost, loading, double-click), Toggle (side button), Keybind (Toggle/Hold/Always), Slider (manual input, prefix/suffix), Textbox (validation/numeric/max length), Dropdown (searchable, multi-select, Select all/Clear), ColorPicker (HSV + HEX/RGB/alpha + copy), Image, Progress/Status, Badge, Console/Log.
 - **Config:** save/load/delete/list, auto-save (debounced), export/import JSON to clipboard, versioned/migrated payloads, safe type/range validation.
-- **Themes:** built-in dark themes (`Default Dark`, `Midnight`, `Obsidian`, `Amoled`, `Ocean`) + custom themes, accent picker, live theme editor via `BuildThemeSection`.
-- **Fonts:** font selector (Gotham, Code, Sci-Fi, Arial, Highway, etc.) applied across the UI.
-- **UX extras:** stacked notifications (info/success/warn/error, top-right/bottom-right, limit), onboarding highlight (toggle key), command-palette style search.
-- **Robustness:** safe callbacks (`pcall`), executor-friendly GUI parenting (`gethui` fallback), full cleanup on unload (connections, binds, GUI), flag collision warnings.
+- **UX:** global search (filters options), collapsible sections, tooltips, watermark, stacked notifications (info/success/warn/error, top-right/bottom-right), onboarding highlight (toggle key), safe callbacks (`pcall`), full cleanup on unload.
+- **Robustness:** executor-friendly GUI parenting (`gethui` fallback), connections/binds tracked and disconnected on unload, flag collision warnings.
 
 ## Quick Start
 ```lua
@@ -24,10 +24,10 @@ local Window = Library:CreateWindow({
 	Title = "Aero UI",
 	Subtitle = "Dark, clean, Linoria-style UI",
 	Status = "Stable",
+	Theme = "Mono", -- default dark B/W (Aero/Zero-inspired)
 	ConfigFolder = "AeroExample",
 	ToggleKey = Enum.KeyCode.RightShift,
 	ShowOnboarding = true,
-	NotifyPosition = "BottomRight", -- or "TopRight"
 	UIScale = 1,
 })
 
@@ -47,25 +47,28 @@ local Window = Library:CreateWindow({
 	Title = "Aero UI",
 	Subtitle = "Subtitle",
 	Status = "Stable",
-	Size = UDim2.fromOffset(760, 480),
-	MinSize = Vector2.new(560, 360),
+	Theme = "Mono",          -- Mono, Graphite, Void, Crimson, Rose, Ember, Forest, Ocean, ...
+	Accent = Color3.fromRGB(235, 235, 235), -- optional override
+	Size = UDim2.fromOffset(860, 520),
+	MinSize = Vector2.new(680, 420),
 	ConfigFolder = "AeroExample",
 	ToggleKey = Enum.KeyCode.RightShift,
 	ShowOnboarding = true,
-	NotifyPosition = "BottomRight",
+	NotifyPosition = "BottomRight", -- or "TopRight"
 	Search = true,
-	Resizable = true,
 	UIScale = 1,
 	Font = "Gotham", -- or Enum.Font.Gotham
 })
 Window:SetStatus("Online")
-Window:SetAccent(Color3.fromRGB(112,140,255))
+Window:SetAccent(Color3.fromRGB(220, 60, 70))
 Window:SetFont("Ubuntu")
 Window:SetUIScale(1.05)
+Window:SetDimBackground(true)
+Window:SetMinimized(false)
 Window:SetWatermark("Aero | user")
+Window:ApplyTheme("Crimson") -- or Library:ApplyTheme({Accent=..., Accent2=..., Gradient=true})
 Window:Toggle()
-Window:Minimize(true)
-Window:Destroy()
+Window:Unload() -- or Window:Destroy()
 ```
 
 ## Tabs & Groupboxes
@@ -157,12 +160,12 @@ Group:AddDependency(slider, { SomeToggle = true }) -- visible only when SomeTogg
 
 ## Themes & Fonts
 ```lua
-Library:SetTheme("Midnight") -- Default Dark, Midnight, Obsidian, Amoled, Ocean
-Library:SetAccent(Color3.fromRGB(112, 140, 255))
+Library:SetTheme("Mono") -- Mono (default), Graphite, Void, Crimson, Rose, Ember, Forest, Ocean, ...
+Library:SetAccent(Color3.fromRGB(220, 60, 70))
 Library:SetFont("Gotham") -- Gotham, GothamBold, Code, Ubuntu, Arial, SciFi, Highway
 Library:SetUIScale(1.0)
-Library:AddTheme("MyTheme", { Background = Color3.fromRGB(10,10,14), ... })
-Window:BuildThemeSection(SettingsTab, { Title = "Theme" }) -- adds theme/accent/font/scale UI
+Library:AddTheme("MyTheme", { Background = Color3.fromRGB(10,10,10), Accent = Color3.fromRGB(235,235,235) })
+Window:BuildThemeSection(SettingsTab, { Title = "Theme" }) -- theme/accent/accent2/gradient/font/scale/dim/minimize/copy-paste
 ```
 
 ## Configs
@@ -203,3 +206,4 @@ Library:Unload() -- disconnects connections, restores input state, destroys GUI
 - English-only UI and API.
 - Designed for executor environments (uses `gethui()` when available, falls back safely).
 - Configs use the executor filesystem (`writefile/readfile/isfile`). Export uses clipboard when available.
+- Theme switching repaints window chrome immediately; some already-created controls refresh fully on next interaction (toggle/slider render uses live theme values).

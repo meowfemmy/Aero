@@ -3,249 +3,596 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aero UI — Interactive Demo (v2.2)</title>
+  <title>Aero UI — Interactive Demo (v2.3 Mono)</title>
   <style>
-    :root{--accent:#708CFF;--accentDark:#566EDC;--bg:#0E0F14;--surface:#16181F;--surface2:#1E212A;--section:#1A1C24;--element:#14161D;--outline:#303442;--text:#F0F2F8;--muted:#9198AA;--danger:#FF6262;--success:#5CD692;--warn:#FFB86B;--font:ui-sans-serif,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
-    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(1000px 700px at 20% -10%,#1a2040 0%,#0b0c10 55%,#07080b 100%);color:var(--text);font:13px/1.35 var(--font);overflow:hidden}
-    .hint{position:fixed;left:16px;bottom:16px;color:#cfd3df;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:10px;backdrop-filter:blur(6px);font-size:12px;z-index:5}
-    .hint kbd{background:#1f2230;border:1px solid #3a3f55;padding:1px 6px;border-radius:5px;font:11px ui-monospace,Consolas,monospace;color:#fff}
-    .watermark{position:fixed;left:16px;top:14px;color:#d7d9e2;font:12px ui-monospace,Consolas,monospace;opacity:.9;z-index:4;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-    .notifs{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:290px}
-    .notif{background:var(--surface);border:1px solid var(--outline);border-radius:10px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative;overflow:hidden;animation:pop .18s ease-out;transition:.2s}
-    .notif .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)} .notif .t{font-weight:700;font-size:13px;margin-bottom:4px} .notif .d{color:var(--muted);font-size:12px}
-    @keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
-    .win{position:absolute;left:50%;top:50%;width:900px;height:560px;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--outline);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.65);overflow:hidden;display:flex;flex-direction:column;min-width:640px;min-height:400px}
-    .win.hidden{display:none} .win-accent{height:2px;background:var(--accent)} .topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--outline);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;cursor:grab;user-select:none}
-    .title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px} .subtitle{color:var(--muted);font-size:11px;margin-top:2px} .top-right{display:flex;align-items:center;gap:8px} .status{color:var(--muted);font-size:12px;margin-right:6px}
-    .tb-btn{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#d7d9e2;font-size:16px;display:grid;place-items:center;cursor:pointer} .tb-btn:hover{background:#2a2d38} .tb-btn.close:hover{background:#5a2328;color:#fff}
-    .main{flex:1;display:flex;min-height:0} .sidebar{width:170px;background:var(--surface);border-right:1px solid var(--outline);padding:10px;display:flex;flex-direction:column;gap:8px}
-    .side-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 6px}
-    .search{width:100%;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:8px 10px;font-size:12px;outline:none} .search:focus{border-color:var(--accent)}
-    .tabbtn{height:36px;border-radius:8px;border:1px solid transparent;background:transparent;color:#c7cbda;display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;font-weight:700;font-size:12px;position:relative}
-    .tabbtn:hover{background:#1f2230} .tabbtn.active{background:var(--surface2);color:#fff;border-color:#2f3344} .tabbtn .dot{width:3px;height:16px;border-radius:2px;background:var(--accent);position:absolute;left:0;top:10px;display:none} .tabbtn.active .dot{display:block}
-    .content{flex:1;min-width:0;padding:14px 14px 16px 14px;overflow:auto} .content::-webkit-scrollbar{width:8px}.content::-webkit-scrollbar-thumb{background:#2a2e3a;border-radius:8px}
-    .page{display:none;gap:16px;align-items:flex-start} .page.active{display:flex} .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
-    .group{background:var(--section);border:1px solid var(--outline);border-radius:12px;overflow:hidden}
-    .group-h{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--outline);cursor:pointer;user-select:none}
-    .group-h .gd{width:3px;height:14px;border-radius:2px;background:var(--accent)} .group-h .gt{font-weight:700;font-size:13px;flex:1} .group-h .gc{color:var(--muted);font-size:11px}
-    .group.collapsed .group-b{display:none} .group.collapsed .group-h{border-bottom-color:transparent} .group-b{padding:10px;display:flex;flex-direction:column;gap:8px}
-    .row{min-height:38px;display:flex;align-items:center;gap:10px} .row.block{display:block} .label{font-size:13px;color:var(--text);flex:1} .muted{color:var(--muted);font-size:12px}
-    .para{background:var(--surface2);border:1px solid var(--outline);border-radius:8px;padding:10px} .para .pt{font-weight:700;font-size:13px;margin-bottom:4px} .para .pd{color:var(--muted);font-size:12px;line-height:1.4}
-    .divider{height:1px;background:var(--outline);margin:2px 0}
-    .toggle{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer} .toggle .tlabel{flex:1;font-size:13px}
-    .switch{width:42px;height:22px;background:var(--surface2);border:1px solid var(--outline);border-radius:999px;position:relative;transition:.16s;flex:0 0 42px}
-    .switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#6a6f82;transition:.16s}
-    .toggle.on .switch{background:rgba(112,140,255,.18);border-color:var(--accent)} .toggle.on .switch::after{left:22px;background:var(--accent)}
-    .btn{height:36px;border-radius:8px;border:1px solid var(--accentDark);background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:0 14px;cursor:pointer;width:100%;font-family:inherit}
-    .btn.secondary{background:var(--surface2);color:var(--text);border-color:var(--outline)} .btn.danger{background:#3a1f24;color:var(--danger);border-color:#7a3a42} .btn.ghost{background:transparent;color:var(--text);border-color:var(--outline)}
-    .btnrow{display:flex;gap:8px}
-    .slider .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px} .slider .sname{font-size:13px} .slider .sval{color:var(--accent);font:600 12px ui-monospace,Consolas,monospace;min-width:52px;text-align:right}
-    .track{height:8px;background:var(--element);border:1px solid var(--outline);border-radius:999px;position:relative;cursor:pointer} .fill{height:100%;width:40%;background:linear-gradient(90deg,var(--accentDark),var(--accent));border-radius:999px}
-    .knob{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--accent);position:absolute;top:50%;transform:translate(-50%,-50%);left:40%;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-    .textin{width:100%;height:36px;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px;outline:none;font-family:inherit} .textin:focus{border-color:var(--accent)}
-    .dd{position:relative} .dd-btn{width:100%;height:36px;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
-    .dd.open .dd-btn{border-color:var(--accent)} .dd-list{display:none;position:absolute;left:0;right:0;top:40px;background:var(--element);border:1px solid var(--outline);border-radius:8px;max-height:170px;overflow:auto;z-index:30;padding:4px}
-    .dd.open .dd-list{display:block} .dd-item{padding:8px;border-radius:6px;color:#d6d9e6;cursor:pointer;font-size:12px} .dd-item:hover{background:#202432} .dd-item.sel{color:var(--accent);background:rgba(112,140,255,.08)}
-    .keybind{display:flex;align-items:center;min-height:38px;gap:8px} .keybind .klabel{flex:1;font-size:13px} .key{min-width:78px;height:30px;padding:0 10px;background:var(--element);border:1px solid var(--outline);border-radius:8px;color:var(--accent);font:700 11px ui-monospace,Consolas,monospace;display:grid;place-items:center;cursor:pointer}
-    .key.listening{color:#fff;border-color:var(--accent);box-shadow:0 0 0 2px rgba(112,140,255,.15) inset}
-    .colorrow{display:flex;align-items:center;min-height:38px;gap:10px} .swatch{width:54px;height:28px;border-radius:7px;border:1px solid var(--outline);cursor:pointer;position:relative;overflow:hidden} .swatch .checker{position:absolute;inset:0;background:linear-gradient(45deg,#777 25%,transparent 25%),linear-gradient(-45deg,#777 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#777 75%),linear-gradient(-45deg,transparent 75%,#777 75%);background-size:10px 10px;background-position:0 0,0 5px,5px -5px,-5px 0;opacity:.35} .swatch .inner{position:absolute;inset:3px;border-radius:4px;background:var(--accent)}
-    .cpop{display:none;margin-top:8px;background:var(--element);border:1px solid var(--outline);border-radius:10px;padding:10px} .cpop.open{display:block}
-    .sv{height:120px;border-radius:8px;border:1px solid #222;position:relative;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,#f00)} .sv-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;position:absolute;right:20%;top:20%;transform:translate(50%,-50%)}
-    .hue{margin-top:8px;height:10px;border-radius:999px;border:1px solid #222;position:relative;cursor:pointer;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)} .hue-dot{width:6px;height:14px;border-radius:3px;background:#fff;border:1px solid #000;position:absolute;top:50%;left:60%;transform:translate(-50%,-50%)}
-    .alpha{margin-top:8px;height:10px;border-radius:999px;border:1px solid #222;position:relative;cursor:pointer;background:linear-gradient(90deg,rgba(112,140,255,0),rgba(112,140,255,1))} .alpha-dot{width:6px;height:14px;border-radius:3px;background:#fff;border:1px solid #000;position:absolute;top:50%;left:100%;transform:translate(-50%,-50%)}
-    .badge{display:inline-flex;align-items:center;gap:8px;background:var(--element);border:1px solid var(--outline);padding:6px 10px;border-radius:999px;font-size:12px} .badge .bv{color:var(--accent);font-weight:700}
-    .progress{height:10px;background:var(--element);border:1px solid var(--outline);border-radius:999px;overflow:hidden} .progress .pf{height:100%;width:82%;background:linear-gradient(90deg,var(--accentDark),var(--accent));transition:width .2s}
-    .console{background:#0b0c10;border:1px solid var(--outline);border-radius:8px;padding:8px;height:100px;overflow:auto;font:11px/1.45 ui-monospace,Consolas,monospace;color:#cfd3df;white-space:pre-wrap}
-    .pill{font-size:10px;color:var(--muted);border:1px solid var(--outline);padding:2px 6px;border-radius:999px}
-    .onboard{position:absolute;right:24px;top:70px;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;width:270px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:40}
-    .onboard .ot{font-weight:700;margin-bottom:4px} .onboard .od{color:var(--muted);font-size:12px;line-height:1.4} .onboard .ok{margin-top:8px;height:28px;padding:0 10px;border-radius:7px;background:var(--accent);border:0;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
-    .resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
-    .chiprow{display:flex;gap:6px;flex-wrap:wrap} .chip{font-size:10px;padding:4px 8px;border-radius:999px;background:var(--element);border:1px solid var(--outline);color:var(--muted)}
+    :root{
+      --bg:#0A0A0A; --surface:#121212; --surface2:#1A1A1A; --element:#161616;
+      --outline:#2A2A2A; --text:#EBEBEB; --muted:#8A8A8A; --accent:#EBEBEB; --accent2:#FFFFFF;
+      --success:#7DFF9A; --warn:#FFD37A; --danger:#FF6B6B; --check:#141418;
+      --radius:8px; --font: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:#050505;color:var(--text);font-family:var(--font);overflow:hidden}
+    .bg{position:fixed;inset:0;background:
+      radial-gradient(900px 500px at 15% 10%, rgba(255,255,255,.05), transparent 60%),
+      radial-gradient(700px 400px at 85% 20%, rgba(255,255,255,.03), transparent 60%),
+      linear-gradient(180deg,#0b0b0b,#050505);}
+    .hint{position:fixed;top:14px;left:14px;font-size:12px;color:#9a9a9a;z-index:5;background:rgba(18,18,18,.85);border:1px solid #2a2a2a;padding:8px 10px;border-radius:8px;backdrop-filter: blur(6px)}
+    .watermark{position:fixed;top:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#d6d6d6;background:rgba(18,18,18,.9);border:1px solid #2a2a2a;padding:6px 10px;border-radius:8px;z-index:5}
+    .notifs{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:280px;pointer-events:none}
+    .notif{pointer-events:auto;background:rgba(20,20,20,.96);border:1px solid #333;border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:slideIn .18s ease}
+    .notif .t{font-size:13px;font-weight:700;color:#f0f0f0}
+    .notif .d{font-size:12px;color:#a8a8a8;margin-top:4px;line-height:1.35}
+    .notif.success{border-left-color:var(--success)} .notif.warn{border-left-color:var(--warn)} .notif.error{border-left-color:var(--danger)}
+    @keyframes slideIn{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+    /* Window */
+    .win-wrap{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:24px}
+    .dim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.18s}
+    .dim.on{opacity:1}
+    .win{position:relative;width:min(980px, calc(100vw - 48px));height:min(600px, calc(100vh - 48px));background:var(--bg);border:1px solid #333;border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
+    .win-accent{height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));flex:0 0 auto}
+    .glow{position:absolute;width:420px;height:420px;left:60px;top:-120px;background:radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%);filter:blur(10px);pointer-events:none}
+
+    .shell{display:flex;flex:1;min-height:0}
+    /* Sidebar */
+    .sidebar{width:190px;background:var(--surface);border-right:1px solid #242424;display:flex;flex-direction:column;min-width:160px}
+    .brand{padding:16px 14px 12px 14px;border-bottom:1px solid #242424;display:flex;gap:10px;align-items:center}
+    .brand-icon{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid #333;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--accent);flex:0 0 auto}
+    .brand .name{font-size:14px;font-weight:800;color:var(--text);line-height:1.1}
+    .brand .ver{font-size:10px;color:var(--muted);margin-top:3px}
+    .side-sec{padding:14px 14px 6px 14px;font-size:10px;font-weight:700;letter-spacing:.12em;color:#6f6f6f}
+    .side-search{margin:0 12px 10px 12px}
+    .side-search input{width:100%;background:var(--surface2);border:1px solid #2d2d2d;color:var(--text);font-size:12px;padding:9px 10px;border-radius:8px;outline:none}
+    .side-search input::placeholder{color:#6f6f6f}
+    .tabs{padding:4px 8px;overflow:auto;flex:1}
+    .tab{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;color:#9a9a9a;font-size:13px;font-weight:600;cursor:pointer;position:relative;margin-bottom:4px;border:1px solid transparent;user-select:none}
+    .tab:hover{background:#1a1a1a;color:#d8d8d8}
+    .tab.active{background:#1c1c1c;color:var(--text);border-color:#2e2e2e}
+    .tab .dot{width:4px;height:18px;border-radius:4px;background:transparent;position:absolute;left:4px}
+    .tab.active .dot{background:var(--accent)}
+    .tab .ico{width:16px;text-align:center;font-size:12px;opacity:.9}
+    .side-footer{margin-top:auto;padding:12px;border-top:1px solid #242424;display:flex;align-items:center;gap:8px}
+    .pill{font-size:10px;font-weight:700;color:#bdbdbd;background:#1a1a1a;border:1px solid #2d2d2d;padding:4px 8px;border-radius:999px}
+    .side-footer .meta{font-size:11px;color:#7f7f7f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* Main */
+    .main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+    .topbar{height:56px;border-bottom:1px solid #242424;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;background:rgba(10,10,10,.95)}
+    .page-title{font-size:18px;font-weight:800;color:var(--text);line-height:1.1}
+    .page-sub{font-size:11px;color:var(--muted);margin-top:3px}
+    .top-right{display:flex;align-items:center;gap:8px}
+    .search{width:220px;background:var(--surface2);border:1px solid #2d2d2d;color:var(--text);font-size:12px;padding:9px 10px;border-radius:8px;outline:none}
+    .search::placeholder{color:#6f6f6f}
+    .status{font-size:11px;font-weight:700;color:#bdbdbd;background:#161616;border:1px solid #2d2d2d;padding:7px 10px;border-radius:8px}
+    .tb-btn{width:30px;height:30px;border-radius:8px;border:1px solid #2d2d2d;background:#161616;color:#bdbdbd;font-size:14px;display:grid;place-items:center;cursor:pointer;user-select:none}
+    .tb-btn:hover{background:#202020;color:#fff}
+    .tb-btn.close:hover{background:#3a1a1a;border-color:#5a2a2a;color:#ff8a8a}
+
+    .content{flex:1;min-height:0;overflow:auto;padding:16px}
+    .page{display:none;gap:14px;align-items:flex-start}
+    .page.active{display:grid;grid-template-columns:1fr 1fr}
+    @media (max-width: 900px){.page.active{grid-template-columns:1fr}.sidebar{width:170px}.search{width:140px}}
+    @media (max-width: 700px){.shell{flex-direction:column}.sidebar{width:auto;height:auto;border-right:none;border-bottom:1px solid #242424}.tabs{display:flex;overflow:auto;gap:6px;padding:8px}.tab{margin-bottom:0;white-space:nowrap}.side-footer{display:none}.content{padding:12px}}
+
+    /* Groupbox */
+    .group{background:var(--surface);border:1px solid #2a2a2a;border-radius:10px;overflow:hidden;min-width:0}
+    .group-head{padding:12px 14px;border-bottom:1px solid #262626;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
+    .group-title{font-size:13px;font-weight:800;color:#f0f0f0}
+    .group-head .chev{font-size:11px;color:#7a7a7a}
+    .group-body{padding:10px;display:flex;flex-direction:column;gap:8px}
+    .group.collapsed .group-body{display:none}
+    .group.collapsed .group-head{border-bottom:none}
+
+    /* Rows / controls */
+    .row{background:var(--element);border:1px solid #2a2a2a;border-radius:8px;padding:10px 10px;min-height:40px;display:flex;align-items:center;gap:10px}
+    .row.stack{display:block}
+    .label{font-size:13px;color:var(--text);flex:1}
+    .desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
+    .muted{color:var(--muted);font-size:12px}
+    .divider{height:1px;background:#2a2a2a;margin:4px 2px;border-radius:1px}
+
+    .btn{background:var(--accent);color:var(--check);border:1px solid #3a3a3a;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;min-height:34px}
+    .btn:hover{filter:brightness(1.06)}
+    .btn.secondary{background:var(--surface2);color:var(--text)}
+    .btn.ghost{background:transparent;color:#d0d0d0}
+    .btn.danger{background:#1e1616;color:var(--danger);border-color:#4a2a2a}
+    .btn.small{padding:6px 10px;min-height:30px}
+
+    /* Toggle */
+    .toggle{margin-left:auto;width:46px;height:24px;background:#1a1a1a;border:1px solid #333;border-radius:999px;position:relative;cursor:pointer;flex:0 0 auto;transition:.15s}
+    .toggle .knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8a8a8a;transition:.15s}
+    .toggle.on{background:var(--accent);border-color:color-mix(in srgb, var(--accent) 60%, #000)}
+    .toggle.on .knob{left:25px;background:var(--check)}
+
+    /* Slider */
+    .slider-wrap{width:220px;margin-left:auto;flex:0 0 auto}
+    .slider-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+    .slider-val{font-size:11px;color:#d8d8d8;background:#141414;border:1px solid #2e2e2e;padding:2px 6px;border-radius:6px;min-width:42px;text-align:center}
+    .track{height:8px;background:#141414;border:1px solid #2e2e2e;border-radius:999px;position:relative;overflow:hidden;cursor:pointer}
+    .fill{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px}
+    input[type=range].real{width:100%;margin-top:8px;accent-color:#dcdcdc;cursor:pointer}
+
+    /* Select/Input */
+    .select, .input{width:100%;background:#141414;color:var(--text);border:1px solid #2e2e2e;border-radius:8px;padding:9px 10px;font-size:12px;outline:none}
+    .select{cursor:pointer}
+    .field-label{font-size:12px;color:#d0d0d0;margin-bottom:6px;font-weight:600}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+    /* Keybind */
+    .key{margin-left:auto;min-width:72px;text-align:center;font-size:11px;font-weight:800;color:#d8d8d8;background:#141414;border:1px solid #333;border-radius:8px;padding:7px 10px}
+
+    /* Color */
+    .color-swatch{width:42px;height:24px;border-radius:6px;border:1px solid #3a3a3a;margin-left:auto;cursor:pointer}
+    .color-row{display:flex;align-items:center;gap:10px}
+    input[type=color]{width:42px;height:28px;border:none;background:transparent;padding:0;cursor:pointer}
+
+    /* Dropdown list */
+    .dd{position:relative;margin-left:auto;width:180px}
+    .dd-btn{width:100%;text-align:left;background:#141414;color:#d8d8d8;border:1px solid #2e2e2e;border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer}
+    .dd-list{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:#141414;border:1px solid #333;border-radius:8px;overflow:hidden;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    .dd.open .dd-list{display:block}
+    .dd-item{padding:9px 10px;font-size:12px;color:#cfcfcf;cursor:pointer}
+    .dd-item:hover{background:#1f1f1f;color:#fff}
+    .dd-item.active{color:#fff;background:#202020}
+
+    /* Badge */
+    .badge{margin-left:auto;font-size:10px;font-weight:800;color:#d0d0d0;background:#1a1a1a;border:1px solid #333;padding:4px 8px;border-radius:999px}
+
+    /* Footer note */
+    .note{font-size:11px;color:#7f7f7f;padding:2px 2px}
+    .hidden{display:none !important}
+
+    /* Onboarding */
+    .onboard{position:absolute;right:18px;top:70px;background:#141414;border:1px solid #3a3a3a;border-radius:10px;padding:12px 14px;width:260px;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:30}
+    .onboard .t{font-size:13px;font-weight:800;color:#f0f0f0}
+    .onboard .d{font-size:12px;color:#a8a8a8;margin-top:6px;line-height:1.35}
+    .onboard .actions{margin-top:10px;display:flex;justify-content:flex-end}
   </style>
 </head>
 <body>
-  <div class="watermark" id="watermark">Aero UI | demo | v2.2</div>
-  <div class="win" id="win">
-    <div class="win-accent"></div>
-    <div class="topbar" id="dragHandle">
-      <div><div class="title">Aero <span class="pill">v2.2.0</span> <span class="pill">Default Dark</span></div><div class="subtitle">Dark, executor-friendly UI — interactive web demo</div></div>
-      <div class="top-right"><div class="status" id="statusText">Stable</div><button class="tb-btn" id="minBtn" title="Minimize">–</button><button class="tb-btn close" id="closeBtn" title="Close">×</button></div>
-    </div>
-    <div class="main">
-      <div class="sidebar">
-        <div class="side-label">SECTIONS</div>
-        <input class="search" id="search" placeholder="Search options..." />
-        <button class="tabbtn active" data-tab="main"><span class="dot"></span>🏠 Main</button>
-        <button class="tabbtn" data-tab="visuals"><span class="dot"></span>👁 Visuals</button>
-        <button class="tabbtn" data-tab="settings"><span class="dot"></span>⚙ Settings</button>
-        <div style="margin-top:auto" class="muted">RightShift: toggle UI</div>
-      </div>
-      <div class="content">
-        <div class="page active" id="page-main">
-          <div class="col">
-            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Player</span><span class="gc">▾</span></div><div class="group-b">
-              <div class="para"><div class="pt">Welcome to Aero</div><div class="pd">Dark, executor-friendly UI library. Search, themes, font selector, configs, keybind modes, and stacked notifications.</div></div>
-              <div class="toggle on" data-toggle="walk" data-search="enable walkspeed toggle"><div class="tlabel">Enable WalkSpeed</div><div class="switch"></div></div>
-              <div class="slider" data-slider="walk" data-min="16" data-max="200" data-value="60" data-suffix=" ws" data-search="walkspeed slider"><div class="shead"><div class="sname">WalkSpeed</div><div class="sval">60 ws</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
-              <div class="slider" data-slider="jump" data-min="50" data-max="300" data-value="50" data-suffix="" data-search="jumppower slider"><div class="shead"><div class="sname">JumpPower</div><div class="sval">50</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
-              <div class="divider"></div>
-              <div class="btnrow"><button class="btn secondary" id="resetBtn">Reset character</button><button class="btn ghost" id="pingBtn">Ping</button></div>
-            </div></div>
-            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Aimbot</span><span class="gc">▾</span></div><div class="group-b">
-              <div class="toggle" data-toggle="aim" data-search="enable aimbot toggle"><div class="tlabel">Enable Aimbot</div><div class="switch"></div></div>
-              <div class="toggle on" data-toggle="team" data-search="team check toggle"><div class="tlabel">Team Check</div><div class="switch"></div></div>
-              <div class="block" data-search="aim part dropdown"><div class="label" style="margin-bottom:6px">Aim Part</div><div class="dd" id="aimpart"><button class="dd-btn" type="button"><span class="dd-val">Head</span><span style="color:var(--muted)">▾</span></button><div class="dd-list"><div class="dd-item sel" data-val="Head">Head</div><div class="dd-item" data-val="HumanoidRootPart">HumanoidRootPart</div><div class="dd-item" data-val="UpperTorso">UpperTorso</div></div></div></div>
-              <div class="keybind" data-search="aim key keybind"><div class="klabel">Aim Key <span class="muted">(Hold)</span></div><div class="key" id="aimKey">E</div></div>
-              <div class="chiprow"><span class="chip">Mode: Hold</span><span class="chip">Safe callbacks</span><span class="chip">Flag registry</span></div>
-            </div></div>
-          </div>
-          <div class="col">
-            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Misc</span><span class="gc">▾</span></div><div class="group-b">
-              <div class="block" data-search="webhook url textbox"><div class="label" style="margin-bottom:6px">Webhook URL</div><input class="textin" id="webhook" placeholder="https://..." /><div class="muted" id="webhookMirror" style="margin-top:6px;min-height:16px"></div></div>
-              <div class="keybind" data-search="ui toggle keybind rightshift"><div class="klabel">UI Toggle Key</div><div class="key" id="uiKey">RightShift</div></div>
-              <div class="btnrow"><button class="btn" id="notifyBtn">Notify</button><button class="btn secondary" id="warnBtn">Warn</button></div>
-              <button class="btn danger" id="errBtn">Error notify</button>
-            </div></div>
-            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Status</span><span class="gc">▾</span></div><div class="group-b">
-              <div class="row" style="justify-content:space-between"><div class="label">Load progress</div><div class="badge">Value <span class="bv" id="progVal">82%</span></div></div>
-              <div class="progress"><div class="pf" id="prog" style="width:82%"></div></div>
-              <div class="label" style="margin-top:4px">Console</div><div class="console" id="console">[Aero] UI loaded.
-[Aero] Theme: Default Dark
-[Aero] Font: Gotham
-[Aero] Ready.</div>
-            </div></div>
-          </div>
-        </div>
-
-        <div class="page" id="page-visuals">
-          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">ESP</span><span class="gc">▾</span></div><div class="group-b">
-            <div class="toggle" data-toggle="box" data-search="box esp toggle"><div class="tlabel">Box ESP</div><div class="switch"></div></div>
-            <div class="toggle" data-toggle="name" data-search="name esp toggle"><div class="tlabel">Name ESP</div><div class="switch"></div></div>
-            <div class="colorrow" data-search="esp color colorpicker alpha hex"><div class="label">ESP Color (Alpha + HEX)</div><div class="swatch" id="colorSwatch"><div class="checker"></div><div class="inner" id="colorInner"></div></div></div>
-            <div class="cpop" id="cpop">
-              <div class="sv" id="sv"><div class="sv-dot" id="svDot"></div></div>
-              <div class="hue" id="hue"><div class="hue-dot" id="hueDot"></div></div>
-              <div class="alpha" id="alpha"><div class="alpha-dot" id="alphaDot"></div></div>
-              <div class="row" style="margin-top:8px;gap:8px"><input class="textin" id="hexOut" value="#708CFF" style="flex:1" /><button class="btn secondary" id="copyHex" style="width:auto;padding:0 12px">Copy</button></div>
-              <div class="muted" id="alphaOut" style="margin-top:6px">Alpha: 100%</div>
-            </div>
-          </div></div></div>
-          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">World</span><span class="gc">▾</span></div><div class="group-b">
-            <div class="toggle" data-toggle="fullbright" data-search="fullbright toggle"><div class="tlabel">Fullbright</div><div class="switch"></div></div>
-            <div class="slider" data-slider="fov" data-min="70" data-max="120" data-value="90" data-suffix="" data-search="field of view fov slider"><div class="shead"><div class="sname">Field of View</div><div class="sval">90</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
-            <div class="slider" data-slider="bright" data-min="0" data-max="5" data-value="1" data-suffix="" data-step="0.1" data-search="brightness slider"><div class="shead"><div class="sname">Brightness</div><div class="sval">1.0</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
-            <div class="para"><div class="pt">Note</div><div class="pd">This is a web preview of the Roblox library's look & feel. The real UI runs inside Roblox (executor/CoreGui).</div></div>
-          </div></div></div>
-        </div>
-
-        <div class="page" id="page-settings">
-          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Interface</span><span class="gc">▾</span></div><div class="group-b">
-            <div class="block" data-search="theme selector dark"><div class="label" style="margin-bottom:6px">Theme</div><div class="dd" id="themeDD"><button class="dd-btn" type="button"><span class="dd-val">Default Dark</span><span style="color:var(--muted)">▾</span></button><div class="dd-list">
-              <div class="dd-item sel" data-val="Default Dark">Default Dark</div><div class="dd-item" data-val="Midnight">Midnight</div><div class="dd-item" data-val="Obsidian">Obsidian</div><div class="dd-item" data-val="Amoled">Amoled</div><div class="dd-item" data-val="Ocean">Ocean</div>
-            </div></div></div>
-            <div class="block" data-search="font selector ui font"><div class="label" style="margin-bottom:6px">Font</div><div class="dd" id="fontDD"><button class="dd-btn" type="button"><span class="dd-val">Gotham (default)</span><span style="color:var(--muted)">▾</span></button><div class="dd-list">
-              <div class="dd-item sel" data-val="Gotham">Gotham (default)</div><div class="dd-item" data-val="System">System UI</div><div class="dd-item" data-val="Mono">Monospace</div><div class="dd-item" data-val="Serif">Serif</div>
-            </div></div></div>
-            <div class="block" data-search="accent color"><div class="label" style="margin-bottom:6px">Accent override (HEX)</div><input class="textin" id="accentIn" value="#708CFF" /></div>
-            <div class="toggle on" data-toggle="onboard" data-search="onboarding tip"><div class="tlabel">Show onboarding tip</div><div class="switch"></div></div>
-            <div class="para"><div class="pt">Aero v2.2.0</div><div class="pd">Dark, executor-friendly, English-only. Themes, fonts, search, configs, safe callbacks, stacked notifications.</div></div>
-          </div></div></div>
-          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Configuration</span><span class="gc">▾</span></div><div class="group-b">
-            <div class="para"><div class="pt">Config system</div><div class="pd">Save / Load / Auto-save / Export &amp; Import / versioned payload (demo preview).</div></div>
-            <div class="block" data-search="config name"><div class="label" style="margin-bottom:6px">Config name</div><input class="textin" id="cfgName" value="default" /></div>
-            <div class="btnrow"><button class="btn secondary" id="saveBtn">Save</button><button class="btn secondary" id="loadBtn">Load</button></div>
-            <div class="btnrow"><button class="btn ghost" id="exportBtn">Export</button><button class="btn ghost" id="importBtn">Import</button></div>
-            <button class="btn danger" id="unloadBtn">Unload UI (double click)</button>
-            <div class="muted" id="cfgStatus">No config action yet.</div>
-          </div></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="onboard" id="onboard"><div class="ot">Quick tip</div><div class="od">Press <b>RightShift</b> to toggle the UI. Use the search box to filter options. Groups are collapsible.</div><button class="ok" id="onboardOk">Got it</button></div>
-    <div class="resize" id="resize" title="Resize"></div>
-  </div>
+  <div class="bg"></div>
+  <div class="hint">Interactive preview • Default: <b>Mono</b> (B/W) • Sidebar layout • Click tabs / toggles / sliders</div>
+  <div class="watermark" id="watermark">Aero UI | demo_user</div>
   <div class="notifs" id="notifs"></div>
-  <div class="hint">Interactive demo: <kbd>RightShift</kbd> toggles UI · drag top bar · resize corner · try themes, font, search, alpha color, stacked notifications.</div>
-<script>
-(() => {
-  const $ = (s, r=document) => r.querySelector(s);
-  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-  const win = $('#win'), notifs = $('#notifs');
-  const state = { accent: '#708CFF', hue: 225, sv: {s:0.56, v:1}, alpha:1, aimKey:'E', uiKey:'RightShift', listening:null };
-  function notify(title, desc, type='info') {
-    const n = document.createElement('div'); n.className='notif';
-    const color = type==='success'? 'var(--success)' : type==='warn'? 'var(--warn)' : type==='error'? 'var(--danger)' : 'var(--accent)';
-    n.innerHTML = `<div class="bar" style="background:${color}"></div><div class="t"></div><div class="d"></div>`;
-    n.querySelector('.t').textContent = title; n.querySelector('.d').textContent = desc;
-    notifs.appendChild(n); setTimeout(()=>{ n.style.opacity='0'; n.style.transform='translateY(8px)'; setTimeout(()=>n.remove(),220); }, 2600);
-    while (notifs.children.length > 4) notifs.firstChild.remove();
-  }
-  function log(msg){ const c=$('#console'); c.textContent += "\n"+msg; c.scrollTop=c.scrollHeight; }
-  // tabs
-  $$('.tabbtn').forEach(btn => btn.addEventListener('click', () => { $$('.tabbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const t=btn.dataset.tab; $$('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+t)); }));
-  // collapsible groups
-  $$('.group-h').forEach(h => h.addEventListener('click', () => { const g=h.parentElement; g.classList.toggle('collapsed'); h.querySelector('.gc').textContent = g.classList.contains('collapsed') ? '▸' : '▾'; }));
-  // toggles
-  $$('.toggle').forEach(t => t.addEventListener('click', () => { t.classList.toggle('on'); const name=t.dataset.toggle; if(name==='walk') setSliderEnabled('walk', t.classList.contains('on')); if(name==='fullbright') document.body.style.filter = t.classList.contains('on') ? 'brightness(1.15) saturate(1.05)' : ''; if(name==='onboard') $('#onboard').style.display = t.classList.contains('on') ? '' : 'none'; log('[Toggle] '+name+' = '+t.classList.contains('on')); }));
-  // sliders
-  function fmtVal(v, step, suffix){ const n = (step && step < 1) ? (Math.round(v*10)/10).toFixed(1) : String(Math.round(v)); return n + (suffix||''); }
-  function setSlider(sl, v){ const min=+sl.dataset.min,max=+sl.dataset.max,step=parseFloat(sl.dataset.step||'1'),suffix=sl.dataset.suffix||''; v=Math.min(max,Math.max(min,v)); v = (step && step<1)? Math.round(v/step)*step : Math.round(v/step)*step; if(step>=1) v=Math.round(v); sl.dataset.value=v; const pct=((v-min)/(max-min))*100; sl.querySelector('.fill').style.width=pct+'%'; sl.querySelector('.knob').style.left=pct+'%'; sl.querySelector('.sval').textContent=fmtVal(v,step,suffix); }
-  function setSliderEnabled(name,on){ const sl=document.querySelector(`.slider[data-slider="${name}"]`); if(!sl) return; sl.style.opacity=on?'1':'0.45'; sl.style.pointerEvents=on?'auto':'none'; }
-  $$('.slider').forEach(sl => { setSlider(sl,+sl.dataset.value); let dragging=false; const track=sl.querySelector('.track'); const setFrom=(cx)=>{ const r=track.getBoundingClientRect(); const t=Math.min(1,Math.max(0,(cx-r.left)/r.width)); const min=+sl.dataset.min,max=+sl.dataset.max; setSlider(sl, min+(max-min)*t); }; track.addEventListener('mousedown',e=>{dragging=true; setFrom(e.clientX);}); window.addEventListener('mousemove',e=>{if(dragging) setFrom(e.clientX);}); window.addEventListener('mouseup',()=>dragging=false); });
-  setSliderEnabled('walk', true);
-  // dropdowns
-  $$('.dd').forEach(dd => { const btn=dd.querySelector('.dd-btn'); const valEl=dd.querySelector('.dd-val'); btn.addEventListener('click',(e)=>{ e.stopPropagation(); const was=dd.classList.contains('open'); $$('.dd').forEach(d=>d.classList.remove('open')); if(!was) dd.classList.add('open'); }); dd.querySelectorAll('.dd-item').forEach(it=> it.addEventListener('click',(e)=>{ e.stopPropagation(); dd.querySelectorAll('.dd-item').forEach(x=>x.classList.remove('sel')); it.classList.add('sel'); valEl.textContent=it.dataset.val; dd.classList.remove('open'); if(dd.id==='themeDD') applyTheme(it.dataset.val); if(dd.id==='fontDD') applyFont(it.dataset.val); log('[Dropdown] '+(dd.id||'dd')+' = '+it.dataset.val); })); });
-  document.addEventListener('click', ()=> $$('.dd').forEach(d=>d.classList.remove('open')));
-  // themes + fonts
-  const themes = { 'Default Dark':{bg:'#0E0F14',surface:'#16181F',surface2:'#1E212A',section:'#1A1C24',element:'#14161D',outline:'#303442',text:'#F0F2F8',muted:'#9198AA',accent:'#708CFF',accentDark:'#566EDC'}, 'Midnight':{bg:'#0A0D14',surface:'#111522',surface2:'#171D2E',section:'#141A28',element:'#0F1420',outline:'#2A3350',text:'#EDF1FF',muted:'#8E9ABB',accent:'#7B93FF',accentDark:'#5E74E6'}, 'Obsidian':{bg:'#101010',surface:'#171717',surface2:'#202020',section:'#1A1A1A',element:'#141414',outline:'#333333',text:'#F2F2F2',muted:'#A0A0A0',accent:'#8FA2FF',accentDark:'#7085E6'}, 'Amoled':{bg:'#000000',surface:'#0A0A0A',surface2:'#121212',section:'#0D0D0D',element:'#080808',outline:'#242424',text:'#F5F5F5',muted:'#9A9A9A',accent:'#7F95FF',accentDark:'#667CE0'}, 'Ocean':{bg:'#0B1117',surface:'#121B24',surface2:'#182432',section:'#15202B',element:'#101922',outline:'#2B3B4E',text:'#ECF4FF',muted:'#93A7BD',accent:'#59A8FF',accentDark:'#3E86D6'} };
-  function applyTheme(name){ const t=themes[name]||themes['Default Dark']; const r=document.documentElement.style; r.setProperty('--bg',t.bg); r.setProperty('--surface',t.surface); r.setProperty('--surface2',t.surface2); r.setProperty('--section',t.section); r.setProperty('--element',t.element); r.setProperty('--outline',t.outline); r.setProperty('--text',t.text); r.setProperty('--muted',t.muted); r.setProperty('--accent',t.accent); r.setProperty('--accentDark',t.accentDark); state.accent=t.accent; $('#accentIn').value=t.accent; $('#hexOut').value=t.accent; $('#colorInner').style.background=t.accent; document.querySelector('.title .pill:nth-child(2)').textContent=name; log('[Theme] '+name); notify('Theme','Applied '+name,'info'); renderColor(true); }
-  function applyFont(name){ const map={Gotham:"ui-sans-serif,-apple-system,Segoe UI,Roboto,Arial,sans-serif", System:"ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif", Mono:"ui-monospace,SFMono-Regular,Consolas,monospace", Serif:"Georgia,Cambria,'Times New Roman',serif"}; document.documentElement.style.setProperty('--font', map[name]||map.Gotham); log('[Font] '+name); notify('Font','Applied '+name,'info'); }
-  $('#accentIn').addEventListener('input',(e)=>{ const v=e.target.value.trim(); if(/^#([0-9a-fA-F]{6})$/.test(v)){ document.documentElement.style.setProperty('--accent',v); $('#colorInner').style.background=v; $('#hexOut').value=v; state.accent=v; renderColor(true); } });
-  // keybinds
-  function setListening(which,on){ state.listening=on?which:null; $('#aimKey').classList.toggle('listening',state.listening==='aim'); $('#uiKey').classList.toggle('listening',state.listening==='ui'); if(on)(which==='aim'?$('#aimKey'):$('#uiKey')).textContent='...'; else { $('#aimKey').textContent=state.aimKey; $('#uiKey').textContent=state.uiKey; } }
-  $('#aimKey').addEventListener('click',(e)=>{e.stopPropagation(); setListening('aim', state.listening!=='aim');}); $('#uiKey').addEventListener('click',(e)=>{e.stopPropagation(); setListening('ui', state.listening!=='ui');});
-  window.addEventListener('keydown',(e)=>{ if(state.listening){ e.preventDefault(); const k=e.code==='Escape'?'None':(e.key===' '?'Space':(e.code.startsWith('Shift')?e.code:e.key)); if(state.listening==='aim') state.aimKey=k; else state.uiKey=k; setListening(null,false); log('[Keybind] set to '+k); return; } if(e.code===state.uiKey || (state.uiKey==='RightShift' && e.code==='ShiftRight')){ toggleWindow(); } });
-  // actions
-  $('#notifyBtn').addEventListener('click',()=>notify('Aero','This is a stacked notification.','success'));
-  $('#warnBtn').addEventListener('click',()=>notify('Warning','Something needs attention.','warn'));
-  $('#errBtn').addEventListener('click',()=>notify('Error','Example error notification.','error'));
-  $('#resetBtn').addEventListener('click',()=>{ notify('Player','Character reset (demo).','info'); log('[Action] Reset character'); });
-  $('#pingBtn').addEventListener('click',()=>{ notify('Info','Pong! UI is responsive.','info'); log('[Action] Ping'); });
-  $('#saveBtn').addEventListener('click',()=>{ const n=$('#cfgName').value||'default'; $('#cfgStatus').textContent="Saved '"+n+"' (demo)."; notify('Config',"Saved '"+n+"'",'success'); log('[Config] Saved '+n); });
-  $('#loadBtn').addEventListener('click',()=>{ const n=$('#cfgName').value||'default'; $('#cfgStatus').textContent="Loaded '"+n+"' (demo)."; notify('Config',"Loaded '"+n+"'",'info'); log('[Config] Loaded '+n); });
-  $('#exportBtn').addEventListener('click',()=>{ navigator.clipboard?.writeText(JSON.stringify({theme:'Default Dark',accent:state.accent,alpha:state.alpha},null,2)); notify('Config','Exported to clipboard (demo).','success'); $('#cfgStatus').textContent='Exported config JSON to clipboard.'; });
-  $('#importBtn').addEventListener('click',()=>{ notify('Config','Import expects JSON (demo).','info'); $('#cfgStatus').textContent='Import: paste JSON in a real build.'; });
-  let unloadArmed=false; $('#unloadBtn').addEventListener('click',()=>{ if(!unloadArmed){ unloadArmed=true; $('#unloadBtn').textContent='Click again to confirm'; setTimeout(()=>{unloadArmed=false; $('#unloadBtn').textContent='Unload UI (double click)';},1500); return; } win.classList.add('hidden'); $('#watermark').style.display='none'; notify('Aero','UI unloaded (demo). Refresh page to restore.','warn'); });
-  $('#webhook').addEventListener('input', e=> $('#webhookMirror').textContent = e.target.value ? ('Value: '+e.target.value) : '');
-  function toggleWindow(){ win.classList.toggle('hidden'); log('[UI] toggled'); }
-  $('#minBtn').addEventListener('click', ()=>{ const collapsed = win.style.height === '54px'; win.style.height = collapsed ? '' : '54px'; win.style.overflow = collapsed ? '' : 'hidden'; });
-  $('#closeBtn').addEventListener('click', ()=> win.classList.add('hidden'));
-  // drag
-  (function drag(){ const handle=$('#dragHandle'); let d=false,sx=0,sy=0,sl=0,st=0; handle.addEventListener('mousedown', e=>{ if(e.target.closest('.tb-btn')) return; d=true; const r=win.getBoundingClientRect(); sl=r.left; st=r.top; sx=e.clientX; sy=e.clientY; win.style.transform='none'; win.style.left=sl+'px'; win.style.top=st+'px'; handle.style.cursor='grabbing'; }); window.addEventListener('mousemove', e=>{ if(!d) return; let nl=sl+(e.clientX-sx), nt=st+(e.clientY-sy); const pad=10; nl=Math.max(pad, Math.min(window.innerWidth - win.offsetWidth - pad, nl)); nt=Math.max(pad, Math.min(window.innerHeight - 60, nt)); win.style.left=nl+'px'; win.style.top=nt+'px'; }); window.addEventListener('mouseup', ()=> {d=false; handle.style.cursor='grab';}); })();
-  // resize
-  (function resize(){ const h=$('#resize'); let r=false,sx=0,sy=0,sw=0,sh=0; h.addEventListener('mousedown', e=>{ r=true; sx=e.clientX; sy=e.clientY; sw=win.offsetWidth; sh=win.offsetHeight; e.preventDefault(); }); window.addEventListener('mousemove', e=>{ if(!r) return; win.style.width=Math.max(640, sw+(e.clientX-sx))+'px'; win.style.height=Math.max(400, sh+(e.clientY-sy))+'px'; }); window.addEventListener('mouseup', ()=> r=false); })();
-  // onboarding
-  $('#onboardOk').addEventListener('click', ()=> $('#onboard').style.display='none'); setTimeout(()=>{ const o=$('#onboard'); if(o && o.style.display!=='none') { o.style.opacity='0'; o.style.transition='.25s'; setTimeout(()=>o.style.display='none',260);} }, 9000);
-  // search
-  $('#search').addEventListener('input', (e)=>{ const q=e.target.value.toLowerCase().trim(); $$('.group').forEach(g=>{ let any=false; g.querySelectorAll('[data-search], .para, .btn, .badge, .console, .muted').forEach(el=>{ const text=(el.dataset.search || el.textContent).toLowerCase(); const match=!q || text.includes(q); if(el.matches('[data-search], .para')) el.style.display = match ? '' : 'none'; if(match) any=true; }); g.style.display = (!q || any) ? '' : 'none'; }); });
-  // color picker (HSV + alpha)
-  const sv=$('#sv'), svDot=$('#svDot'), hue=$('#hue'), hueDot=$('#hueDot'), alphaEl=$('#alpha'), alphaDot=$('#alphaDot');
-  function hsvToRgb(h,s,v){ const f=(n,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0); return [Math.round(f(5)*255),Math.round(f(3)*255),Math.round(f(1)*255)]; }
-  function rgbToHex(r,g,b){ const to=x=>x.toString(16).padStart(2,'0'); return ('#'+to(r)+to(g)+to(b)).toUpperCase(); }
-  function renderColor(fromTheme){ const [r,g,b]=hsvToRgb(state.hue,state.sv.s,state.sv.v); const hex=rgbToHex(r,g,b); state.accent=hex; if(!fromTheme){ document.documentElement.style.setProperty('--accent',hex); $('#accentIn').value=hex; } $('#colorInner').style.background=`rgba(${r},${g},${b},${state.alpha})`; $('#hexOut').value=hex; sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${state.hue},100%,50%))`; svDot.style.left=(state.sv.s*100)+'%'; svDot.style.top=((1-state.sv.v)*100)+'%'; hueDot.style.left=((state.hue/360)*100)+'%'; alphaEl.style.background=`linear-gradient(90deg, rgba(${r},${g},${b},0), rgba(${r},${g},${b},1))`; alphaDot.style.left=(state.alpha*100)+'%'; $('#alphaOut').textContent='Alpha: '+Math.round(state.alpha*100)+'%'; }
-  $('#colorSwatch').addEventListener('click', ()=> $('#cpop').classList.toggle('open'));
-  function bindDrag(el, fn){ el.addEventListener('mousedown', e=>{ const mv=(ev)=>fn(ev); fn(e); const up=()=>{window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up);}; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); }); }
-  bindDrag(sv, ev=>{ const r=sv.getBoundingClientRect(); state.sv.s=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)); state.sv.v=1-Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height)); renderColor(); });
-  bindDrag(hue, ev=>{ const r=hue.getBoundingClientRect(); state.hue=Math.min(360,Math.max(0,((ev.clientX-r.left)/r.width)*360)); renderColor(); });
-  bindDrag(alphaEl, ev=>{ const r=alphaEl.getBoundingClientRect(); state.alpha=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)); renderColor(); });
-  $('#copyHex').addEventListener('click', ()=>{ navigator.clipboard?.writeText($('#hexOut').value); notify('Color','Copied '+$('#hexOut').value,'success'); });
-  $('#hexOut').addEventListener('input', e=>{ const v=e.target.value.trim(); if(/^#([0-9a-fA-F]{6})$/.test(v)){ $('#colorInner').style.background=v; document.documentElement.style.setProperty('--accent',v); state.accent=v; $('#accentIn').value=v; } });
 
-  // init
-  renderColor(); applyTheme('Default Dark');
-  notify('Aero','UI loaded. Press RightShift to toggle.','success');
-  log('[Aero] Notifications stacked (max 4).');
-})();
-</script>
+  <div class="win-wrap">
+    <div class="dim" id="dim"></div>
+    <div class="win" id="win">
+      <div class="win-accent" id="accentBar"></div>
+      <div class="glow" id="glow"></div>
+      <div class="shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-icon" id="brandIcon">A</div>
+            <div>
+              <div class="name">Aero</div>
+              <div class="ver">v2.3 • Mono</div>
+            </div>
+          </div>
+          <div class="side-sec">SECTIONS</div>
+          <div class="side-search"><input id="globalSearch" placeholder="Search..." /></div>
+          <div class="tabs" id="tabList">
+            <div class="tab active" data-tab="main"><span class="dot"></span><span class="ico">⌂</span><span>Main</span></div>
+            <div class="tab" data-tab="visuals"><span class="dot"></span><span class="ico">◈</span><span>Visuals</span></div>
+            <div class="tab" data-tab="settings"><span class="dot"></span><span class="ico">⚙</span><span>Settings</span></div>
+          </div>
+          <div class="side-footer">
+            <span class="pill">online</span>
+            <span class="meta">demo_user</span>
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="topbar">
+            <div>
+              <div class="page-title" id="pageTitle">Main</div>
+              <div class="page-sub">Aero UI demo preview (sidebar + Mono)</div>
+            </div>
+            <div class="top-right">
+              <input class="search" id="topSearch" placeholder="Search options..." />
+              <span class="status" id="statusPill">Stable</span>
+              <div class="tb-btn" id="btnMin" title="Minimize">_</div>
+              <div class="tb-btn close" id="btnClose" title="Unload">×</div>
+            </div>
+          </div>
+
+          <div class="content" id="content">
+            <div class="onboard" id="onboard">
+              <div class="t">Quick tip</div>
+              <div class="d">Press <b>RightShift</b> to toggle the UI. Use search to filter options. Default theme is <b>Mono</b> (black & white).</div>
+              <div class="actions"><button class="btn small secondary" id="onboardOk">Got it</button></div>
+            </div>
+
+            <!-- MAIN -->
+            <div class="page active" id="page-main">
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">Player</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row" data-search="god mode invincible">
+                      <div style="flex:1">
+                        <div class="label">God Mode</div>
+                        <div class="desc">Makes you invincible (demo toggle).</div>
+                      </div>
+                      <div class="toggle" data-toggle id="tgGod"><div class="knob"></div></div>
+                    </div>
+                    <div class="row stack" data-search="walkspeed speed movement">
+                      <div class="slider-top"><div class="label">WalkSpeed</div><div class="slider-val" id="speedVal">16</div></div>
+                      <div class="track" id="speedTrack"><div class="fill" id="speedFill" style="width:0%"></div></div>
+                      <input class="real" id="speedRange" type="range" min="16" max="200" value="16" />
+                    </div>
+                    <div class="row" data-search="teleport base button">
+                      <div class="label">Teleport to base</div>
+                      <button class="btn secondary small" id="btnTeleport">Run</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="group" data-group style="margin-top:14px">
+                  <div class="group-head"><div class="group-title">Aimbot</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row" data-search="enable aimbot">
+                      <div class="label">Enable Aimbot</div>
+                      <div class="toggle" data-toggle id="tgAim"><div class="knob"></div></div>
+                    </div>
+                    <div class="row" data-search="aim key keybind hold">
+                      <div class="label">Aim Key</div>
+                      <div class="key">Mouse2 (Hold)</div>
+                    </div>
+                    <div class="row" data-search="aim part dropdown head torso">
+                      <div class="label">Aim Part</div>
+                      <div class="dd" id="ddAim">
+                        <button class="dd-btn" id="ddAimBtn">Head ▾</button>
+                        <div class="dd-list">
+                          <div class="dd-item active" data-val="Head">Head</div>
+                          <div class="dd-item" data-val="Torso">Torso</div>
+                          <div class="dd-item" data-val="HumanoidRootPart">HumanoidRootPart</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">Misc</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row" data-search="notifications test success warn error">
+                      <div class="label">Notifications</div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <button class="btn small secondary" id="nInfo">Info</button>
+                        <button class="btn small" id="nOk">Success</button>
+                        <button class="btn small secondary" id="nWarn">Warn</button>
+                        <button class="btn small danger" id="nErr">Error</button>
+                      </div>
+                    </div>
+                    <div class="row" data-search="name textbox input">
+                      <div style="width:100%">
+                        <div class="field-label">Name</div>
+                        <input class="input" id="nameBox" placeholder="Enter a name..." value="player" />
+                      </div>
+                    </div>
+                    <div class="row" data-search="badge status">
+                      <div class="label">Status</div>
+                      <div class="badge" id="badgeOk">OK</div>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="note">Tip: the real library uses a Luau API (see README / Example.lua). This page is a visual/interactive preview.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUALS -->
+            <div class="page" id="page-visuals">
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">ESP</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row" data-search="box esp boxes">
+                      <div class="label">Box ESP</div>
+                      <div class="toggle on" data-toggle id="tgBox"><div class="knob"></div></div>
+                    </div>
+                    <div class="row" data-search="name esp names">
+                      <div class="label">Name ESP</div>
+                      <div class="toggle on" data-toggle id="tgName"><div class="knob"></div></div>
+                    </div>
+                    <div class="row" data-search="esp color picker accent">
+                      <div class="label">ESP Color</div>
+                      <div class="color-row">
+                        <span class="muted" id="colorHex">#FF6B6B</span>
+                        <input type="color" id="colorPick" value="#ff6b6b" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">World</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row" data-search="fullbright brightness">
+                      <div class="label">Fullbright</div>
+                      <div class="toggle" data-toggle id="tgFull"><div class="knob"></div></div>
+                    </div>
+                    <div class="row stack" data-search="ambient brightness world">
+                      <div class="slider-top"><div class="label">Ambient</div><div class="slider-val" id="ambVal">0.20</div></div>
+                      <input class="real" id="ambRange" type="range" min="0" max="100" value="20" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="page" id="page-settings">
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">Interface</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row stack" data-search="theme preset mono dark">
+                      <div class="field-label">Theme preset</div>
+                      <select class="select" id="themeSel">
+                        <option value="Mono" selected>Mono (Default B/W)</option>
+                        <option value="Graphite">Graphite</option>
+                        <option value="Void">Void</option>
+                        <option value="Crimson">Crimson</option>
+                        <option value="Rose">Rose</option>
+                        <option value="Ember">Ember</option>
+                        <option value="Forest">Forest</option>
+                        <option value="Ocean">Ocean</option>
+                      </select>
+                    </div>
+                    <div class="row stack" data-search="accent color accent2 gradient">
+                      <div class="two">
+                        <div>
+                          <div class="field-label">Accent</div>
+                          <div class="color-row"><input type="color" id="accentPick" value="#ebebeb" /><span class="muted" id="accentHex">#EBEBEB</span></div>
+                        </div>
+                        <div>
+                          <div class="field-label">Accent 2</div>
+                          <div class="color-row"><input type="color" id="accent2Pick" value="#ffffff" /><span class="muted" id="accent2Hex">#FFFFFF</span></div>
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+                        <div class="label" style="font-size:12px">Gradient</div>
+                        <div class="toggle on" data-toggle id="tgGrad"><div class="knob"></div></div>
+                      </div>
+                    </div>
+                    <div class="row stack" data-search="font ui scale dim minimize">
+                      <div class="field-label">Font</div>
+                      <select class="select" id="fontSel">
+                        <option value="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" selected>Inter / System</option>
+                        <option value="Gotham, Montserrat, Arial">Gotham-like</option>
+                        <option value="Arial, Helvetica, sans-serif">Arial</option>
+                        <option value="Consolas, 'Cascadia Mono', monospace">Code</option>
+                      </select>
+                      <div class="slider-top" style="margin-top:10px"><div class="label">UI Scale</div><div class="slider-val" id="scaleVal">1.00</div></div>
+                      <input class="real" id="scaleRange" type="range" min="60" max="140" value="100" />
+                    </div>
+                    <div class="row" data-search="dim background overlay">
+                      <div class="label">Dim background</div>
+                      <div class="toggle" data-toggle id="tgDim"><div class="knob"></div></div>
+                    </div>
+                    <div class="row" data-search="minimize window">
+                      <div class="label">Minimize window</div>
+                      <button class="btn secondary small" id="btnMin2">Minimize</button>
+                    </div>
+                    <div class="row" data-search="copy paste theme">
+                      <div class="label">Theme</div>
+                      <div style="display:flex;gap:6px">
+                        <button class="btn secondary small" id="btnCopyTheme">Copy</button>
+                        <button class="btn ghost small" id="btnResetTheme">Reset Mono</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col">
+                <div class="group" data-group>
+                  <div class="group-head"><div class="group-title">Configuration</div><div class="chev">▾</div></div>
+                  <div class="group-body">
+                    <div class="row stack" data-search="config name save load">
+                      <div class="field-label">Config name</div>
+                      <input class="input" id="cfgName" value="default" />
+                      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+                        <button class="btn small" id="btnSave">Save config</button>
+                        <button class="btn secondary small" id="btnLoad">Load config</button>
+                        <button class="btn danger small" id="btnDelete">Delete</button>
+                      </div>
+                    </div>
+                    <div class="row" data-search="unload close destroy">
+                      <div class="label">Unload UI</div>
+                      <button class="btn danger small" id="btnUnload">Unload</button>
+                    </div>
+                    <div class="note">Configs in the real library are saved to executor workspace (writefile/readfile) and support export/import JSON.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- helpers ---
+    const $ = (id) => document.getElementById(id);
+    const notifs = $("notifs");
+    function notify(title, desc, type="info"){
+      const n = document.createElement("div");
+      n.className = "notif " + (type||"");
+      n.innerHTML = `<div class="t"></div><div class="d"></div>`;
+      n.querySelector(".t").textContent = title;
+      n.querySelector(".d").textContent = desc;
+      notifs.appendChild(n);
+      setTimeout(()=>{ n.style.opacity="0"; n.style.transform="translateY(6px)"; setTimeout(()=>n.remove(),180); }, 2600);
+    }
+
+    // --- tabs ---
+    const tabs = Array.from(document.querySelectorAll(".tab[data-tab]"));
+    const pages = {
+      main: $("page-main"),
+      visuals: $("page-visuals"),
+      settings: $("page-settings"),
+    };
+    function setTab(name){
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      Object.entries(pages).forEach(([k,p]) => p.classList.toggle("active", k === name));
+      $("pageTitle").textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    }
+    tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+
+    // --- group collapse ---
+    document.querySelectorAll("[data-group]").forEach(g => {
+      const head = g.querySelector(".group-head");
+      const chev = g.querySelector(".chev");
+      head.addEventListener("click", () => {
+        g.classList.toggle("collapsed");
+        chev.textContent = g.classList.contains("collapsed") ? "▸" : "▾";
+      });
+    });
+
+    // --- toggles ---
+    document.querySelectorAll("[data-toggle]").forEach(t => {
+      t.addEventListener("click", () => t.classList.toggle("on"));
+    });
+
+    // --- slider (walkspeed) ---
+    const speedRange = $("speedRange"), speedVal = $("speedVal"), speedFill = $("speedFill");
+    function syncSpeed(){
+      const v = Number(speedRange.value);
+      speedVal.textContent = v;
+      const pct = ((v - 16) / (200 - 16)) * 100;
+      speedFill.style.width = pct + "%";
+    }
+    speedRange.addEventListener("input", syncSpeed); syncSpeed();
+
+    // ambient
+    const ambRange = $("ambRange"), ambVal = $("ambVal");
+    ambRange.addEventListener("input", () => { ambVal.textContent = (ambRange.value/100).toFixed(2); });
+
+    // --- dropdown ---
+    const dd = $("ddAim"), ddBtn = $("ddAimBtn");
+    ddBtn.addEventListener("click", (e)=>{ e.stopPropagation(); dd.classList.toggle("open"); });
+    dd.querySelectorAll(".dd-item").forEach(it => it.addEventListener("click", () => {
+      dd.querySelectorAll(".dd-item").forEach(x=>x.classList.remove("active"));
+      it.classList.add("active");
+      ddBtn.textContent = it.dataset.val + " ▾";
+      dd.classList.remove("open");
+      notify("Aimbot", "Aim part set to " + it.dataset.val, "info");
+    }));
+    document.addEventListener("click", ()=> dd.classList.remove("open"));
+
+    // --- notifications buttons ---
+    $("nInfo").onclick = () => notify("Aero", "This is an info notification.", "info");
+    $("nOk").onclick = () => notify("Saved", "Config saved successfully.", "success");
+    $("nWarn").onclick = () => notify("Warning", "Something needs your attention.", "warn");
+    $("nErr").onclick = () => notify("Error", "Something went wrong.", "error");
+    $("btnTeleport").onclick = () => notify("Teleport", "Teleported to base (demo).", "success");
+
+    // --- search (global + top) ---
+    function applySearch(q){
+      q = (q||"").toLowerCase().trim();
+      document.querySelectorAll("[data-search]").forEach(el => {
+        const hay = (el.getAttribute("data-search") || el.textContent).toLowerCase();
+        const show = !q || hay.includes(q);
+        el.classList.toggle("hidden", !show);
+      });
+      // hide groups with no visible rows
+      document.querySelectorAll("[data-group]").forEach(g => {
+        if(!q){ g.classList.remove("hidden"); return; }
+        const any = Array.from(g.querySelectorAll("[data-search]")).some(r => !r.classList.contains("hidden"));
+        g.classList.toggle("hidden", !any);
+      });
+    }
+    function syncSearch(from){
+      const v = from.value;
+      if(from.id === "globalSearch") $("topSearch").value = v; else $("globalSearch").value = v;
+      applySearch(v);
+    }
+    $("globalSearch").addEventListener("input", e=>syncSearch(e.target));
+    $("topSearch").addEventListener("input", e=>syncSearch(e.target));
+
+    // --- theme / accent ---
+    const themes = {
+      Mono:    {bg:"#0A0A0A", surface:"#121212", surface2:"#1A1A1A", element:"#161616", outline:"#2A2A2A", text:"#EBEBEB", muted:"#8A8A8A", accent:"#EBEBEB", accent2:"#FFFFFF", check:"#141418"},
+      Graphite:{bg:"#101012", surface:"#17171A", surface2:"#1E1E22", element:"#1A1A1E", outline:"#2C2C32", text:"#ECECF0", muted:"#94949C", accent:"#D8D8DE", accent2:"#FFFFFF", check:"#141418"},
+      Void:    {bg:"#000000", surface:"#0A0A0A", surface2:"#141414", element:"#101010", outline:"#262626", text:"#F0F0F0", muted:"#7E7E7E", accent:"#FFFFFF", accent2:"#BFBFBF", check:"#101010"},
+      Crimson: {bg:"#100A0B", surface:"#171113", surface2:"#201618", element:"#1A1416", outline:"#34262A", text:"#F2EAEA", muted:"#A08A8E", accent:"#DC3C46", accent2:"#FF7A86", check:"#FFF5F6"},
+      Rose:    {bg:"#100A0D", surface:"#181114", surface2:"#21171C", element:"#1B1418", outline:"#35262D", text:"#F2EAEE", muted:"#A08A94", accent:"#E05C8A", accent2:"#FF9FC0", check:"#FFF5F8"},
+      Ember:   {bg:"#100C0A", surface:"#181311", surface2:"#211917", element:"#1B1614", outline:"#352A26", text:"#F2EDEA", muted:"#A0928A", accent:"#E07A3C", accent2:"#FFB06A", check:"#1A120E"},
+      Forest:  {bg:"#0A100C", surface:"#111814", surface2:"#17201A", element:"#141B17", outline:"#26342C", text:"#EAF2EE", muted:"#8AA096", accent:"#50C878", accent2:"#A0E8B8", check:"#0F1A14"},
+      Ocean:   {bg:"#0A0E12", surface:"#11171D", surface2:"#17202A", element:"#141B22", outline:"#263444", text:"#EAF0F5", muted:"#8A9AAA", accent:"#4AA3E0", accent2:"#9BD3FF", check:"#08131A"},
+    };
+    function applyTheme(name){
+      const t = themes[name] || themes.Mono;
+      const r = document.documentElement.style;
+      r.setProperty("--bg", t.bg); r.setProperty("--surface", t.surface); r.setProperty("--surface2", t.surface2);
+      r.setProperty("--element", t.element); r.setProperty("--outline", t.outline);
+      r.setProperty("--text", t.text); r.setProperty("--muted", t.muted);
+      r.setProperty("--accent", t.accent); r.setProperty("--accent2", t.accent2); r.setProperty("--check", t.check);
+      $("accentPick").value = t.accent; $("accent2Pick").value = t.accent2;
+      $("accentHex").textContent = t.accent.toUpperCase(); $("accent2Hex").textContent = t.accent2.toUpperCase();
+      $("brandIcon").style.color = t.accent;
+      syncGradient();
+    }
+    function syncGradient(){
+      const on = $("tgGrad").classList.contains("on");
+      const a1 = $("accentPick").value, a2 = $("accent2Pick").value;
+      $("accentBar").style.background = on ? `linear-gradient(90deg, ${a1}, ${a2})` : a1;
+    }
+    $("themeSel").addEventListener("change", (e)=>{ applyTheme(e.target.value); notify("Theme", "Applied " + e.target.value + " theme.", "success"); });
+    $("accentPick").addEventListener("input", (e)=>{ document.documentElement.style.setProperty("--accent", e.target.value); $("accentHex").textContent = e.target.value.toUpperCase(); $("brandIcon").style.color = e.target.value; syncGradient(); });
+    $("accent2Pick").addEventListener("input", (e)=>{ document.documentElement.style.setProperty("--accent2", e.target.value); $("accent2Hex").textContent = e.target.value.toUpperCase(); syncGradient(); });
+    $("tgGrad").addEventListener("click", ()=> setTimeout(syncGradient, 0));
+
+    // font & scale
+    $("fontSel").addEventListener("change", (e)=>{ document.documentElement.style.setProperty("--font", e.target.value); notify("Font", "Font updated.", "info"); });
+    const scaleRange = $("scaleRange"), scaleVal = $("scaleVal");
+    function syncScale(){ const s = (scaleRange.value/100).toFixed(2); scaleVal.textContent = s; $("win").style.transform = `scale(${s})`; $("win").style.transformOrigin = "center center"; }
+    scaleRange.addEventListener("input", syncScale); syncScale();
+
+    // dim / minimize / close
+    $("tgDim").addEventListener("click", ()=> setTimeout(()=> $("dim").classList.toggle("on", $("tgDim").classList.contains("on")), 0));
+    let minimized = false;
+    function setMin(v){
+      minimized = v;
+      $("content").style.display = v ? "none" : "block";
+      document.querySelector(".shell").style.display = v ? "none" : "flex";
+      $("win").style.height = v ? "auto" : "";
+      notify("Window", v ? "Minimized (demo)." : "Restored.", "info");
+    }
+    $("btnMin").onclick = ()=> setMin(!minimized);
+    $("btnMin2").onclick = ()=> setMin(true);
+    $("btnClose").onclick = $("btnUnload").onclick = ()=> { $("win").style.display = "none"; $("dim").classList.remove("on"); notify("Aero", "UI unloaded (demo). Refresh page to restore.", "warn"); };
+
+    // config buttons (demo)
+    $("btnSave").onclick = ()=> notify("Config", `Saved config "${$("cfgName").value || "default"}" (demo).`, "success");
+    $("btnLoad").onclick = ()=> notify("Config", `Loaded config "${$("cfgName").value || "default"}" (demo).`, "success");
+    $("btnDelete").onclick = ()=> notify("Config", `Deleted config "${$("cfgName").value || "default"}" (demo).`, "warn");
+    $("btnCopyTheme").onclick = async ()=> {
+      const payload = { theme: $("themeSel").value, accent: $("accentPick").value, accent2: $("accent2Pick").value, gradient: $("tgGrad").classList.contains("on") };
+      const text = JSON.stringify(payload);
+      try { await navigator.clipboard.writeText(text); notify("Theme", "Theme JSON copied to clipboard.", "success"); }
+      catch { notify("Theme", "Clipboard unavailable in this context.", "warn"); }
+    };
+    $("btnResetTheme").onclick = ()=> { $("themeSel").value = "Mono"; applyTheme("Mono"); $("tgGrad").classList.add("on"); syncGradient(); notify("Theme", "Reset to Mono.", "success"); };
+
+    // onboarding
+    $("onboardOk").onclick = ()=> $("onboard").style.display = "none";
+
+    // color pick preview
+    $("colorPick").addEventListener("input", (e)=>{ $("colorHex").textContent = e.target.value.toUpperCase(); notify("ESP", "Color set to " + e.target.value.toUpperCase(), "info"); });
+
+    // initial
+    applyTheme("Mono");
+    notify("Aero UI", "Loaded successfully. Default theme: Mono (B/W).", "success");
+  </script>
 </body>
 </html>

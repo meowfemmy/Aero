@@ -8,7 +8,7 @@ local Library = {
     Font = Enum.Font.Gotham,
     FontBold = Enum.Font.GothamBold,
     FontMono = Enum.Font.Code,
-    ThemeName = "Dark",
+    ThemeName = "Mono",
     Theme = {},
     Themes = {},
     Fonts = {
@@ -33,6 +33,7 @@ local Library = {
     _autoSaveDelay = 1,
     _autoSavePending = false,
     _safeMode = false,
+    Gradient = { Accent = false, Window = false, Angle = 45 },
 }
 
 local Players = game:GetService("Players")
@@ -73,36 +74,51 @@ local function makeDraggable(handle, target)
 	end)
 end
 
+local function isBright(c)
+    return (c.R*0.299 + c.G*0.587 + c.B*0.114) > 0.6
+end
+
 local function fillTheme(t)
     local d = {
-        Accent=Color3.fromRGB(112,140,255), AccentDark=Color3.fromRGB(86,110,220),
-        Background=Color3.fromRGB(10,11,15), Surface=Color3.fromRGB(18,20,26), Surface2=Color3.fromRGB(26,29,38),
-        Section=Color3.fromRGB(22,24,31), SectionHeader=Color3.fromRGB(16,18,24),
-        Element=Color3.fromRGB(16,18,24), ElementHover=Color3.fromRGB(32,36,46),
-        Outline=Color3.fromRGB(42,46,58), Text=Color3.fromRGB(236,238,244), Muted=Color3.fromRGB(136,144,162),
-        Danger=Color3.fromRGB(255,96,96), Success=Color3.fromRGB(92,214,146), Warning=Color3.fromRGB(255,190,90),
+        Accent=Color3.fromRGB(235,235,235), Accent2=Color3.fromRGB(235,235,235), AccentDark=Color3.fromRGB(200,200,200),
+        Background=Color3.fromRGB(10,10,10), Surface=Color3.fromRGB(16,16,16), Surface2=Color3.fromRGB(24,24,24),
+        Section=Color3.fromRGB(16,16,16), SectionHeader=Color3.fromRGB(14,14,14),
+        Element=Color3.fromRGB(24,24,24), ElementHover=Color3.fromRGB(32,32,32),
+        Outline=Color3.fromRGB(42,42,42), Text=Color3.fromRGB(240,240,240), Muted=Color3.fromRGB(140,140,140),
+        Danger=Color3.fromRGB(255,86,86), Success=Color3.fromRGB(92,214,146), Warning=Color3.fromRGB(255,190,90),
     }
     t = t or {}
     for k,v in pairs(d) do if t[k]==nil then t[k]=v end end
+    t.Accent2 = t.Accent2 or t.Accent
     t.AccentDark = t.AccentDark or t.Accent
     t.ElementHover = t.ElementHover or t.Surface2
     t.SectionHeader = t.SectionHeader or t.Surface
+    t.Field = t.Field or t.Element
+    t.Track = t.Track or t.Element
+    t.Divider = t.Divider or t.Outline
+    t.TextBright = t.TextBright or t.Text
+    t.SubText = t.SubText or t.Muted
+    t.Knob = t.Knob or t.Text
+    t.Check = isBright(t.Accent) and t.Background or Color3.new(1,1,1)
     return t
 end
 
 local function makeThemes()
     local T = {}
-    T.Dark = fillTheme({Accent=Color3.fromRGB(112,140,255),AccentDark=Color3.fromRGB(86,110,220),Background=Color3.fromRGB(10,11,15),Surface=Color3.fromRGB(18,20,26),Surface2=Color3.fromRGB(26,29,38),Section=Color3.fromRGB(22,24,31),SectionHeader=Color3.fromRGB(16,18,24),Element=Color3.fromRGB(16,18,24),ElementHover=Color3.fromRGB(32,36,46),Outline=Color3.fromRGB(42,46,58),Text=Color3.fromRGB(236,238,244),Muted=Color3.fromRGB(136,144,162)})
-    T.Midnight = fillTheme({Accent=Color3.fromRGB(130,160,255),AccentDark=Color3.fromRGB(90,120,220),Background=Color3.fromRGB(6,8,14),Surface=Color3.fromRGB(12,14,22),Surface2=Color3.fromRGB(20,24,36),Section=Color3.fromRGB(16,18,28),SectionHeader=Color3.fromRGB(10,12,20),Element=Color3.fromRGB(12,14,22),ElementHover=Color3.fromRGB(28,34,50),Outline=Color3.fromRGB(36,42,60),Text=Color3.fromRGB(232,236,246),Muted=Color3.fromRGB(120,130,155)})
-    T.Ocean = fillTheme({Accent=Color3.fromRGB(80,170,255),AccentDark=Color3.fromRGB(50,130,220),Background=Color3.fromRGB(8,12,18),Surface=Color3.fromRGB(14,20,28),Surface2=Color3.fromRGB(20,30,42),Section=Color3.fromRGB(16,24,34),SectionHeader=Color3.fromRGB(12,18,26),Element=Color3.fromRGB(12,18,26),ElementHover=Color3.fromRGB(26,40,58),Outline=Color3.fromRGB(40,60,82),Text=Color3.fromRGB(228,238,248),Muted=Color3.fromRGB(130,150,175)})
-    T.Amethyst = fillTheme({Accent=Color3.fromRGB(165,115,255),AccentDark=Color3.fromRGB(130,85,225),Background=Color3.fromRGB(12,10,18),Surface=Color3.fromRGB(20,18,30),Surface2=Color3.fromRGB(30,26,42),Section=Color3.fromRGB(24,22,36),SectionHeader=Color3.fromRGB(16,14,26),Element=Color3.fromRGB(16,14,24),ElementHover=Color3.fromRGB(38,32,54),Outline=Color3.fromRGB(54,48,74),Text=Color3.fromRGB(238,234,246),Muted=Color3.fromRGB(150,140,170)})
-    T.Emerald = fillTheme({Accent=Color3.fromRGB(80,210,150),AccentDark=Color3.fromRGB(55,170,120),Background=Color3.fromRGB(8,12,11),Surface=Color3.fromRGB(14,20,18),Surface2=Color3.fromRGB(20,30,26),Section=Color3.fromRGB(16,24,21),SectionHeader=Color3.fromRGB(12,18,16),Element=Color3.fromRGB(12,18,16),ElementHover=Color3.fromRGB(26,42,36),Outline=Color3.fromRGB(40,66,56),Text=Color3.fromRGB(228,242,236),Muted=Color3.fromRGB(130,160,148)})
-    T.Rose = fillTheme({Accent=Color3.fromRGB(255,120,150),AccentDark=Color3.fromRGB(220,85,120),Background=Color3.fromRGB(14,10,12),Surface=Color3.fromRGB(24,18,22),Surface2=Color3.fromRGB(36,26,32),Section=Color3.fromRGB(28,20,24),SectionHeader=Color3.fromRGB(20,14,18),Element=Color3.fromRGB(20,16,18),ElementHover=Color3.fromRGB(46,32,38),Outline=Color3.fromRGB(70,48,56),Text=Color3.fromRGB(246,234,238),Muted=Color3.fromRGB(170,140,150)})
-    T.Mono = fillTheme({Accent=Color3.fromRGB(210,210,220),AccentDark=Color3.fromRGB(170,170,180),Background=Color3.fromRGB(10,10,10),Surface=Color3.fromRGB(18,18,18),Surface2=Color3.fromRGB(28,28,28),Section=Color3.fromRGB(22,22,22),SectionHeader=Color3.fromRGB(16,16,16),Element=Color3.fromRGB(16,16,16),ElementHover=Color3.fromRGB(36,36,36),Outline=Color3.fromRGB(52,52,52),Text=Color3.fromRGB(240,240,240),Muted=Color3.fromRGB(150,150,150)})
+    -- Aero/Zero-inspired "Mono" (default): pure black & white
+    T.Mono = fillTheme({Accent=Color3.fromRGB(235,235,235),Accent2=Color3.fromRGB(235,235,235),AccentDark=Color3.fromRGB(200,200,200),Background=Color3.fromRGB(10,10,10),Surface=Color3.fromRGB(16,16,16),Surface2=Color3.fromRGB(24,24,24),Section=Color3.fromRGB(16,16,16),SectionHeader=Color3.fromRGB(14,14,14),Element=Color3.fromRGB(24,24,24),ElementHover=Color3.fromRGB(32,32,32),Outline=Color3.fromRGB(42,42,42),Text=Color3.fromRGB(240,240,240),Muted=Color3.fromRGB(140,140,140)})
+    T.Dark = fillTheme({Accent=Color3.fromRGB(112,140,255),Accent2=Color3.fromRGB(150,170,255),AccentDark=Color3.fromRGB(86,110,220),Background=Color3.fromRGB(10,11,15),Surface=Color3.fromRGB(18,20,26),Surface2=Color3.fromRGB(26,29,38),Section=Color3.fromRGB(22,24,31),SectionHeader=Color3.fromRGB(16,18,24),Element=Color3.fromRGB(16,18,24),ElementHover=Color3.fromRGB(32,36,46),Outline=Color3.fromRGB(42,46,58),Text=Color3.fromRGB(236,238,244),Muted=Color3.fromRGB(136,144,162)})
+    T.Midnight = fillTheme({Accent=Color3.fromRGB(130,160,255),Accent2=Color3.fromRGB(170,190,255),AccentDark=Color3.fromRGB(90,120,220),Background=Color3.fromRGB(6,8,14),Surface=Color3.fromRGB(12,14,22),Surface2=Color3.fromRGB(20,24,36),Section=Color3.fromRGB(16,18,28),SectionHeader=Color3.fromRGB(10,12,20),Element=Color3.fromRGB(12,14,22),ElementHover=Color3.fromRGB(28,34,50),Outline=Color3.fromRGB(36,42,60),Text=Color3.fromRGB(232,236,246),Muted=Color3.fromRGB(120,130,155)})
+    T.Aero = fillTheme({Accent=Color3.fromRGB(110,255,190),Accent2=Color3.fromRGB(120,210,255),AccentDark=Color3.fromRGB(70,210,150),Background=Color3.fromRGB(8,10,10),Surface=Color3.fromRGB(13,16,16),Surface2=Color3.fromRGB(20,25,24),Section=Color3.fromRGB(16,20,20),SectionHeader=Color3.fromRGB(12,15,15),Element=Color3.fromRGB(13,16,16),ElementHover=Color3.fromRGB(28,36,34),Outline=Color3.fromRGB(36,46,44),Text=Color3.fromRGB(236,244,242),Muted=Color3.fromRGB(128,148,142)})
+    T.Ocean = fillTheme({Accent=Color3.fromRGB(80,170,255),Accent2=Color3.fromRGB(120,210,255),AccentDark=Color3.fromRGB(50,130,220),Background=Color3.fromRGB(8,12,18),Surface=Color3.fromRGB(14,20,28),Surface2=Color3.fromRGB(20,30,42),Section=Color3.fromRGB(16,24,34),SectionHeader=Color3.fromRGB(12,18,26),Element=Color3.fromRGB(12,18,26),ElementHover=Color3.fromRGB(26,40,58),Outline=Color3.fromRGB(40,60,82),Text=Color3.fromRGB(228,238,248),Muted=Color3.fromRGB(130,150,175)})
+    T.Amethyst = fillTheme({Accent=Color3.fromRGB(165,115,255),Accent2=Color3.fromRGB(210,140,255),AccentDark=Color3.fromRGB(130,85,225),Background=Color3.fromRGB(12,10,18),Surface=Color3.fromRGB(20,18,30),Surface2=Color3.fromRGB(30,26,42),Section=Color3.fromRGB(24,22,36),SectionHeader=Color3.fromRGB(16,14,26),Element=Color3.fromRGB(16,14,24),ElementHover=Color3.fromRGB(38,32,54),Outline=Color3.fromRGB(54,48,74),Text=Color3.fromRGB(238,234,246),Muted=Color3.fromRGB(150,140,170)})
+    T.Rose = fillTheme({Accent=Color3.fromRGB(255,120,150),Accent2=Color3.fromRGB(255,160,180),AccentDark=Color3.fromRGB(220,85,120),Background=Color3.fromRGB(14,10,12),Surface=Color3.fromRGB(24,18,22),Surface2=Color3.fromRGB(36,26,32),Section=Color3.fromRGB(28,20,24),SectionHeader=Color3.fromRGB(20,14,18),Element=Color3.fromRGB(20,16,18),ElementHover=Color3.fromRGB(46,32,38),Outline=Color3.fromRGB(70,48,56),Text=Color3.fromRGB(246,234,238),Muted=Color3.fromRGB(170,140,150)})
+    T.Emerald = fillTheme({Accent=Color3.fromRGB(80,210,150),Accent2=Color3.fromRGB(120,230,170),AccentDark=Color3.fromRGB(55,170,120),Background=Color3.fromRGB(8,12,11),Surface=Color3.fromRGB(14,20,18),Surface2=Color3.fromRGB(20,30,26),Section=Color3.fromRGB(16,24,21),SectionHeader=Color3.fromRGB(12,18,16),Element=Color3.fromRGB(12,18,16),ElementHover=Color3.fromRGB(26,42,36),Outline=Color3.fromRGB(40,66,56),Text=Color3.fromRGB(228,242,236),Muted=Color3.fromRGB(130,160,148)})
+    T.Paper = fillTheme({Accent=Color3.fromRGB(30,30,30),Accent2=Color3.fromRGB(60,60,60),AccentDark=Color3.fromRGB(20,20,20),Background=Color3.fromRGB(244,244,247),Surface=Color3.fromRGB(255,255,255),Surface2=Color3.fromRGB(236,236,241),Section=Color3.fromRGB(250,250,252),SectionHeader=Color3.fromRGB(244,244,247),Element=Color3.fromRGB(238,238,242),ElementHover=Color3.fromRGB(228,228,234),Outline=Color3.fromRGB(216,216,224),Text=Color3.fromRGB(26,26,30),Muted=Color3.fromRGB(118,118,130)})
     return T
 end
 Library.Themes = makeThemes()
-Library.Theme = Library.Themes.Dark
+Library.Theme = Library.Themes.Mono
 
 local function new(class, props, children)
     local inst = Instance.new(class)
@@ -118,6 +134,10 @@ local function vlist(p, spacing) return new("UIListLayout",{Parent=p,SortOrder=E
 local function tween(obj, props, t) local tw=TweenService:Create(obj,TweenInfo.new(t or 0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),props) tw:Play() return tw end
 local function fontBody() return Library.Font end
 local function fontBold() return Library.FontBold end
+local function contrastColor(bg)
+    local lum = (bg.R * 0.299 + bg.G * 0.587 + bg.B * 0.114)
+    return lum > 0.6 and Color3.fromRGB(20,20,24) or Color3.fromRGB(245,245,248)
+end
 
 local function getParentGui()
     if gethui then local ok,res=pcall(gethui) if ok and res then return res end end
@@ -394,14 +414,15 @@ local function createButton(parent, opts)
     opts = opts or {}
     local row = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,36),Parent=parent})
     local function makeOne(text, cb, risky, variant, doubleClick, order, widthScale, posScale)
-        local bg = Library.Theme.Accent; local fg = Color3.new(1,1,1)
+        local bg = Library.Theme.Accent; local fg = contrastColor(bg)
         if risky or variant=="danger" then bg=Library.Theme.Surface2; fg=Library.Theme.Danger
         elseif variant=="secondary" then bg=Library.Theme.Surface2; fg=Library.Theme.Text
         elseif variant=="ghost" then bg=Library.Theme.Element; fg=Library.Theme.Text end
         local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=bg,Size=UDim2.new(widthScale or 1, 0, 1, 0),Position=UDim2.new(posScale or 0,0,0,0),Font=fontBold(),TextSize=13,TextColor3=fg,Text=text or "Button",LayoutOrder=order or 1,Parent=row})
         corner(btn,6); stroke(btn, (risky or variant=="danger") and Library.Theme.Danger or Library.Theme.Outline)
         local base=btn.BackgroundColor3
-        addHover(btn, base, (risky or variant=="danger") and Color3.fromRGB(50,28,30) or Library.Theme.AccentDark)
+        local hoverBg = (risky or variant=="danger") and Color3.fromRGB(50,28,30) or Library.Theme.AccentDark
+        addHover(btn, base, hoverBg)
         local waiting=false; local busy=false
         local function run() if busy then return end busy=true; local old=btn.Text; if opts.LoadingText then btn.Text=opts.LoadingText end local r=cb and cb() ; if r==false then end; busy=false; btn.Text=old end
         connect(btn.MouseButton1Click, function()
@@ -450,8 +471,9 @@ local function createToggle(parent, opts, gui)
     local risky = opts.Risky
     local function render()
         local on = opt.Value
+        local onDot = Library.Theme.Check or Color3.new(1,1,1)
         tween(knob,{BackgroundColor3= on and Library.Theme.Accent or Library.Theme.Surface2},0.15)
-        tween(dot,{Position = on and UDim2.new(1,-19,0.5,-8) or UDim2.new(0,3,0.5,-8), BackgroundColor3 = on and Color3.new(1,1,1) or Library.Theme.Muted},0.15)
+        tween(dot,{Position = on and UDim2.new(1,-19,0.5,-8) or UDim2.new(0,3,0.5,-8), BackgroundColor3 = on and onDot or Library.Theme.Muted},0.15)
         label.TextColor3 = (risky and on) and Library.Theme.Danger or Library.Theme.Text
     end
     function opt:SetValue(v, fire)
@@ -775,25 +797,74 @@ function Library:CreateWindow(opts)
     local uiScale = new("UIScale",{Scale=scaleVal,Parent=gui})
     self._scale = uiScale
 
-    local winW = opts.Size and opts.Size.X.Offset or 700
-    local winH = opts.Size and opts.Size.Y.Offset or 460
-    local minW, minH = 520, 340
+    local winW = opts.Size and opts.Size.X.Offset or 860
+    local winH = opts.Size and opts.Size.Y.Offset or 520
+    local minW, minH = 640, 420
     local win = new("Frame",{Name="Main",AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(winW,winH),BackgroundColor3=self.Theme.Background,BorderSizePixel=0,ClipsDescendants=true,Parent=gui})
     corner(win, 10); stroke(win, self.Theme.Outline)
     self._windowFrame = win
 
-    local accentBar = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.new(1,0,0,2),Parent=win})
+    -- subtle glow/shadow behind window
+    local glow = new("ImageLabel",{AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,40,1,40),BackgroundTransparency=1,Image="rbxassetid://6015897843",ImageColor3=self.Theme.Accent,ImageTransparency=0.88,ScaleType=Enum.ScaleType.Slice,SliceCenter=Rect.new(49,49,450,450),ZIndex=0,Parent=win})
 
-    local topbar = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,44),Position=UDim2.new(0,0,0,2),Parent=win})
-    local topLine = new("Frame",{BackgroundColor3=self.Theme.Outline,Size=UDim2.new(1,0,0,1),Position=UDim2.new(0,0,1,-1),Parent=topbar})
-    local title = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,14,0,6),Size=UDim2.new(0,280,0,18),Font=fontBold(),TextSize=15,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text=opts.Title or "Aero UI",Parent=topbar})
-    local subtitle = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,14,0,24),Size=UDim2.new(0,280,0,14),Font=fontBody(),TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text=opts.Subtitle or "v"..self.Version,Parent=topbar})
+    local accentBar = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.new(1,0,0,2),ZIndex=5,Parent=win})
 
-    -- search
-    local search = new("TextBox",{BackgroundColor3=self.Theme.Surface2,Size=UDim2.new(0,200,0,26),Position=UDim2.new(1,-420,0.5,-13),Font=fontBody(),TextSize=12,TextColor3=self.Theme.Text,PlaceholderText="Search...",Text="",ClearTextOnFocus=false,Parent=topbar})
+    -- dim overlay (for modals/lock)
+    local dim = new("Frame",{BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Visible=false,ZIndex=50,Parent=win})
+
+    -- layout: sidebar (left) + content (right)
+    local body = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,0,0,2),Size=UDim2.new(1,0,1,-2),Parent=win})
+
+    local sidebar = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(0,190,1,0),Parent=body})
+    local sideLine = new("Frame",{BackgroundColor3=self.Theme.Outline,Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,-1,0,0),Parent=sidebar})
+
+    -- brand block
+    local brand = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,64),Parent=sidebar})
+    local brandIcon = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.fromOffset(32,32),Position=UDim2.new(0,14,0,16),Parent=brand})
+    corner(brandIcon,8)
+    local brandIconText = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Font=fontBold(),TextSize=14,TextColor3=self.Theme.Check or self.Theme.Background,Text=(opts.Title or "Aero"):sub(1,1):upper(),Parent=brandIcon})
+    local title = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,16),Size=UDim2.new(1,-60,0,18),Font=fontBold(),TextSize=15,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text=opts.Title or "Aero UI",TextTruncate=Enum.TextTruncate.AtEnd,Parent=brand})
+    local subtitle = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,54,0,34),Size=UDim2.new(1,-60,0,14),Font=fontBody(),TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text=opts.Subtitle or "v"..self.Version,TextTruncate=Enum.TextTruncate.AtEnd,Parent=brand})
+    local brandLine = new("Frame",{BackgroundColor3=self.Theme.Outline,Size=UDim2.new(1,-20,0,1),Position=UDim2.new(0,10,1,-1),Parent=brand})
+
+    -- search (in sidebar)
+    local searchWrap = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,10,0,74),Size=UDim2.new(1,-20,0,30),Parent=sidebar})
+    local search = new("TextBox",{BackgroundColor3=self.Theme.Surface2,Size=UDim2.fromScale(1,1),Font=fontBody(),TextSize=12,TextColor3=self.Theme.Text,PlaceholderText="Search...",PlaceholderColor3=self.Theme.Muted,Text="",ClearTextOnFocus=false,Parent=searchWrap})
     corner(search,6); stroke(search,self.Theme.Outline); pad(search,0,10,0,10)
 
-    local status = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(1,-200,0,0),Size=UDim2.new(0,90,1,0),Font=fontBody(),TextSize=12,TextXAlignment=Enum.TextXAlignment.Right,TextColor3=self.Theme.Muted,Text=opts.Status or "Ready",Parent=topbar})
+    local sideTitle = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,14,0,114),Size=UDim2.new(1,-24,0,16),Font=fontBold(),TextSize=10,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text="SECTIONS",Parent=sidebar})
+    local tabList = new("ScrollingFrame",{BackgroundTransparency=1,Position=UDim2.new(0,8,0,134),Size=UDim2.new(1,-16,1,-184),CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=2,ScrollBarImageColor3=self.Theme.Accent,BorderSizePixel=0,Parent=sidebar})
+    local tabLayout = vlist(tabList,4)
+
+    -- profile / footer
+    local profile = new("Frame",{BackgroundColor3=self.Theme.Background,Size=UDim2.new(1,-16,0,40),Position=UDim2.new(0,8,1,-48),Parent=sidebar})
+    corner(profile,8); stroke(profile,self.Theme.Outline)
+    local avatar = new("Frame",{BackgroundColor3=self.Theme.Accent,Size=UDim2.fromOffset(24,24),Position=UDim2.new(0,8,0.5,-12),Parent=profile}); corner(avatar,100)
+    local avatarText = new("TextLabel",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Font=fontBold(),TextSize=10,TextColor3=self.Theme.Check or self.Theme.Background,Text="U",Parent=avatar})
+    local pname = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,38,0,6),Size=UDim2.new(1,-44,0,14),Font=fontBold(),TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text=tostring(LP and LP.DisplayName or "User"),TextTruncate=Enum.TextTruncate.AtEnd,Parent=profile})
+    local psub = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,38,0,20),Size=UDim2.new(1,-44,0,12),Font=fontBody(),TextSize=10,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text="online",Parent=profile})
+    pcall(function()
+        if LP then
+            avatarText.Text = (LP.DisplayName or LP.Name or "U"):sub(1,1):upper()
+            local ok,thumb = pcall(function() return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48) end)
+            if ok and thumb and thumb ~= "" then
+                avatar.BackgroundTransparency = 1
+                local img = new("ImageLabel",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Image=thumb,Parent=avatar}); corner(img,100)
+                avatarText.Visible = false
+            end
+        end
+    end)
+
+    -- content area
+    local content = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,190,0,0),Size=UDim2.new(1,-190,1,0),Parent=body})
+    local topbar = new("Frame",{BackgroundColor3=self.Theme.SectionHeader,Size=UDim2.new(1,0,0,44),Parent=content})
+    local topLine = new("Frame",{BackgroundColor3=self.Theme.Outline,Size=UDim2.new(1,0,0,1),Position=UDim2.new(0,0,1,-1),Parent=topbar})
+    local pageTitle = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,16,0,0),Size=UDim2.new(0.5,-16,1,0),Font=fontBold(),TextSize=16,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Text,Text="Home",TextTruncate=Enum.TextTruncate.AtEnd,Parent=topbar})
+
+    local statusDot = new("Frame",{BackgroundColor3=self.Theme.Success,Size=UDim2.fromOffset(6,6),Position=UDim2.new(1,-170,0.5,-3),Parent=topbar}); corner(statusDot,100)
+    local status = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(1,-158,0,0),Size=UDim2.new(0,70,1,0),Font=fontBody(),TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text=opts.Status or "Ready",Parent=topbar})
+
+    local pages = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,10,0,54),Size=UDim2.new(1,-20,1,-64),ClipsDescendants=true,Parent=content})
 
     local minBtn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Surface2,Size=UDim2.fromOffset(28,28),Position=UDim2.new(1,-70,0.5,-14),Font=fontBold(),TextSize=14,TextColor3=self.Theme.Muted,Text="-",Parent=topbar})
     corner(minBtn,6); stroke(minBtn,self.Theme.Outline)
@@ -831,7 +902,18 @@ function Library:CreateWindow(opts)
     local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-20,1,-20),Size=UDim2.new(0,320,1,-40),Parent=gui})
     local notifyLayout = new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Bottom,Parent=notifyHolder})
 
-    local window = {Gui=gui, Main=win, Tabs={}, CurrentTab=nil, Theme=self.Theme, _search=""}
+    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-20,1,-20),Size=UDim2.new(0,320,1,-40),Parent=gui})
+    local notifyLayout = new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Bottom,Parent=notifyHolder})
+
+    local watermark
+    local function setWatermark(text)
+        if watermark then pcall(function() watermark:Destroy() end) watermark=nil end
+        if not text or text=="" then return end
+        watermark = new("TextLabel",{BackgroundColor3=self.Theme.Surface,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),Position=UDim2.new(0,16,0,16),Font=fontBody(),TextSize=12,TextColor3=self.Theme.Text,Text="  "..text.."  ",Parent=gui})
+        corner(watermark,6); stroke(watermark,self.Theme.Outline)
+    end
+
+    local window = {Gui=gui, Main=win, Tabs={}, CurrentTab=nil, Theme=self.Theme, _search="", _pageTitle=pageTitle, _accentBar=accentBar, _glow=glow, _brandIcon=brandIcon, _dim=dim, _sidebar=sidebar, _topbar=topbar, _searchBox=searchBox, _status=status, _title=title, _subtitle=subtitle, _minBtn=minBtn, _closeBtn=closeBtn}
     self._window = window
     ensureTooltip(gui)
 
@@ -840,12 +922,23 @@ function Library:CreateWindow(opts)
     function window:SetTitle(text) title.Text=tostring(text) end
     function window:SetSubtitle(text) subtitle.Text=tostring(text) end
     function window:SetWatermark(text) setWatermark(text) end
-    function window:Minimize() win.Visible = not win.Visible end
+    local minimized=false
+    local savedSize = win.Size
+    function window:SetMinimized(v)
+        minimized = v
+        if v then savedSize = win.Size; body.Visible=false; win.Size = UDim2.fromOffset(win.AbsoluteSize.X, 48) else body.Visible=true; win.Size = savedSize end
+        minBtn.Text = v and "+" or "-"
+    end
+    function window:Minimize() window:SetMinimized(not minimized) end
     function window:Toggle(v) if v==nil then win.Visible = not win.Visible else win.Visible=not not v end end
     function window:Destroy() pcall(function() gui:Destroy() end) end
     function window:OnUnload(cb) return Library:OnUnload(cb) end
     function window:Unload() return Library:Unload() end
-    function window:SetScale(v) uiScale.Scale = clamp(tonumber(v) or 1, 0.6, 1.6) end
+    function window:SetScale(v) uiScale.Scale = clamp(tonumber(v) or 1, 0.6, 1.6); Library._scale = uiScale.Scale end
+    function window:SetDimBackground(on)
+        dim.Visible = not not on
+        tween(dim,{BackgroundTransparency = on and 0.35 or 1}, 0.2)
+    end
     function window:SnapTo(position)
         local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
         local size = win.AbsoluteSize; local m=16
@@ -863,22 +956,29 @@ function Library:CreateWindow(opts)
 
     makeDraggable(topbar, win)
     connect(minBtn.MouseButton1Click, function() window:Minimize() end)
-    connect(closeBtn.MouseButton1Click, function() window:Destroy() end)
+    connect(closeBtn.MouseButton1Click, function() window:Unload() end)
 
     function window:AddTab(name, icon)
-        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface,Size=UDim2.new(1,0,0,34),Font=fontBold(),TextSize=13,TextColor3=Library.Theme.Muted,Text=(icon and (icon.."  ") or "")..tostring(name),Parent=tabList})
+        local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface,Size=UDim2.new(1,0,0,34),Font=fontBold(),TextSize=13,TextColor3=Library.Theme.Muted,Text="      "..tostring(name),TextXAlignment=Enum.TextXAlignment.Left,Parent=tabList})
         corner(btn,7); stroke(btn,Library.Theme.Outline)
-        local indicator = new("Frame",{BackgroundColor3=Library.Theme.Accent,Size=UDim2.new(0,3,0,16),Position=UDim2.new(0,0,0.5,-8),Visible=false,Parent=btn}); corner(indicator,2)
+        local indicator = new("Frame",{BackgroundColor3=Library.Theme.Accent,Size=UDim2.new(0,3,0,16),Position=UDim2.new(0,4,0.5,-8),Visible=false,Parent=btn}); corner(indicator,2)
+        local iconLbl = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,14,0,0),Size=UDim2.new(0,18,1,0),Font=fontBody(),TextSize=13,TextXAlignment=Enum.TextXAlignment.Center,TextColor3=Library.Theme.Muted,Text=icon or "",Parent=btn})
         local page = new("ScrollingFrame",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=4,ScrollBarImageColor3=Library.Theme.Accent,BorderSizePixel=0,Visible=false,Parent=pages})
         local pageLayout = vlist(page,10); pad(page,0,2,0,8)
 
-        local tab = {Name=name, Button=btn, Page=page, _groups={}}
+        local tab = {Name=name, Button=btn, Page=page, _groups={}, _indicator=indicator, _iconLbl=iconLbl}
         function tab:Show()
-            for _,t in ipairs(window.Tabs) do t.Page.Visible=false; t.Button.BackgroundColor3=Library.Theme.Surface; t.Button.TextColor3=Library.Theme.Muted; t._indicator.Visible=false end
-            page.Visible=true; btn.BackgroundColor3=Library.Theme.Element; btn.TextColor3=Library.Theme.Text; indicator.Visible=true
+            for _,t in ipairs(window.Tabs) do
+                t.Page.Visible=false
+                t.Button.BackgroundColor3=Library.Theme.Surface
+                t.Button.TextColor3=Library.Theme.Muted
+                if t._indicator then t._indicator.Visible=false end
+                if t._iconLbl then t._iconLbl.TextColor3=Library.Theme.Muted end
+            end
+            page.Visible=true; btn.BackgroundColor3=Library.Theme.Element; btn.TextColor3=Library.Theme.Text; indicator.Visible=true; iconLbl.TextColor3=Library.Theme.Accent
             window.CurrentTab=tab
+            if window._pageTitle then window._pageTitle.Text = tostring(name) end
         end
-        btn._indicator = indicator
         connect(btn.MouseButton1Click, function() tab:Show() end)
 
         function tab:ApplySearch(q)
@@ -989,11 +1089,101 @@ function Library:CreateWindow(opts)
     end)
 
     -- drag snap (double click topbar to center)
-    connect(topbar.InputBegan,function() end)
+    -- apply initial theme to chrome
+    self:ApplyTheme(self.ThemeName or "Mono")
 
-    self:_applyTheme(self.Theme, false)
-    window:Notify({Title="Aero UI", Description="Loaded successfully.", Time=2, Type="success"})
+    window:Notify({Title="Aero UI", Description="Loaded successfully.", Time=2.5, Type="success"})
     return window
+end
+
+function Library:ApplyTheme(nameOrTable, notify)
+    local name, theme
+    if type(nameOrTable) == "string" then
+        name = nameOrTable
+        theme = self.Themes[name]
+    elseif type(nameOrTable) == "table" then
+        theme = fillTheme(nameOrTable)
+        name = theme.Name or self.ThemeName or "Custom"
+    end
+    if not theme then return end
+    self.Theme = theme
+    self.ThemeName = name
+    self.Flags.ThemeSelect = name
+
+    local w = self._window
+    if not w then return end
+    local g = w.Gui
+    pcall(function()
+        w.Main.BackgroundColor3 = theme.Background
+        w._accentBar.BackgroundColor3 = theme.Accent
+        w._glow.ImageColor3 = theme.Accent
+        w._brandIcon.ImageColor3 = theme.Accent
+        w._pageTitle.TextColor3 = theme.Text
+        if w._sidebar then w._sidebar.BackgroundColor3 = theme.Surface end
+        if w._topbar then w._topbar.BackgroundColor3 = theme.Background end
+        if w._searchBox then w._searchBox.BackgroundColor3 = theme.Surface2; w._searchBox.TextColor3 = theme.Text end
+        if w._status then w._status.TextColor3 = theme.Muted end
+        if w._title then w._title.TextColor3 = theme.Text end
+        if w._subtitle then w._subtitle.TextColor3 = theme.Muted end
+        if w._minBtn then w._minBtn.BackgroundColor3 = theme.Surface2; w._minBtn.TextColor3 = theme.Muted end
+        if w._closeBtn then w._closeBtn.BackgroundColor3 = theme.Surface2 end
+        -- gradient on accent bar
+        local grad = w._accentBar:FindFirstChildOfClass("UIGradient")
+        if self.Gradient and self.Gradient.Enabled and theme.Accent2 then
+            if not grad then grad = Instance.new("UIGradient"); grad.Parent = w._accentBar end
+            grad.Enabled = true
+            grad.Color = ColorSequence.new(theme.Accent, theme.Accent2)
+            grad.Rotation = self.Gradient.Angle or 45
+        elseif grad then
+            grad.Enabled = false
+        end
+        -- refresh tab buttons
+        for _,tab in ipairs(w.Tabs) do
+            local active = (w.CurrentTab == tab)
+            tab.Button.BackgroundColor3 = active and theme.Element or theme.Surface
+            tab.Button.TextColor3 = active and theme.Text or theme.Muted
+            if tab._indicator then tab._indicator.BackgroundColor3 = theme.Accent; tab._indicator.Visible = active end
+            if tab._iconLbl then tab._iconLbl.TextColor3 = active and theme.Accent or theme.Muted end
+            if tab._noResults then tab._noResults.TextColor3 = theme.Muted end
+        end
+        -- best-effort descendant repaint
+        for _,d in ipairs(g:GetDescendants()) do
+            if d:IsA("UIStroke") then
+                local c = d.Color
+                local isRed = (c.R > 0.6 and c.G < 0.4 and c.B < 0.4)
+                if not isRed then d.Color = theme.Outline end
+            elseif d:IsA("ScrollingFrame") then
+                d.ScrollBarImageColor3 = theme.Accent
+            elseif d:IsA("Frame") then
+                -- repaint common surfaces by matching old-ish roles
+                local bg = d.BackgroundColor3
+                if d.Name == "" and d.BackgroundTransparency < 1 then
+                    -- groupboxes/sections often Section; leave mostly as-is to avoid breaking colored badges
+                end
+            end
+        end
+        -- repaint groupbox holders and their accents
+        for _,tab in ipairs(w.Tabs) do
+            for _,grp in ipairs(tab._groups or {}) do
+                if grp.Holder then grp.Holder.BackgroundColor3 = theme.Section end
+            end
+        end
+    end)
+    self._lastOutline = theme.Outline
+    if notify ~= false then
+        -- soft notify only when explicit; avoid spam on init
+    end
+end
+
+function Library:SetAccent(color)
+    if typeof(color) ~= "Color3" then return end
+    local t = {}
+    for k,v in pairs(self.Theme) do t[k]=v end
+    t.Accent = color
+    t.AccentDark = Color3.new(color.R*0.75, color.G*0.75, color.B*0.75)
+    local name = (self.ThemeName or "Custom") .. " (Custom)"
+    self.Themes[name] = fillTheme(t)
+    self:ApplyTheme(name)
 end
 
 -- Config & Theme builder helpers
@@ -1004,13 +1194,16 @@ function Library:BuildConfigSection(tab, opts)
     group:AddButton({Text="Save config", Func=function() self:SaveConfig(nameBox.Value or "default") end})
     group:AddButton({Text="Load config", Func=function() local ok,err=self:LoadConfig(nameBox.Value or "default"); if not ok then self:Notify({Title="Config",Description="Load failed: "..tostring(err),Type="error"}) end end})
     group:AddButton({Text="Delete config", Func=function() local ok,err=self:DeleteConfig(nameBox.Value or "default"); if ok then self:Notify({Title="Config",Description="Deleted config",Type="warn"}) else self:Notify({Title="Config",Description=tostring(err),Type="error"}) end end, Risky=true, DoubleClick=true})
-    group:AddButton({Text="Refresh list", Variant="secondary", Func=function() if group._list then group._list:SetValue("(refreshed)",false) end end})
+    group:AddButton({Text="Refresh list", Variant="secondary", Func=function()
+        if group._list then group._list:SetValues(self:GetConfigList()) end
+        self:Notify({Title="Config",Description="Config list refreshed.",Type="info"})
+    end})
     local list = group:AddDropdown("ConfigList",{Text="Configs", Values=self:GetConfigList(), Default=nil})
     group._list = list
     group:AddButton({Text="Load selected", Func=function() if list.Value then self:LoadConfig(list.Value) end end})
     group:AddButton({Text="Export to clipboard", Variant="secondary", Func=function() local s,err=self:ExportConfig(); if s then if setclipboard then pcall(setclipboard,s) end self:Notify({Title="Config",Description="Exported to clipboard",Type="success"}) else self:Notify({Title="Config",Description=tostring(err),Type="error"}) end end})
     group:AddButton({Text="Import from clipboard", Variant="secondary", Func=function() if getclipboard then local ok,err=self:ImportConfig(getclipboard()); if not ok then self:Notify({Title="Config",Description=tostring(err),Type="error"}) end else self:Notify({Title="Config",Description="Clipboard unavailable",Type="error"}) end end})
-    local auto = group:AddToggle("AutoSaveConfig",{Text="Auto-save (on change)", Default=false, Callback=function(v) self._autoSave=v end})
+    group:AddToggle("AutoSaveConfig",{Text="Auto-save (on change)", Default=false, Callback=function(v) self._autoSave=v end})
     return group
 end
 
@@ -1020,11 +1213,30 @@ function Library:BuildThemeSection(tab, opts)
     local names = {}
     for k,_ in pairs(self.Themes) do table.insert(names,k) end
     table.sort(names)
-    group:AddDropdown("ThemeSelect",{Text="Theme", Values=names, Default="Default Dark", Callback=function(v) self:ApplyTheme(v) end})
-    group:AddDropdown("FontSelect",{Text="Font", Values={"Gotham","GothamMedium","GothamBold","GothamBlack","Arial","Code","SciFi","Highway"}, Default="Gotham", Callback=function(v) self:SetFont(v) end})
-    group:AddSlider("UIScale",{Text="UI Scale", Min=70, Max=140, Default=100, Rounding=0, Suffix="%", Callback=function(v) if self._scale then self._scale.Scale = v/100 end end})
-    group:AddButton({Text="Reset theme", Variant="secondary", Func=function() self:ApplyTheme("Default Dark") end})
-    group:AddButton({Text="Save theme as config", Variant="ghost", Func=function() self:SaveConfig("theme_"..(self.Flags.ThemeSelect or "custom")) end})
+    group:AddDropdown("ThemeSelect",{Text="Theme", Values=names, Default=self.ThemeName or "Mono", Callback=function(v) self:ApplyTheme(v) end})
+    group:AddDropdown("FontSelect",{Text="Font", Values={"Gotham","GothamMedium","Arial","Ubuntu","SourceSans"}, Default="Gotham", Callback=function(v) self:SetFont(v) end})
+    group:AddSlider("UIScale",{Text="UI Scale", Min=70, Max=140, Default=math.floor((self._scale or 1)*100), Rounding=0, Suffix="%", Callback=function(v) local s=v/100; self._scale=s; if self._window then self._window:SetScale(s) end end})
+    group:AddToggle("GradientAccent",{Text="Gradient accent", Default=false, Callback=function(v) self.Gradient.Enabled = v; self:ApplyTheme(self.ThemeName) end})
+    group:AddSlider("GradientAngle",{Text="Gradient angle", Min=0, Max=360, Default=45, Rounding=0, Suffix="°", Callback=function(v) self.Gradient.Angle=v; if self.Gradient.Enabled then self:ApplyTheme(self.ThemeName) end end})
+    group:AddColorPicker("AccentColor",{Text="Accent color", Default=self.Theme.Accent, Callback=function(c) self:SetAccent(c) end})
+    group:AddButton({Text="Copy theme (clipboard)", Variant="secondary", Func=function()
+        local t=self.Theme
+        local payload = HttpService:JSONEncode({Name=self.ThemeName,Accent={t.Accent.R,t.Accent.G,t.Accent.B},Accent2={t.Accent2.R,t.Accent2.G,t.Accent2.B},Background={t.Background.R,t.Background.G,t.Background.B},Surface={t.Surface.R,t.Surface.G,t.Surface.B},Text={t.Text.R,t.Text.G,t.Text.B}})
+        if setclipboard then pcall(setclipboard,payload) end
+        self:Notify({Title="Theme",Description="Theme copied to clipboard.",Type="success"})
+    end})
+    group:AddButton({Text="Paste theme (clipboard)", Variant="secondary", Func=function()
+        if not getclipboard then self:Notify({Title="Theme",Description="Clipboard unavailable",Type="error"}) return end
+        local ok,dec = pcall(function() return HttpService:JSONDecode(getclipboard()) end)
+        if not ok or type(dec)~="table" then self:Notify({Title="Theme",Description="Invalid theme data",Type="error"}) return end
+        local function c(a) if type(a)=="table" then return Color3.new(a[1] or 0,a[2] or 0,a[3] or 0) end end
+        local t = {Name=dec.Name or "Imported", Accent=c(dec.Accent), Accent2=c(dec.Accent2), Background=c(dec.Background), Surface=c(dec.Surface), Text=c(dec.Text)}
+        local name = t.Name or "Imported"
+        self.Themes[name]=fillTheme(t); self:ApplyTheme(name)
+        self:Notify({Title="Theme",Description="Theme imported: "..name,Type="success"})
+    end})
+    group:AddToggle("DimBackground",{Text="Dim background", Default=false, Callback=function(v) if self._window then self._window:SetDimBackground(v) end end})
+    group:AddButton({Text="Reset to Mono", Variant="secondary", Func=function() self:ApplyTheme("Mono") end})
     return group
 end
 

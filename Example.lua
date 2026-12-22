@@ -8,6 +8,7 @@ local Window = Library:CreateWindow({
 	Title = "Aero UI",
 	Subtitle = "Dark, clean, Linoria-style UI",
 	Status = "Stable",
+	Theme = "Mono", -- default dark B/W (Aero/Zero-inspired)
 	ConfigFolder = "AeroExample",
 	ToggleKey = Enum.KeyCode.RightShift,
 	ShowOnboarding = true,
@@ -108,7 +109,7 @@ end })
 WorldGroup:AddSlider("Ambient", { Text = "Brightness", Min = 0, Max = 5, Default = 1, Rounding = 1, Callback = function(v) game.Lighting.Brightness = v end })
 WorldGroup:AddConsole({ Text = "Console", Height = 90 })
 
-ThemeGroup:AddParagraph({ Title = "Interface", Desc = "Customize the look. Dark themes, font, and UI scale are built in." })
+ThemeGroup:AddParagraph({ Title = "Interface", Desc = "Customize the look. Mono (B/W) default, dark themes, Accent2 gradient, font, UI scale, dim & minimize are built in." })
 Window:BuildThemeSection(SettingsTab, { Title = "Theme" })
 
 ConfigGroup:AddParagraph({ Title = "Configs", Desc = "Save, load, export/import your settings. Files are stored in your executor workspace." })
