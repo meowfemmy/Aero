@@ -47,6 +47,32 @@ local function clamp(n,a,b) return math.max(a, math.min(b,n)) end
 local function safe(cb, ...) if type(cb)=="function" then local ok,err=pcall(cb,...) if not ok then warn("[AeroUI] callback:", err) end end end
 local function connect(sig, fn) local c=sig:Connect(fn) table.insert(Library._connections,c) return c end
 
+local function makeDraggable(handle, target)
+	local dragging, dragInput, dragStart, startPos
+	connect(handle.InputBegan, function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = target.Position
+			dragInput = input
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then dragging = false end
+			end)
+		end
+	end)
+	connect(handle.InputChanged, function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+	connect(UIS.InputChanged, function(input)
+		if dragging and input == dragInput then
+			local delta = input.Position - dragStart
+			target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+end
+
 local function fillTheme(t)
     local d = {
         Accent=Color3.fromRGB(112,140,255), AccentDark=Color3.fromRGB(86,110,220),
