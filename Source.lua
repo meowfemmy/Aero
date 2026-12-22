@@ -74,6 +74,28 @@ local function pad(p,t,r,b,l) return new("UIPadding",{PaddingTop=UDim.new(0,t or
 local function vlist(p, spacing) return new("UIListLayout",{Parent=p,SortOrder=Enum.SortOrder.LayoutOrder,Padding=UDim.new(0,spacing or 6)}) end
 local function tween(obj, props, t) local tw=TweenService:Create(obj,TweenInfo.new(t or 0.18,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),props) tw:Play() return tw end
 
+local function makeDraggable(handle, target)
+    local dragging, dragStart, startPos
+    connect(handle.InputBegan, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = target.Position
+        end
+    end)
+    connect(UIS.InputChanged, function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+    connect(UIS.InputEnded, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+end
+
 local function getParentGui()
     if gethui then local ok,res=pcall(gethui) if ok and res then return res end end
     local ok = pcall(function() return CoreGui.Name end)
@@ -138,6 +160,124 @@ function Library:Notify(opts)
         tween(card,{BackgroundTransparency=1},0.25); tween(tLabel,{TextTransparency=1},0.25); tween(dLabel,{TextTransparency=1},0.25)
         task.delay(0.3,function() if card then card:Destroy() end end)
     end)
+end
+
+function Library:SetConfigFolder(name)
+    self.ConfigFolder = tostring(name)
+    ensureFolder(self.ConfigFolder)
+end
+
+function Library:SaveConfig(name)
+    name = name or "default"
+    local folder = self.ConfigFolder or "Aero"
+    ensureFolder(folder)
+    local payload = {Flags={}, Meta={SavedAt=os.time(), Game=game.PlaceId, Version=self.Version}}
+    for k,v in pairs(self.Flags) do payload.Flags[k]=serializeValue(v) end
+    if writefile then
+        writefile(folder.."/"..name..".json", HttpService:JSONEncode(payload))
+        self:Notify({Title="Config",Description="Saved '"..name.."'",Time=2})
+        return true
+    end
+    return false, "filesystem unavailable"
+end
+
+function Library:LoadConfig(name)
+    name = name or "default"
+    local folder = self.ConfigFolder or "Aero"
+    local path = folder.."/"..name..".json"
+    if not (isfile and isfile(path)) then return false, "not found" end
+    local ok, data = pcall(function() return HttpService:JSONDecode(readfile(path)) end)
+    if not ok or type(data)~="table" then return false, "decode failed" end
+    local flags = data.Flags or {}
+    for flag, raw in pairs(flags) do
+        local val = deserializeValue(raw)
+        local opt = self.Options[flag]
+        if opt and opt.SetValue then
+            opt:SetValue(val, true)
+        else
+            self.Flags[flag] = val
+        end
+    end
+    self:Notify({Title="Config",Description="Loaded '"..name.."'",Time=2})
+    return true
+end
+
+function Library:DeleteConfig(name)
+    name = name or "default"
+    local folder = self.ConfigFolder or "Aero"
+    local path = folder.."/"..name..".json"
+    if isfile and isfile(path) and delfile then delfile(path); self:Notify({Title="Config",Description="Deleted '"..name.."'",Time=2}); return true end
+    return false
+end
+
+function Library:GetConfigList()
+    local folder=self.ConfigFolder or "Aero"; local out={}
+    if listfiles and isfolder and isfolder(folder) then
+        for _,f in ipairs(listfiles(folder)) do local n=f:match("([^/\\]+)%.json$"); if n then table.insert(out,n) end end
+    end
+    table.sort(out)
+    return out
+end
+
+function Library:BuildConfigSection(tab)
+    local group = tab:AddRightGroupbox("Configuration")
+    local nameBox = group:AddTextbox("ConfigName", {Text="Config name", Default="default", Placeholder="default"})
+    local list = group:AddDropdown("ConfigList", {Text="Configs", Values=self:GetConfigList()})
+    group:AddButton("Refresh", {Func=function() list:SetValues(self:GetConfigList()) end})
+    group:AddButton("Save", {Func=function() local n=Library.Flags.ConfigName or "default"; self:SaveConfig(n); list:SetValues(self:GetConfigList()) end})
+    group:AddButton("Load", {Func=function() local n=Library.Flags.ConfigList or Library.Flags.ConfigName or "default"; self:LoadConfig(n) end})
+    group:AddButton("Delete", {Func=function() local n=Library.Flags.ConfigList or Library.Flags.ConfigName or "default"; self:DeleteConfig(n); list:SetValues(self:GetConfigList()) end})
+    group:AddLabel("Folder: "..(self.ConfigFolder or "Aero"), true)
+    return group
+end
+
+function Library:BuildThemeSection(tab)
+    local group = tab:AddLeftGroupbox("Theme")
+    local themeNames = {}
+    for k,_ in pairs(self.Themes) do table.insert(themeNames,k) end
+    table.sort(themeNames)
+    group:AddDropdown("ThemeSelect", {Text="Theme", Values=themeNames, Default=self.ThemeName, Callback=function(v)
+        if type(v)=="string" then self:SetTheme(v); self:Notify({Title="Theme",Description="Theme set to "..v.." (reopen UI for full effect)", Time=3}) end
+    end})
+    group:AddLabel("Accent color (live for new elements):", true)
+    group:AddSlider("AccentR",{Text="Accent R",Min=0,Max=255,Default=math.floor(self.Theme.Accent.R*255),Rounding=0,Callback=function(v) self.Theme.Accent=Color3.fromRGB(v,math.floor(self.Theme.Accent.G*255),math.floor(self.Theme.Accent.B*255)) end})
+    group:AddSlider("AccentG",{Text="Accent G",Min=0,Max=255,Default=math.floor(self.Theme.Accent.G*255),Rounding=0,Callback=function(v) self.Theme.Accent=Color3.fromRGB(math.floor(self.Theme.Accent.R*255),v,math.floor(self.Theme.Accent.B*255)) end})
+    group:AddSlider("AccentB",{Text="Accent B",Min=0,Max=255,Default=math.floor(self.Theme.Accent.B*255),Rounding=0,Callback=function(v) self.Theme.Accent=Color3.fromRGB(math.floor(self.Theme.Accent.R*255),math.floor(self.Theme.Accent.G*255),v) end})
+    return group
+end
+
+function Library:SetWatermark(text)
+    local w = self._window
+    if w and w.SetWatermark then return w:SetWatermark(text) end
+    if not self._gui then return end
+    if self._watermark then self._watermark:Destroy() end
+    local wm = new("TextLabel",{BackgroundColor3=self.Theme.Section,TextColor3=self.Theme.Text,Font=Enum.Font.GothamSemibold,TextSize=13,Text="  "..tostring(text).."  ",AutomaticSize=Enum.AutomaticSize.XY,Size=UDim2.fromOffset(0,26),Position=UDim2.new(0,12,0,12),Parent=self._gui})
+    corner(wm,6); stroke(wm,self.Theme.Outline)
+    self._watermark = wm
+    return wm
+end
+
+function Library:OnUnload(cb)
+    local w = self._window
+    if w and w.OnUnload then return w:OnUnload(cb) end
+    self._unloadCallbacks = self._unloadCallbacks or {}; table.insert(self._unloadCallbacks, cb)
+end
+
+function Library:Unload()
+    local w = self._window
+    if w and w.Unload then return w:Unload() end
+    for _,cb in ipairs(self._unloadCallbacks or {}) do safe(cb) end
+    for _,c in ipairs(self._connections) do pcall(function() c:Disconnect() end) end
+    if self._gui then self._gui:Destroy() end
+    self.Unloaded = true
+end
+Library.Destroy = Library.Unload
+
+function Library:Toggle(v)
+    local w = self._window
+    if w and w.Toggle then return w:Toggle(v) end
+    if not self._gui then return end
+    if v == nil then self._gui.Enabled = not self._gui.Enabled else self._gui.Enabled = not not v end
 end
 
 -- tooltip
@@ -1137,6 +1277,22 @@ function Library:CreateWindow(opts)
     end
 
     self._window = window
+
+    -- expose common methods on the returned window table too
+    window.SetWatermark = function(_, ...) return self:SetWatermark(...) end
+    window.SetConfigFolder = function(_, ...) return self:SetConfigFolder(...) end
+    window.SaveConfig = function(_, ...) return self:SaveConfig(...) end
+    window.LoadConfig = function(_, ...) return self:LoadConfig(...) end
+    window.DeleteConfig = function(_, ...) return self:DeleteConfig(...) end
+    window.GetConfigList = function(_, ...) return self:GetConfigList(...) end
+    window.BuildConfigSection = function(_, ...) return self:BuildConfigSection(...) end
+    window.BuildThemeSection = function(_, ...) return self:BuildThemeSection(...) end
+    window.Notify = function(_, ...) return self:Notify(...) end
+    window.OnUnload = function(_, ...) return self:OnUnload(...) end
+    window.Unload = function(_, ...) return self:Unload(...) end
+    window.Toggle = function(_, ...) return self:Toggle(...) end
+    window.Destroy = window.Unload
+
     return window
 end
 
