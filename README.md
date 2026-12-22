@@ -1,263 +1,205 @@
-# Aero UI (v2 - estilo Linoria/Obsidian)
+﻿# Aero UI (v2)
 
-**Aero** es una librería UI completa para scripts de Roblox, en **un solo archivo** (`Source.lua`), con API simple y fácil de integrar.
+A dark, executor-friendly, Linoria/Obsidian-style UI library for Roblox. Single-file, no dependencies, English-only API.
 
-Repo: https://github.com/meowfemmy/Aero
+- **Repo:** https://github.com/meowfemmy/Aero
+- **Source:** `Source.lua`
+- **Example:** `Example.lua`
+- **Demo:** `demo.html` (interactive web preview)
 
-## Archivos
+## Features
+- **UX/Visual:** global search, collapsible sections, resizable window, snap-to-edges, consistent animations, UI scale, tooltips, status/watermark, tab icons, accent dot.
+- **Components:** Label, Paragraph, Divider, Button (primary/secondary/danger/ghost, loading, double-click), Toggle (with side button), Keybind (Toggle/Hold/Always), Slider (manual input, prefix/suffix), Textbox (validation/numeric/max length), Dropdown (searchable, multi-select, Select all/Clear), ColorPicker (HSV + HEX/RGB/alpha + copy), Image, Progress/Status, Badge, Console/Log.
+- **Config:** save/load/delete/list, auto-save (debounced), export/import JSON to clipboard, versioned/migrated payloads, safe type/range validation.
+- **Themes:** built-in dark themes (`Default Dark`, `Midnight`, `Obsidian`, `Amoled`, `Ocean`) + custom themes, accent picker, live theme editor via `BuildThemeSection`.
+- **Fonts:** font selector (Gotham, Code, Sci-Fi, Arial, Highway, etc.) applied across the UI.
+- **UX extras:** stacked notifications (info/success/warn/error, top-right/bottom-right, limit), onboarding highlight (toggle key), command-palette style search.
+- **Robustness:** safe callbacks (`pcall`), executor-friendly GUI parenting (`gethui` fallback), full cleanup on unload (connections, binds, GUI), flag collision warnings.
 
-- `Source.lua` — librería principal (cargar con `loadstring`)
-- `Example.lua` — ejemplo completo de uso
-- `README.md` — esta documentación
-
-## Instalación (uso rápido)
-
+## Quick Start
 ```lua
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua?t=" .. tostring(tick())))()
 
 local Window = Library:CreateWindow({
-    Title = "Aero",
-    SubTitle = "v2",
-    Size = UDim2.fromOffset(700, 500),
-    ToggleKey = Enum.KeyCode.RightShift,
-    Theme = "Dark", -- Dark | Ocean | Light
+	Title = "Aero UI",
+	Subtitle = "Dark, clean, Linoria-style UI",
+	Status = "Stable",
+	ConfigFolder = "AeroExample",
+	ToggleKey = Enum.KeyCode.RightShift,
+	ShowOnboarding = true,
+	NotifyPosition = "BottomRight", -- or "TopRight"
+	UIScale = 1,
 })
+
+local MainTab = Window:AddTab("Main")
+local Player = MainTab:AddLeftGroupbox("Player")
+
+Player:AddToggle("GodMode", { Text = "God Mode", Default = false, Callback = function(v) print(v) end })
+Player:AddSlider("WalkSpeed", { Text = "WalkSpeed", Min = 16, Max = 200, Default = 16, Suffix = " ws" })
+Player:AddButton({ Text = "Run", Func = function() print("clicked") end })
+
+Library:Notify({ Title = "Aero", Description = "Loaded", Time = 3, Type = "success" })
 ```
 
-## Conceptos clave
-
-- **`Library.Flags`**: tabla con los valores actuales (por `Flag`/`Idx`). Ideal para loops.
-- **`Library.Options`**: tabla con los objetos de control (tienen `:SetValue()`, `:OnChanged()`, etc.).
-- **`opt._row`**: referencia a la fila visual del control (útil para dependencias/mostrar-ocultar).
-
-## API
-
-### Window
-
+## Window
 ```lua
 local Window = Library:CreateWindow({
-    Title = "Mi Script",
-    SubTitle = "opcional",
-    Size = UDim2.fromOffset(660, 480),
-    ToggleKey = Enum.KeyCode.RightShift,
-    Theme = "Dark",
+	Title = "Aero UI",
+	Subtitle = "Subtitle",
+	Status = "Stable",
+	Size = UDim2.fromOffset(760, 480),
+	MinSize = Vector2.new(560, 360),
+	ConfigFolder = "AeroExample",
+	ToggleKey = Enum.KeyCode.RightShift,
+	ShowOnboarding = true,
+	NotifyPosition = "BottomRight",
+	Search = true,
+	Resizable = true,
+	UIScale = 1,
+	Font = "Gotham", -- or Enum.Font.Gotham
 })
+Window:SetStatus("Online")
+Window:SetAccent(Color3.fromRGB(112,140,255))
+Window:SetFont("Ubuntu")
+Window:SetUIScale(1.05)
+Window:SetWatermark("Aero | user")
+Window:Toggle()
+Window:Minimize(true)
+Window:Destroy()
 ```
 
-Controles de ventana:
-- **Minimizar** (`-`) y **Cerrar** (`X` / unload)
-- `ToggleKey` muestra/oculta la UI
-- `Library:Toggle(true/false)` para control por código
-
-### Tabs / Groupboxes
-
+## Tabs & Groupboxes
 ```lua
-local Tab = Window:AddTab("Main")
+local Tab = Window:AddTab("Main", "rbxassetid://0") -- optional icon
 local Left = Tab:AddLeftGroupbox("Player")
-local Right = Tab:AddRightGroupbox("Combat")
+local Right = Tab:AddRightGroupbox("Misc")
+Left:SetVisible(true)
+Left:SetCollapsed(false)
 ```
 
-### Tabboxes (pestañas dentro de un groupbox)
+## Components (common options)
+Common: `Text/Name`, `Flag/Idx` (config key), `Default/Value`, `Callback/Func`, `Tooltip`, `Disabled`, `Risky`, `Visible`, `Save` (default true).
 
+All components return an option object with:
+- `:SetValue(v, fire)`, `:GetValue()`, `:SetVisible(bool)`, `:SetDisabled(bool)`, `:SetText(text)`, `:Set(...)`, `:Destroy()`
+- `:OnChanged(fn)` (alias of connect)
+
+### Label / Paragraph / Divider
 ```lua
-local Box = Tab:AddLeftGroupbox("Misc")
-local Tabbox = Box:AddTabbox()
-local A = Tabbox:AddTab("General")
-local B = Tabbox:AddTab("Extra")
-
-A:AddToggle("AutoFarm", { Text = "Auto Farm", Default = false })
-B:AddLabel("Texto extra")
+local lbl = Group:AddLabel("Hello", { Tooltip = "Tip" })
+Group:AddParagraph({ Title = "Title", Desc = "Long description text." })
+Group:AddDivider()
+lbl:SetText("Updated")
 ```
 
-### Componentes
-
-#### Toggle
+### Button
 ```lua
-local tog = Left:AddToggle("GodMode", {
-    Text = "God Mode",
-    Default = false,
-    Tooltip = "Descripción al pasar el mouse",
-    Callback = function(value) print(value) end
+Group:AddButton({ Text = "Save", Variant = "primary", Func = function() end })
+Group:AddButton({ Text = "Delete", Variant = "danger", Risky = true, DoubleClick = true, Func = function() end })
+Group:AddButton({ Text = "Ghost", Variant = "ghost", Func = function() end })
+Group:AddButton({ Buttons = { {Text="A", Func=function() end}, {Text="B", Func=function() end} } })
+```
+
+### Toggle (with side button)
+```lua
+local t = Group:AddToggle("MyToggle", {
+	Text = "God Mode",
+	Default = false,
+	Tooltip = "Makes you invincible",
+	SideButton = { Text = "?", Callback = function() Library:Notify({Title="Info", Description="Details", Time=2}) end },
+	Callback = function(value) print("toggle", value) end,
 })
-
-tog:OnChanged(function(v) end)
-tog:SetValue(true)
+t:SetValue(true)
 ```
 
-#### Button
+### Slider (manual input, prefix/suffix)
 ```lua
-Left:AddButton("Run", { Text = "Run", Func = function() end })
-
--- Dos botones en la misma fila
-Left:AddButton("Row", {
-    Text = "A", Func = function() end,
-    SubButton = { Text = "B", Func = function() end }
-})
-
--- Confirmación por doble click
-Left:AddButton("Danger", { Text = "Delete", DoubleClick = true, Func = function() end })
+Group:AddSlider("WalkSpeed", { Text = "WalkSpeed", Min = 16, Max = 300, Default = 16, Rounding = 0, Suffix = " ws", Callback = function(v) end })
+Group:AddSlider("Volume", { Text = "Volume", Min = 0, Max = 1, Default = 0.5, Rounding = 2, Prefix = "" })
 ```
 
-#### Slider
+### Textbox
 ```lua
-Left:AddSlider("Speed", {
-    Text = "WalkSpeed",
-    Min = 16, Max = 200,
-    Default = 16,
-    Rounding = 0,       -- decimales
-    Suffix = " studs",
-    Callback = function(v) end
-})
+Group:AddTextbox("Name", { Text = "Username", Default = "", Placeholder = "type...", MaxLength = 32, ClearOnFocus = false })
+Group:AddTextbox("Count", { Text = "Count", Numeric = true, Default = "10" })
 ```
 
-#### Dropdown (single / multi / searchable)
+### Dropdown (searchable, multi-select)
 ```lua
-Left:AddDropdown("Mode", {
-    Text = "Mode",
-    Values = {"A","B","C"},
-    Default = "A",
-    Searchable = true,  -- filtro de búsqueda
-    Callback = function(v) end
-})
-
-Left:AddDropdown("Parts", {
-    Text = "Parts",
-    Values = {"Head","Torso","Legs"},
-    Default = {"Head"},
-    Multi = true,
-    Searchable = true,
-    Callback = function(map) end -- map[valor] = true/false
-})
-
--- API útil
-local dd = Library.Options.Mode
-dd:SetValue("B")
-dd:SetValues({"X","Y","Z"})
-dd:Clear() -- (multi)
+Group:AddDropdown("AimPart", { Text = "Aim Part", Values = {"Head","Torso"}, Default = "Head", Searchable = true })
+Group:AddDropdown("Targets", { Text = "Targets", Values = {"A","B","C"}, Multi = true, Default = {"A","C"} })
 ```
 
-#### Keybind (Toggle / Hold / Always)
+### Keybind (Toggle/Hold/Always)
 ```lua
-local kb = Left:AddKeybind("AimKey", {
-    Text = "Aim Key",
-    Default = Enum.KeyCode.E,
-    Mode = "Toggle", -- "Toggle" | "Hold" | "Always"
-    Callback = function(active) print(active) end
-})
-
--- Consultar estado (útil en loops)
-if Library.Options.AimKey:GetState() then ... end
+Group:AddKeybind("AimKey", { Text = "Aim Key", Default = Enum.KeyCode.E, Mode = "Hold" })
+-- In a loop: if Library.Options.AimKey:GetState() then ... end
 ```
 
-#### ColorPicker (con Alpha opcional)
+### ColorPicker (alpha + HEX/RGB + copy)
 ```lua
-local cp = Left:AddColorPicker("FOVColor", {
-    Text = "FOV Color",
-    Default = Color3.fromRGB(255, 80, 80),
-    HasAlpha = true,
-    DefaultTransparency = 0.25,
-    Callback = function(color) end
-})
-
-cp:SetValue(Color3.fromRGB(0,255,0))
-cp:SetTransparency(0.5)
-print(cp.Value, cp.Transparency)
+Group:AddColorPicker("ESPColor", { Text = "ESP Color", Default = Color3.fromRGB(255,80,80), Alpha = 0, Callback = function(c,a) end })
 ```
 
-#### TextBox
+### Image / Progress / Badge / Console
 ```lua
-Left:AddTextbox("Name", {
-    Text = "Target",
-    Default = "",
-    Placeholder = "Username...",
-    ClearOnFocus = false,
-    Callback = function(text, enterPressed) end
-})
+Group:AddImage({ Image = "rbxassetid://123", Height = 80 })
+local p = Group:AddProgress({ Text = "Loading", Min = 0, Max = 100, Default = 50 }); p:SetValue(80)
+Group:AddBadge({ Text = "Status", Value = "OK" })
+local log = Group:AddConsole({ Text = "Console", Height = 100 }); log:Log("Hello"); log:Clear()
 ```
 
-#### Label / Divider
+## Dependencies
 ```lua
-Left:AddLabel("Texto informativo", false) -- wrap = true para multilínea
-Left:AddDivider()
+local slider = Group:AddSlider("Speed", { Text = "Speed", Min = 16, Max = 200, Default = 16 })
+Group:AddDependency(slider, { SomeToggle = true }) -- visible only when SomeToggle is true
 ```
 
-### Dependencias (mostrar/ocultar controles)
-
+## Themes & Fonts
 ```lua
-local toggle = Left:AddToggle("ESP", { Text = "ESP", Default = false })
-local color  = Left:AddColorPicker("ESPColor", { Text = "ESP Color", Default = Color3.new(1,0,0) })
-
--- Oculta el color picker cuando ESP está apagado
-Left:AddDependency({ Target = toggle, Rows = { color._row } })
-
--- Condición personalizada
-Left:AddDependency({ Target = toggle, Value = function(v) return v == true end, Rows = { color._row } })
+Library:SetTheme("Midnight") -- Default Dark, Midnight, Obsidian, Amoled, Ocean
+Library:SetAccent(Color3.fromRGB(112, 140, 255))
+Library:SetFont("Gotham") -- Gotham, GothamBold, Code, Ubuntu, Arial, SciFi, Highway
+Library:SetUIScale(1.0)
+Library:AddTheme("MyTheme", { Background = Color3.fromRGB(10,10,14), ... })
+Window:BuildThemeSection(SettingsTab, { Title = "Theme" }) -- adds theme/accent/font/scale UI
 ```
 
-### Notificaciones
-
+## Configs
 ```lua
-Library:Notify({
-    Title = "Loaded",
-    Description = "Script listo",
-    Time = 3
-})
-```
-
-### Configs (save/load)
-
-```lua
-Library:SetConfigFolder("AeroConfig")
+Library:SetConfigFolder("AeroExample")
 Library:SaveConfig("default")
-Library:LoadConfig("default")
+Library:LoadConfig("default")   -- safe: validates types/ranges
 Library:DeleteConfig("default")
-local names = Library:GetConfigList()
+local list = Library:GetConfigList()
+Library:AutoSaveConfig("default", 5) -- debounced seconds
+Library:ExportConfig("default") -- copies JSON to clipboard (if available)
+Library:ImportConfig("default", jsonString)
+Window:BuildConfigSection(SettingsTab, { Title = "Configuration", DefaultName = "default" })
 ```
 
-#### Config Manager automático (UI)
+## Notifications
 ```lua
-local SettingsTab = Window:AddTab("Settings")
-Library:BuildConfigSection(SettingsTab) -- crea nombre/lista/save/load/delete/refresh
-Library:BuildThemeSection(SettingsTab)  -- selector de tema + sliders RGB de acento
+Library:Notify({ Title = "Aero", Description = "Saved", Time = 3, Type = "success" }) -- info/success/warn/error
+Library:Notify({ Title = "Heads up", Description = "Check this", Type = "warn", Position = "TopRight" })
+Library:SetNotifyPosition("BottomRight")
+Library:ClearNotifications()
 ```
 
-> Nota: configs requieren entorno con filesystem (`writefile/readfile/isfile/listfiles/delfile`). En Studio no existe.
-
-### Tema
-
+## Flags / Options
 ```lua
-Library:SetTheme("Dark")  -- "Dark" | "Ocean" | "Light"
+print(Library.Flags.WalkSpeed)        -- current values
+Library.Options.WalkSpeed:SetValue(100)
+Library.Options.WalkSpeed:OnChanged(function(v) print(v) end)
 ```
 
-También podés ajustar el acento en vivo con `Library:BuildThemeSection(tab)`.
-
-### Watermark / Unload
-
+## Cleanup
 ```lua
-Library:SetWatermark("Aero | v2")
-Library:OnUnload(function()
-    -- limpiar conexiones, loops, etc.
-end)
-
--- Cerrar/destruir UI
-Library:Unload() -- o Library:Destroy()
+Library:OnUnload(function() print("UI unloaded") end)
+Library:Unload() -- disconnects connections, restores input state, destroys GUI
 ```
 
-## Notas importantes
-
-- La UI se monta en `gethui()` si existe, si no en `CoreGui`, y como fallback en `PlayerGui`.
-- `ToggleKey` por defecto es `RightShift`.
-- Para loops, usá `Library.Flags`:
-  ```lua
-  if Library.Flags.AutoFarm then ... end
-  ```
-- Para leer estados de keybind: `Library.Options.AimKey:GetState()`.
-- `Library.Unloaded` se vuelve `true` al destruir la UI (útil para cortar loops).
-
-## Cargar local (executor con filesystem)
-```lua
-local Library = loadstring(readfile("Source.lua"))()
-``` 
-
-## Versión
-- `Library.Version` = `2.0.0`
+## Notes
+- English-only UI and API.
+- Designed for executor environments (uses `gethui()` when available, falls back safely).
+- Configs use the executor filesystem (`writefile/readfile/isfile`). Export uses clipboard when available.

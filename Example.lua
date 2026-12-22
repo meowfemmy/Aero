@@ -1,198 +1,115 @@
--- Example.lua - Aero UI
--- Ejemplo completo de la librería Aero
--- Repo: https://github.com/meowfemmy/Aero
+﻿-- Aero UI Library (v2) - Example
+-- Executor-friendly: load via loadstring(game:HttpGet(url))()
+-- All UI text is English.
 
 local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua?t=" .. tostring(tick())))()
 
-Library:SetConfigFolder("AeroConfig")
-
 local Window = Library:CreateWindow({
-    Title = "Aero",
-    SubTitle = "v2.0.0",
-    Size = UDim2.fromOffset(700, 500),
-    ToggleKey = Enum.KeyCode.RightShift,
-    Theme = "Dark", -- Dark / Ocean / Light
+	Title = "Aero UI",
+	Subtitle = "Dark, clean, Linoria-style UI",
+	Status = "Stable",
+	ConfigFolder = "AeroExample",
+	ToggleKey = Enum.KeyCode.RightShift,
+	ShowOnboarding = true,
+	UIScale = 1,
 })
 
-Library:SetWatermark("Aero | v2 | " .. os.date("%H:%M"))
-
--- Tabs
 local MainTab = Window:AddTab("Main")
-local VisualTab = Window:AddTab("Visuals")
+local VisualsTab = Window:AddTab("Visuals")
 local SettingsTab = Window:AddTab("Settings")
 
--- Groupboxes
-local PlayerBox = MainTab:AddLeftGroupbox("Player")
-local CombatBox = MainTab:AddRightGroupbox("Combat")
+local PlayerGroup = MainTab:AddLeftGroupbox("Player")
+local AimbotGroup = MainTab:AddLeftGroupbox("Aimbot")
+local MiscGroup = MainTab:AddRightGroupbox("Misc")
 
--- Toggle
-local WalkToggle = PlayerBox:AddToggle("WalkSpeedEnabled", {
-    Text = "Enable WalkSpeed",
-    Default = false,
-    Tooltip = "Activa el control de velocidad",
-    Callback = function(v)
-        print("WalkSpeed enabled:", v)
-    end
+local ESPGroup = VisualsTab:AddLeftGroupbox("ESP")
+local WorldGroup = VisualsTab:AddRightGroupbox("World")
+
+local ThemeGroup = SettingsTab:AddLeftGroupbox("Interface")
+local ConfigGroup = SettingsTab:AddRightGroupbox("Configuration")
+
+PlayerGroup:AddParagraph({
+	Title = "Welcome to Aero",
+	Desc = "A dark, executor-friendly UI library. Use search, keybinds, configs, and themes. Press RightShift to toggle."
+})
+PlayerGroup:AddLabel("Player utilities")
+
+local WalkToggle = PlayerGroup:AddToggle("EnableWalkSpeed", {
+	Text = "Enable WalkSpeed",
+	Default = false,
+	Tooltip = "Overrides your Humanoid WalkSpeed while enabled.",
+	Callback = function(enabled)
+		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.WalkSpeed = enabled and (Library.Flags.WalkSpeed or 16) or 16 end
+	end
 })
 
--- Slider
-local SpeedSlider = PlayerBox:AddSlider("WalkSpeed", {
-    Text = "WalkSpeed",
-    Default = 16,
-    Min = 16,
-    Max = 200,
-    Rounding = 0,
-    Suffix = " studs",
-    Callback = function(v)
-        local plr = game.Players.LocalPlayer
-        local char = plr.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then
-            hum.WalkSpeed = v
-        end
-    end
+local WalkSlider = PlayerGroup:AddSlider("WalkSpeed", {
+	Text = "WalkSpeed",
+	Min = 16, Max = 200, Default = 16, Rounding = 0, Suffix = " ws",
+	Callback = function(v)
+		if Library.Flags.EnableWalkSpeed then
+			local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			if hum then hum.WalkSpeed = v end
+		end
+	end
+})
+PlayerGroup:AddDependency(WalkSlider, { EnableWalkSpeed = true })
+
+PlayerGroup:AddSlider("JumpPower", {
+	Text = "JumpPower",
+	Min = 50, Max = 300, Default = 50, Rounding = 0,
+	Callback = function(v)
+		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.UseJumpPower = true; hum.JumpPower = v end
+	end
 })
 
--- Dependency: mostrar slider solo si el toggle está activo
-PlayerBox:AddDependency({ Target = WalkToggle, Row = nil, Rows = { SpeedSlider._row } })
-
--- TextBox
-PlayerBox:AddTextbox("PlayerName", {
-    Text = "Target Player",
-    Default = "",
-    Placeholder = "Username...",
-    Callback = function(text, enter)
-        print("Input:", text, "Enter:", enter)
-    end
+PlayerGroup:AddDivider()
+PlayerGroup:AddButton({
+	Text = "Reset character",
+	Variant = "secondary",
+	Func = function()
+		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		if hum then hum.Health = 0 end
+	end
 })
 
--- Button
-PlayerBox:AddButton("PrintFlags", {
-    Text = "Print Flags",
-    Func = function()
-        for k, v in pairs(Library.Flags) do
-            print(k, "=", tostring(v))
-        end
-    end
-})
+AimbotGroup:AddToggle("AimbotEnabled", { Text = "Enable Aimbot", Default = false, Tooltip = "Demo toggle (no aimbot logic included)." })
+AimbotGroup:AddToggle("TeamCheck", { Text = "Team Check", Default = true })
+AimbotGroup:AddDropdown("AimPart", { Text = "Aim Part", Values = {"Head", "HumanoidRootPart", "UpperTorso"}, Default = "Head", Searchable = true })
+AimbotGroup:AddSlider("FOV", { Text = "FOV", Min = 10, Max = 300, Default = 90, Rounding = 0 })
+AimbotGroup:AddKeybind("AimKey", { Text = "Aim Key", Default = Enum.KeyCode.E, Mode = "Hold" })
+AimbotGroup:AddBadge({ Text = "Aim mode", Value = "HOLD" })
 
--- Buttons en una fila (SubButton)
-PlayerBox:AddButton("RowBtn", {
-    Text = "Hello",
-    Func = function() Library:Notify({Title="Hi", Description="Hello!", Time=2}) end,
-    SubButton = {
-        Text = "World",
-        Func = function() Library:Notify({Title="Hi", Description="World!", Time=2}) end
-    }
-})
+MiscGroup:AddTextbox("Webhook", { Text = "Webhook URL", Default = "", Placeholder = "https://...", ClearOnFocus = false })
+MiscGroup:AddKeybind("UIKeybind", { Text = "UI Toggle Key", Default = Enum.KeyCode.RightShift, Mode = "Toggle", Callback = function() Window:Toggle() end })
+MiscGroup:AddButton({ Text = "Notify", Func = function()
+	Library:Notify({ Title = "Aero", Description = "This is a stacked notification.", Time = 3, Type = "info" })
+end })
+MiscGroup:AddButton({ Text = "Warn notify", Variant = "secondary", Func = function()
+	Library:Notify({ Title = "Warning", Description = "Something needs attention.", Time = 3, Type = "warn" })
+end })
 
--- Button con confirmación (DoubleClick)
-PlayerBox:AddButton("Risky", {
-    Text = "Risky Action (double click)",
-    DoubleClick = true,
-    Func = function()
-        Library:Notify({Title="Confirmed", Description="Action executed", Time=2})
-    end
-})
+ESPGroup:AddToggle("BoxESP", { Text = "Box ESP", Default = false })
+ESPGroup:AddToggle("NameESP", { Text = "Name ESP", Default = false })
+ESPGroup:AddColorPicker("ESPColor", { Text = "ESP Color", Default = Color3.fromRGB(255, 80, 80), Callback = function(c) print("ESP color", c) end })
+ESPGroup:AddProgress({ Text = "ESP Load", Default = 100 })
 
--- Dropdown simple (searchable)
-CombatBox:AddDropdown("TargetMode", {
-    Text = "Target Mode",
-    Values = { "Nearest", "Lowest HP", "Highest Threat", "FOV", "Random" },
-    Default = "Nearest",
-    Searchable = true,
-    Callback = function(value)
-        print("Target mode:", value)
-    end
-})
+WorldGroup:AddToggle("Fullbright", { Text = "Fullbright", Default = false, Callback = function(on)
+	game.Lighting.Brightness = on and 2 or 1
+	game.Lighting.ClockTime = 14
+	game.Lighting.GlobalShadows = not on
+end })
+WorldGroup:AddSlider("Ambient", { Text = "Brightness", Min = 0, Max = 5, Default = 1, Rounding = 1, Callback = function(v) game.Lighting.Brightness = v end })
+WorldGroup:AddConsole({ Text = "Console", Height = 90 })
 
--- Dropdown multi
-CombatBox:AddDropdown("HitParts", {
-    Text = "Hit Parts",
-    Values = { "Head", "Torso", "Arms", "Legs" },
-    Default = { "Head", "Torso" },
-    Multi = true,
-    Searchable = true,
-    Callback = function(values)
-        print("Selected parts:")
-        for name, on in pairs(values) do
-            if on then print(" -", name) end
-        end
-    end
-})
+ThemeGroup:AddParagraph({ Title = "Interface", Desc = "Customize the look. Dark themes, font, and UI scale are built in." })
+Window:BuildThemeSection(SettingsTab, { Title = "Theme" })
 
--- Keybind con modos (Toggle/Hold/Always)
-local _AimKey = CombatBox:AddKeybind("AimKey", {
-    Text = "Aim Key",
-    Default = Enum.KeyCode.E,
-    Mode = "Toggle", -- Toggle / Hold / Always
-    Callback = function(active)
-        print("Aim active:", active)
-    end
-})
+ConfigGroup:AddParagraph({ Title = "Configs", Desc = "Save, load, export/import your settings. Files are stored in your executor workspace." })
+Window:BuildConfigSection(SettingsTab, { Title = "Configuration", DefaultName = "default" })
+ConfigGroup:AddButton({ Text = "Unload UI", Risky = true, DoubleClick = true, Func = function() Library:Unload() end })
 
--- ColorPicker con alpha (transparencia)
-CombatBox:AddColorPicker("FOVColor", {
-    Text = "FOV Color",
-    Default = Color3.fromRGB(255, 80, 80),
-    HasAlpha = true,
-    DefaultTransparency = 0.3,
-    Callback = function(color)
-        print("Color:", color, "Alpha:", Library.Options.FOVColor.Transparency)
-    end
-})
-
--- Tabbox (pestañas dentro de un groupbox)
-local MiscBox = MainTab:AddRightGroupbox("Misc (Tabbox)")
-local MiscTabbox = MiscBox:AddTabbox()
-local TabA = MiscTabbox:AddTab("General")
-local TabB = MiscTabbox:AddTab("Extra")
-
-TabA:AddToggle("AutoFarm", { Text = "Auto Farm", Default = false, Callback = function(v) print("AutoFarm", v) end })
-TabA:AddSlider("FarmSpeed", { Text = "Farm Speed", Min = 1, Max = 10, Default = 5, Rounding = 0 })
-
-TabB:AddLabel("Opciones extra aquí", false)
-TabB:AddTextbox("Note", { Text = "Note", Placeholder = "Escribe algo..." })
-
--- Label y Divider
-CombatBox:AddDivider()
-CombatBox:AddLabel("Tip: usa RightShift para ocultar la UI.", true)
-
--- Visuals tab
-local ESPBox = VisualTab:AddLeftGroupbox("ESP")
-local espToggle = ESPBox:AddToggle("ESPEnabled", { Text = "Enable ESP", Default = true })
-local espColor = ESPBox:AddColorPicker("ESPColor", { Text = "ESP Color", Default = Color3.fromRGB(0, 255, 140) })
-ESPBox:AddSlider("ESPSizes", { Text = "ESP Size", Min = 10, Max = 30, Default = 14, Rounding = 0 })
-ESPBox:AddDropdown("ESPType", { Text = "ESP Type", Values = {"Box","Name","Health"}, Multi=true, Default={"Box","Name"} })
-
--- Dependency example: esconder color si ESP está apagado
-ESPBox:AddDependency({ Target = espToggle, Rows = { espColor._row } })
-
--- Settings tab: Theme + Config manager (auto)
-Library:BuildThemeSection(SettingsTab)
-Library:BuildConfigSection(SettingsTab)
-
--- Notificación
-Library:Notify({
-    Title = "Aero",
-    Description = "UI cargada. RightShift para ocultar/mostrar.",
-    Time = 4
-})
-
--- Lectura de flags
-task.spawn(function()
-    while task.wait(1) do
-        if Library.Unloaded then break end
-        if Library.Flags.AutoFarm then
-            -- do farm
-        end
-        -- keybind state example:
-        local _aim = Library.Options.AimKey and Library.Options.AimKey:GetState()
-        -- if _aim then ... end
-    end
-end)
-
--- Cleanup
-Library:OnUnload(function()
-    print("UI unloaded, cleanup done.")
-end)
+Window:SetWatermark("Aero UI | " .. game:GetService("Players").LocalPlayer.Name)
+Library:Notify({ Title = "Aero", Description = "UI loaded. Press RightShift to toggle.", Time = 4, Type = "success" })
