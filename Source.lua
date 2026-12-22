@@ -809,6 +809,14 @@ local function createProgress(parent, opts)
     function opt:SetValue(v) v=clamp(tonumber(v) or 0,0,100); opt.Value=v; fill.Size=UDim2.new(v/100,0,1,0); valLbl.Text=tostring(round(v,0)).."%" end
     function opt:SetText(t) label.Text=t end
     opt:SetValue(opts.Default or 0); opt._searchText=opts.Text
+    opt.RefreshTheme = function()
+        local t = Library.Theme
+        label.TextColor3 = t.Text
+        valLbl.TextColor3 = t.Accent
+        bar.BackgroundColor3 = t.Surface2
+        fill.BackgroundColor3 = t.Accent
+    end
+    table.insert(Library._refreshers, opt.RefreshTheme)
     return opt,row
 end
 
