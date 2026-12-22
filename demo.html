@@ -1,598 +1,727 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aero UI — Interactive Demo (v2.3 Mono)</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aero UI — Interactive Demo</title>
   <style>
-    :root{
-      --bg:#0A0A0A; --surface:#121212; --surface2:#1A1A1A; --element:#161616;
-      --outline:#2A2A2A; --text:#EBEBEB; --muted:#8A8A8A; --accent:#EBEBEB; --accent2:#FFFFFF;
-      --success:#7DFF9A; --warn:#FFD37A; --danger:#FF6B6B; --check:#141418;
-      --radius:8px; --font: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    :root {
+      --bg: #0b0b0d;
+      --surface: #141416;
+      --surface2: #1a1a1d;
+      --section: #171719;
+      --section-header: #1b1b1e;
+      --element: #202023;
+      --element-hover: #26262a;
+      --outline: #2a2a2f;
+      --text: #f2f2f3;
+      --muted: #9a9aa1;
+      --accent: #ffffff;
+      --accent2: #d8d8dc;
+      --accent-dark: #bfbfc6;
+      --success: #8fd6a8;
+      --danger: #f07a7a;
+      --radius: 10px;
+      --font: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      --mono: Consolas, "SF Mono", monospace;
     }
-    *{box-sizing:border-box}
-    html,body{height:100%}
-    body{margin:0;background:#050505;color:var(--text);font-family:var(--font);overflow:hidden}
-    .bg{position:fixed;inset:0;background:
-      radial-gradient(900px 500px at 15% 10%, rgba(255,255,255,.05), transparent 60%),
-      radial-gradient(700px 400px at 85% 20%, rgba(255,255,255,.03), transparent 60%),
-      linear-gradient(180deg,#0b0b0b,#050505);}
-    .hint{position:fixed;top:14px;left:14px;font-size:12px;color:#9a9a9a;z-index:5;background:rgba(18,18,18,.85);border:1px solid #2a2a2a;padding:8px 10px;border-radius:8px;backdrop-filter: blur(6px)}
-    .watermark{position:fixed;top:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#d6d6d6;background:rgba(18,18,18,.9);border:1px solid #2a2a2a;padding:6px 10px;border-radius:8px;z-index:5}
-    .notifs{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:280px;pointer-events:none}
-    .notif{pointer-events:auto;background:rgba(20,20,20,.96);border:1px solid #333;border-left:3px solid var(--accent);padding:10px 12px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);animation:slideIn .18s ease}
-    .notif .t{font-size:13px;font-weight:700;color:#f0f0f0}
-    .notif .d{font-size:12px;color:#a8a8a8;margin-top:4px;line-height:1.35}
-    .notif.success{border-left-color:var(--success)} .notif.warn{border-left-color:var(--warn)} .notif.error{border-left-color:var(--danger)}
-    @keyframes slideIn{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #050506; color: var(--text); font-family: var(--font); }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(255,255,255,0.06), transparent 60%),
+        radial-gradient(700px 400px at 85% 80%, rgba(255,255,255,0.03), transparent 60%),
+        linear-gradient(180deg, #0a0a0b 0%, #050506 100%);
+      overflow-x: hidden;
+    }
+    .hint {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      color: #b8b8be; font-size: 13px; background: rgba(20,20,22,0.9);
+      border: 1px solid var(--outline); padding: 8px 14px; border-radius: 999px;
+      backdrop-filter: blur(8px); z-index: 50; white-space: nowrap;
+    }
+    .hint kbd { font-family: var(--mono); font-size: 11px; color: #fff; background: #222226; padding: 2px 6px; border-radius: 4px; border: 1px solid #333; }
 
-    /* Window */
-    .win-wrap{position:fixed;inset:0;display:grid;place-items:center;z-index:10;padding:24px}
-    .dim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:.18s}
-    .dim.on{opacity:1}
-    .win{position:relative;width:min(980px, calc(100vw - 48px));height:min(600px, calc(100vh - 48px));background:var(--bg);border:1px solid #333;border-radius:10px;box-shadow:0 24px 80px rgba(0,0,0,.55);overflow:hidden;display:flex;flex-direction:column}
-    .win-accent{height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));flex:0 0 auto}
-    .glow{position:absolute;width:420px;height:420px;left:60px;top:-120px;background:radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 65%);filter:blur(10px);pointer-events:none}
+    .window {
+      width: min(980px, calc(100vw - 32px));
+      min-height: 560px;
+      background: var(--bg);
+      border: 1px solid var(--outline);
+      border-radius: 14px;
+      position: relative;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.02);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .accent-bar {
+      height: 2px; width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      flex-shrink: 0;
+    }
+    .body { display: flex; flex: 1; min-height: 0; }
 
-    .shell{display:flex;flex:1;min-height:0}
     /* Sidebar */
-    .sidebar{width:190px;background:var(--surface);border-right:1px solid #242424;display:flex;flex-direction:column;min-width:160px}
-    .brand{padding:16px 14px 12px 14px;border-bottom:1px solid #242424;display:flex;gap:10px;align-items:center}
-    .brand-icon{width:30px;height:30px;border-radius:8px;background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid #333;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--accent);flex:0 0 auto}
-    .brand .name{font-size:14px;font-weight:800;color:var(--text);line-height:1.1}
-    .brand .ver{font-size:10px;color:var(--muted);margin-top:3px}
-    .side-sec{padding:14px 14px 6px 14px;font-size:10px;font-weight:700;letter-spacing:.12em;color:#6f6f6f}
-    .side-search{margin:0 12px 10px 12px}
-    .side-search input{width:100%;background:var(--surface2);border:1px solid #2d2d2d;color:var(--text);font-size:12px;padding:9px 10px;border-radius:8px;outline:none}
-    .side-search input::placeholder{color:#6f6f6f}
-    .tabs{padding:4px 8px;overflow:auto;flex:1}
-    .tab{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;color:#9a9a9a;font-size:13px;font-weight:600;cursor:pointer;position:relative;margin-bottom:4px;border:1px solid transparent;user-select:none}
-    .tab:hover{background:#1a1a1a;color:#d8d8d8}
-    .tab.active{background:#1c1c1c;color:var(--text);border-color:#2e2e2e}
-    .tab .dot{width:4px;height:18px;border-radius:4px;background:transparent;position:absolute;left:4px}
-    .tab.active .dot{background:var(--accent)}
-    .tab .ico{width:16px;text-align:center;font-size:12px;opacity:.9}
-    .side-footer{margin-top:auto;padding:12px;border-top:1px solid #242424;display:flex;align-items:center;gap:8px}
-    .pill{font-size:10px;font-weight:700;color:#bdbdbd;background:#1a1a1a;border:1px solid #2d2d2d;padding:4px 8px;border-radius:999px}
-    .side-footer .meta{font-size:11px;color:#7f7f7f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sidebar {
+      width: 170px; min-width: 170px;
+      background: var(--surface);
+      border-right: 1px solid var(--outline);
+      display: flex; flex-direction: column;
+      padding: 0;
+    }
+    .brand {
+      padding: 16px 14px 14px 14px;
+      border-bottom: 1px solid var(--outline);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--accent); color: #111;
+      display: grid; place-items: center; font-weight: 800; font-size: 14px;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .brand-sub { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 0.2px; }
 
-    /* Main */
-    .main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
-    .topbar{height:56px;border-bottom:1px solid #242424;display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;background:rgba(10,10,10,.95)}
-    .page-title{font-size:18px;font-weight:800;color:var(--text);line-height:1.1}
-    .page-sub{font-size:11px;color:var(--muted);margin-top:3px}
-    .top-right{display:flex;align-items:center;gap:8px}
-    .search{width:220px;background:var(--surface2);border:1px solid #2d2d2d;color:var(--text);font-size:12px;padding:9px 10px;border-radius:8px;outline:none}
-    .search::placeholder{color:#6f6f6f}
-    .status{font-size:11px;font-weight:700;color:#bdbdbd;background:#161616;border:1px solid #2d2d2d;padding:7px 10px;border-radius:8px}
-    .tb-btn{width:30px;height:30px;border-radius:8px;border:1px solid #2d2d2d;background:#161616;color:#bdbdbd;font-size:14px;display:grid;place-items:center;cursor:pointer;user-select:none}
-    .tb-btn:hover{background:#202020;color:#fff}
-    .tb-btn.close:hover{background:#3a1a1a;border-color:#5a2a2a;color:#ff8a8a}
+    .search-wrap { padding: 10px 10px 6px 10px; }
+    .search {
+      width: 100%; background: var(--surface2); border: 1px solid var(--outline);
+      color: var(--text); font-size: 12px; padding: 8px 10px; border-radius: 7px;
+      outline: none; font-family: var(--font);
+    }
+    .search::placeholder { color: #7f7f87; }
+    .search:focus { border-color: #55555d; }
 
-    .content{flex:1;min-height:0;overflow:auto;padding:16px}
-    .page{display:none;gap:14px;align-items:flex-start}
-    .page.active{display:grid;grid-template-columns:1fr 1fr}
-    @media (max-width: 900px){.page.active{grid-template-columns:1fr}.sidebar{width:170px}.search{width:140px}}
-    @media (max-width: 700px){.shell{flex-direction:column}.sidebar{width:auto;height:auto;border-right:none;border-bottom:1px solid #242424}.tabs{display:flex;overflow:auto;gap:6px;padding:8px}.tab{margin-bottom:0;white-space:nowrap}.side-footer{display:none}.content{padding:12px}}
+    .side-label {
+      padding: 10px 14px 6px 14px;
+      font-size: 10px; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.8px; text-transform: uppercase;
+    }
+    .tabs { padding: 0 8px; display: flex; flex-direction: column; gap: 6px; overflow: auto; flex: 1; }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 9px 10px 9px 12px; border-radius: 7px; font-size: 13px; font-weight: 600;
+      text-align: left; cursor: pointer; font-family: var(--font);
+      display: flex; align-items: center; gap: 8px; position: relative;
+    }
+    .tab-btn:hover { background: #1c1c1f; color: #d8d8dc; }
+    .tab-btn.active { background: var(--element); color: var(--text); border-color: var(--outline); }
+    .tab-indicator {
+      width: 3px; height: 16px; border-radius: 4px; background: var(--accent);
+      position: absolute; left: 4px; top: 50%; transform: translateY(-50%);
+      display: none;
+    }
+    .tab-btn.active .tab-indicator { display: block; }
+    .tab-ico { width: 14px; text-align: center; font-size: 11px; opacity: 0.9; }
 
-    /* Groupbox */
-    .group{background:var(--surface);border:1px solid #2a2a2a;border-radius:10px;overflow:hidden;min-width:0}
-    .group-head{padding:12px 14px;border-bottom:1px solid #262626;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none}
-    .group-title{font-size:13px;font-weight:800;color:#f0f0f0}
-    .group-head .chev{font-size:11px;color:#7a7a7a}
-    .group-body{padding:10px;display:flex;flex-direction:column;gap:8px}
-    .group.collapsed .group-body{display:none}
-    .group.collapsed .group-head{border-bottom:none}
+    .profile {
+      margin: 10px; padding: 10px; background: #101012;
+      border: 1px solid var(--outline); border-radius: 8px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--element);
+      border: 1px solid #333; display: grid; place-items: center;
+      font-size: 11px; font-weight: 700; color: var(--text);
+    }
+    .profile-name { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.1; }
+    .profile-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
 
-    /* Rows / controls */
-    .row{background:var(--element);border:1px solid #2a2a2a;border-radius:8px;padding:10px 10px;min-height:40px;display:flex;align-items:center;gap:10px}
-    .row.stack{display:block}
-    .label{font-size:13px;color:var(--text);flex:1}
-    .desc{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.35}
-    .muted{color:var(--muted);font-size:12px}
-    .divider{height:1px;background:#2a2a2a;margin:4px 2px;border-radius:1px}
+    /* Content */
+    .content { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
+    .topbar {
+      height: 48px; min-height: 48px;
+      border-bottom: 1px solid var(--outline);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; background: #101012;
+    }
+    .page-title { font-size: 16px; font-weight: 700; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(143,214,168,0.08); }
+    .win-btn {
+      width: 30px; height: 24px; border-radius: 6px; border: 1px solid var(--outline);
+      background: var(--surface2); color: #d8d8dc; font-size: 12px; cursor: pointer;
+      display: grid; place-items: center; font-family: var(--font);
+    }
+    .win-btn:hover { background: #26262a; color: #fff; }
 
-    .btn{background:var(--accent);color:var(--check);border:1px solid #3a3a3a;padding:9px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;min-height:34px}
-    .btn:hover{filter:brightness(1.06)}
-    .btn.secondary{background:var(--surface2);color:var(--text)}
-    .btn.ghost{background:transparent;color:#d0d0d0}
-    .btn.danger{background:#1e1616;color:var(--danger);border-color:#4a2a2a}
-    .btn.small{padding:6px 10px;min-height:30px}
+    .pages { padding: 14px; overflow: auto; flex: 1; }
+    .page { display: none; }
+    .page.active { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+    @media (max-width: 900px) { .page.active { grid-template-columns: 1fr; } .sidebar { width: 150px; min-width: 150px; } }
+    @media (max-width: 680px) { .body { flex-direction: column; } .sidebar { width: 100%; min-width: 0; border-right: 0; border-bottom: 1px solid var(--outline); } .tabs { flex-direction: row; flex-wrap: wrap; } }
 
-    /* Toggle */
-    .toggle{margin-left:auto;width:46px;height:24px;background:#1a1a1a;border:1px solid #333;border-radius:999px;position:relative;cursor:pointer;flex:0 0 auto;transition:.15s}
-    .toggle .knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#8a8a8a;transition:.15s}
-    .toggle.on{background:var(--accent);border-color:color-mix(in srgb, var(--accent) 60%, #000)}
-    .toggle.on .knob{left:25px;background:var(--check)}
+    .group {
+      background: var(--section);
+      border: 1px solid var(--outline);
+      border-radius: 10px;
+      overflow: hidden;
+      min-width: 0;
+    }
+    .group-header {
+      padding: 10px 14px; font-size: 13px; font-weight: 700; color: var(--text);
+      background: var(--section-header); border-bottom: 1px solid var(--outline);
+    }
+    .group-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
 
-    /* Slider */
-    .slider-wrap{width:220px;margin-left:auto;flex:0 0 auto}
-    .slider-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-    .slider-val{font-size:11px;color:#d8d8d8;background:#141414;border:1px solid #2e2e2e;padding:2px 6px;border-radius:6px;min-width:42px;text-align:center}
-    .track{height:8px;background:#141414;border:1px solid #2e2e2e;border-radius:999px;position:relative;overflow:hidden;cursor:pointer}
-    .fill{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:999px}
-    input[type=range].real{width:100%;margin-top:8px;accent-color:#dcdcdc;cursor:pointer}
+    .row {
+      min-height: 36px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px;
+    }
+    .row.stack { flex-direction: column; align-items: stretch; justify-content: flex-start; }
+    .label { font-size: 13px; color: var(--text); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
 
-    /* Select/Input */
-    .select, .input{width:100%;background:#141414;color:var(--text);border:1px solid #2e2e2e;border-radius:8px;padding:9px 10px;font-size:12px;outline:none}
-    .select{cursor:pointer}
-    .field-label{font-size:12px;color:#d0d0d0;margin-bottom:6px;font-weight:600}
-    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    /* Controls */
+    .toggle {
+      width: 42px; height: 22px; background: #2a2a2e; border: 1px solid #3a3a40;
+      border-radius: 999px; position: relative; cursor: pointer; transition: all .15s ease;
+      flex-shrink: 0;
+    }
+    .toggle::after {
+      content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background: #bdbdc3; left: 2px; top: 2px; transition: all .15s ease;
+    }
+    .toggle.on { background: #f0f0f2; border-color: #f0f0f2; }
+    .toggle.on::after { left: 22px; background: #111; }
 
-    /* Keybind */
-    .key{margin-left:auto;min-width:72px;text-align:center;font-size:11px;font-weight:800;color:#d8d8d8;background:#141414;border:1px solid #333;border-radius:8px;padding:7px 10px}
+    .slider-wrap { width: 180px; display: flex; align-items: center; gap: 10px; }
+    .slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--p,50%), #34343a var(--p,50%), #34343a 100%);
+      outline: none; cursor: pointer;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; border: 2px solid #111; box-shadow: 0 0 0 1px #666;
+    }
+    .slider-val { min-width: 34px; text-align: right; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    /* Color */
-    .color-swatch{width:42px;height:24px;border-radius:6px;border:1px solid #3a3a3a;margin-left:auto;cursor:pointer}
-    .color-row{display:flex;align-items:center;gap:10px}
-    input[type=color]{width:42px;height:28px;border:none;background:transparent;padding:0;cursor:pointer}
+    .dropdown {
+      width: 180px; background: var(--surface2); border: 1px solid var(--outline); color: var(--text);
+      padding: 8px 10px; border-radius: 7px; font-size: 12px; font-family: var(--font); outline: none;
+    }
+    .btn {
+      background: var(--accent); color: #111; border: 1px solid var(--accent);
+      padding: 8px 14px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; font-family: var(--font); transition: transform .04s ease, opacity .15s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:active { transform: translateY(1px); }
+    .btn.secondary {
+      background: var(--surface2); color: var(--text); border-color: var(--outline);
+    }
+    .btn.secondary:hover { background: #242428; }
 
-    /* Dropdown list */
-    .dd{position:relative;margin-left:auto;width:180px}
-    .dd-btn{width:100%;text-align:left;background:#141414;color:#d8d8d8;border:1px solid #2e2e2e;border-radius:8px;padding:8px 10px;font-size:12px;cursor:pointer}
-    .dd-list{display:none;position:absolute;top:calc(100% + 6px);left:0;right:0;background:#141414;border:1px solid #333;border-radius:8px;overflow:hidden;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-    .dd.open .dd-list{display:block}
-    .dd-item{padding:9px 10px;font-size:12px;color:#cfcfcf;cursor:pointer}
-    .dd-item:hover{background:#1f1f1f;color:#fff}
-    .dd-item.active{color:#fff;background:#202020}
+    .keybind {
+      min-width: 92px; padding: 7px 10px; background: var(--surface2); border: 1px solid var(--outline);
+      color: var(--muted); border-radius: 7px; font-size: 12px; font-weight: 700;
+      font-family: var(--font); cursor: pointer; text-align: center;
+    }
+    .keybind.listening { color: var(--accent); border-color: #666; }
 
-    /* Badge */
-    .badge{margin-left:auto;font-size:10px;font-weight:800;color:#d0d0d0;background:#1a1a1a;border:1px solid #333;padding:4px 8px;border-radius:999px}
+    .color-row { display: flex; align-items: center; gap: 10px; }
+    .color-swatch {
+      width: 34px; height: 22px; border-radius: 6px; border: 1px solid #555; padding: 0; cursor: pointer; background: none;
+    }
+    .color-hex { font-size: 12px; color: var(--muted); font-family: var(--mono); }
 
-    /* Footer note */
-    .note{font-size:11px;color:#7f7f7f;padding:2px 2px}
-    .hidden{display:none !important}
+    .input {
+      width: 180px; background: #121214; border: 1px solid var(--outline); color: var(--text);
+      padding: 8px 10px; border-radius: 7px; font-size: 12px; font-family: var(--font); outline: none;
+    }
+    .input:focus { border-color: #555; }
 
-    /* Onboarding */
-    .onboard{position:absolute;right:18px;top:70px;background:#141414;border:1px solid #3a3a3a;border-radius:10px;padding:12px 14px;width:260px;box-shadow:0 12px 30px rgba(0,0,0,.4);z-index:30}
-    .onboard .t{font-size:13px;font-weight:800;color:#f0f0f0}
-    .onboard .d{font-size:12px;color:#a8a8a8;margin-top:6px;line-height:1.35}
-    .onboard .actions{margin-top:10px;display:flex;justify-content:flex-end}
+    .note {
+      font-size: 12px; color: var(--muted); line-height: 1.55;
+      background: #131315; border: 1px solid #232327; border-radius: 8px; padding: 10px 12px;
+    }
+    .note strong { color: #e8e8ea; }
+
+    .sep { height: 1px; background: var(--outline); margin: 2px 0; }
+
+    /* Notifications */
+    .notifs {
+      position: fixed; right: 20px; bottom: 20px; width: min(320px, calc(100vw - 40px));
+      display: flex; flex-direction: column; gap: 8px; z-index: 60; pointer-events: none;
+    }
+    .notif {
+      background: #171719; border: 1px solid var(--outline); border-radius: 10px;
+      padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      animation: pop .16s ease-out; pointer-events: auto;
+    }
+    .notif .n-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+    .notif .n-desc { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .notif.success { border-color: rgba(143,214,168,0.35); }
+    .notif.warn { border-color: rgba(255,210,120,0.35); }
+    .notif.error { border-color: rgba(240,122,122,0.35); }
+    @keyframes pop { from { transform: translateY(8px) scale(0.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+    .watermark {
+      position: fixed; top: 16px; left: 16px; padding: 6px 10px;
+      background: rgba(20,20,22,0.9); border: 1px solid var(--outline); border-radius: 7px;
+      font-size: 12px; color: #ddd; z-index: 40; display: none;
+    }
+    .watermark.show { display: block; }
+
+    .footer-note {
+      padding: 10px 16px; border-top: 1px solid var(--outline); color: var(--muted);
+      font-size: 11px; background: #0e0e10; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .pill { color: #d6d6da; }
   </style>
 </head>
 <body>
-  <div class="bg"></div>
-  <div class="hint">Interactive preview • Default: <b>Mono</b> (B/W) • Sidebar layout • Click tabs / toggles / sliders</div>
-  <div class="watermark" id="watermark">Aero UI | demo_user</div>
-  <div class="notifs" id="notifs"></div>
+  <div class="hint">Interactive preview of the <strong>actual</strong> Aero UI layout &middot; Press <kbd>Right Shift</kbd> to toggle window</div>
+  <div class="watermark" id="watermark">Aero UI v3 &middot; demo</div>
 
-  <div class="win-wrap">
-    <div class="dim" id="dim"></div>
-    <div class="win" id="win">
-      <div class="win-accent" id="accentBar"></div>
-      <div class="glow" id="glow"></div>
-      <div class="shell">
-        <aside class="sidebar">
-          <div class="brand">
-            <div class="brand-icon" id="brandIcon">A</div>
-            <div>
-              <div class="name">Aero</div>
-              <div class="ver">v2.3 • Mono</div>
-            </div>
+  <div class="window" id="window">
+    <div class="accent-bar"></div>
+    <div class="body">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon" id="brandIcon">A</div>
+          <div>
+            <div class="brand-name" id="brandName">Aero UI</div>
+            <div class="brand-sub" id="brandSub">v3.0.0</div>
           </div>
-          <div class="side-sec">SECTIONS</div>
-          <div class="side-search"><input id="globalSearch" placeholder="Search..." /></div>
-          <div class="tabs" id="tabList">
-            <div class="tab active" data-tab="main"><span class="dot"></span><span class="ico">⌂</span><span>Main</span></div>
-            <div class="tab" data-tab="visuals"><span class="dot"></span><span class="ico">◈</span><span>Visuals</span></div>
-            <div class="tab" data-tab="settings"><span class="dot"></span><span class="ico">⚙</span><span>Settings</span></div>
+        </div>
+
+        <div class="search-wrap">
+          <input class="search" id="search" placeholder="Search..." />
+        </div>
+
+        <div class="side-label">Sections</div>
+        <div class="tabs" id="tabs">
+          <button class="tab-btn active" data-tab="main"><span class="tab-indicator"></span><span class="tab-ico">H</span>Home</button>
+          <button class="tab-btn" data-tab="visuals"><span class="tab-indicator"></span><span class="tab-ico">V</span>Visuals</button>
+          <button class="tab-btn" data-tab="settings"><span class="tab-indicator"></span><span class="tab-ico">S</span>Settings</button>
+        </div>
+
+        <div class="profile">
+          <div class="avatar">U</div>
+          <div>
+            <div class="profile-name">Player</div>
+            <div class="profile-sub">online</div>
           </div>
-          <div class="side-footer">
-            <span class="pill">online</span>
-            <span class="meta">demo_user</span>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="topbar">
+          <div class="page-title" id="pageTitle">Home</div>
+          <div class="topbar-right">
+            <div class="status"><span class="dot"></span><span id="statusText">Ready</span></div>
+            <button class="win-btn" id="btnMin" title="Minimize">-</button>
+            <button class="win-btn" id="btnClose" title="Unload">x</button>
           </div>
-        </aside>
+        </div>
 
-        <main class="main">
-          <div class="topbar">
-            <div>
-              <div class="page-title" id="pageTitle">Main</div>
-              <div class="page-sub">Aero UI demo preview (sidebar + Mono)</div>
-            </div>
-            <div class="top-right">
-              <input class="search" id="topSearch" placeholder="Search options..." />
-              <span class="status" id="statusPill">Stable</span>
-              <div class="tb-btn" id="btnMin" title="Minimize">_</div>
-              <div class="tb-btn close" id="btnClose" title="Unload">×</div>
-            </div>
-          </div>
-
-          <div class="content" id="content">
-            <div class="onboard" id="onboard">
-              <div class="t">Quick tip</div>
-              <div class="d">Press <b>RightShift</b> to toggle the UI. Use search to filter options. Default theme is <b>Mono</b> (black & white).</div>
-              <div class="actions"><button class="btn small secondary" id="onboardOk">Got it</button></div>
-            </div>
-
-            <!-- MAIN -->
-            <div class="page active" id="page-main">
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">Player</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row" data-search="god mode invincible">
-                      <div style="flex:1">
-                        <div class="label">God Mode</div>
-                        <div class="desc">Makes you invincible (demo toggle).</div>
-                      </div>
-                      <div class="toggle" data-toggle id="tgGod"><div class="knob"></div></div>
-                    </div>
-                    <div class="row stack" data-search="walkspeed speed movement">
-                      <div class="slider-top"><div class="label">WalkSpeed</div><div class="slider-val" id="speedVal">16</div></div>
-                      <div class="track" id="speedTrack"><div class="fill" id="speedFill" style="width:0%"></div></div>
-                      <input class="real" id="speedRange" type="range" min="16" max="200" value="16" />
-                    </div>
-                    <div class="row" data-search="teleport base button">
-                      <div class="label">Teleport to base</div>
-                      <button class="btn secondary small" id="btnTeleport">Run</button>
-                    </div>
+        <div class="pages">
+          <!-- HOME -->
+          <div class="page active" id="page-main">
+            <div class="group" data-group="Player">
+              <div class="group-header">Player</div>
+              <div class="group-body">
+                <div class="row" data-search="enable feature toggle master switch">
+                  <div>
+                    <div class="label">Enable feature</div>
+                    <div class="desc">Master toggle for the demo feature.</div>
+                  </div>
+                  <div class="toggle on" data-toggle="feature"></div>
+                </div>
+                <div class="row" data-search="speed slider movement">
+                  <div class="label">Speed</div>
+                  <div class="slider-wrap">
+                    <input class="slider" id="speed" type="range" min="0" max="100" value="50" />
+                    <span class="slider-val" id="speedVal">50</span>
                   </div>
                 </div>
-
-                <div class="group" data-group style="margin-top:14px">
-                  <div class="group-head"><div class="group-title">Aimbot</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row" data-search="enable aimbot">
-                      <div class="label">Enable Aimbot</div>
-                      <div class="toggle" data-toggle id="tgAim"><div class="knob"></div></div>
-                    </div>
-                    <div class="row" data-search="aim key keybind hold">
-                      <div class="label">Aim Key</div>
-                      <div class="key">Mouse2 (Hold)</div>
-                    </div>
-                    <div class="row" data-search="aim part dropdown head torso">
-                      <div class="label">Aim Part</div>
-                      <div class="dd" id="ddAim">
-                        <button class="dd-btn" id="ddAimBtn">Head ▾</button>
-                        <div class="dd-list">
-                          <div class="dd-item active" data-val="Head">Head</div>
-                          <div class="dd-item" data-val="Torso">Torso</div>
-                          <div class="dd-item" data-val="HumanoidRootPart">HumanoidRootPart</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <div class="row" data-search="mode dropdown select">
+                  <div class="label">Mode</div>
+                  <select class="dropdown" id="mode">
+                    <option>Safe</option>
+                    <option selected>Balanced</option>
+                    <option>Aggressive</option>
+                  </select>
                 </div>
-              </div>
-
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">Misc</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row" data-search="notifications test success warn error">
-                      <div class="label">Notifications</div>
-                      <div style="display:flex;gap:6px;flex-wrap:wrap">
-                        <button class="btn small secondary" id="nInfo">Info</button>
-                        <button class="btn small" id="nOk">Success</button>
-                        <button class="btn small secondary" id="nWarn">Warn</button>
-                        <button class="btn small danger" id="nErr">Error</button>
-                      </div>
-                    </div>
-                    <div class="row" data-search="name textbox input">
-                      <div style="width:100%">
-                        <div class="field-label">Name</div>
-                        <input class="input" id="nameBox" placeholder="Enter a name..." value="player" />
-                      </div>
-                    </div>
-                    <div class="row" data-search="badge status">
-                      <div class="label">Status</div>
-                      <div class="badge" id="badgeOk">OK</div>
-                    </div>
-                    <div class="divider"></div>
-                    <div class="note">Tip: the real library uses a Luau API (see README / Example.lua). This page is a visual/interactive preview.</div>
-                  </div>
+                <div class="row" data-search="notify button test notification">
+                  <div class="label">Notify</div>
+                  <button class="btn" id="btnNotify">Send notification</button>
                 </div>
               </div>
             </div>
 
-            <!-- VISUALS -->
-            <div class="page" id="page-visuals">
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">ESP</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row" data-search="box esp boxes">
-                      <div class="label">Box ESP</div>
-                      <div class="toggle on" data-toggle id="tgBox"><div class="knob"></div></div>
-                    </div>
-                    <div class="row" data-search="name esp names">
-                      <div class="label">Name ESP</div>
-                      <div class="toggle on" data-toggle id="tgName"><div class="knob"></div></div>
-                    </div>
-                    <div class="row" data-search="esp color picker accent">
-                      <div class="label">ESP Color</div>
-                      <div class="color-row">
-                        <span class="muted" id="colorHex">#FF6B6B</span>
-                        <input type="color" id="colorPick" value="#ff6b6b" />
-                      </div>
-                    </div>
+            <div class="group" data-group="Binds">
+              <div class="group-header">Binds</div>
+              <div class="group-body">
+                <div class="row" data-search="toggle keybind bind key">
+                  <div class="label">Toggle key</div>
+                  <button class="keybind" id="keybind">RightShift</button>
+                </div>
+                <div class="row" data-search="accent color picker theme">
+                  <div class="label">Accent override</div>
+                  <div class="color-row">
+                    <input class="color-swatch" id="accent" type="color" value="#ffffff" />
+                    <span class="color-hex" id="accentHex">#FFFFFF</span>
                   </div>
                 </div>
-              </div>
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">World</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row" data-search="fullbright brightness">
-                      <div class="label">Fullbright</div>
-                      <div class="toggle" data-toggle id="tgFull"><div class="knob"></div></div>
-                    </div>
-                    <div class="row stack" data-search="ambient brightness world">
-                      <div class="slider-top"><div class="label">Ambient</div><div class="slider-val" id="ambVal">0.20</div></div>
-                      <input class="real" id="ambRange" type="range" min="0" max="100" value="20" />
-                    </div>
-                  </div>
+                <div class="row" data-search="status watermark ui">
+                  <div class="label">Show watermark</div>
+                  <div class="toggle" data-toggle="watermark"></div>
                 </div>
-              </div>
-            </div>
-
-            <!-- SETTINGS -->
-            <div class="page" id="page-settings">
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">Interface</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row stack" data-search="theme preset mono dark">
-                      <div class="field-label">Theme preset</div>
-                      <select class="select" id="themeSel">
-                        <option value="Mono" selected>Mono (Default B/W)</option>
-                        <option value="Graphite">Graphite</option>
-                        <option value="Void">Void</option>
-                        <option value="Crimson">Crimson</option>
-                        <option value="Rose">Rose</option>
-                        <option value="Ember">Ember</option>
-                        <option value="Forest">Forest</option>
-                        <option value="Ocean">Ocean</option>
-                      </select>
-                    </div>
-                    <div class="row stack" data-search="accent color accent2 gradient">
-                      <div class="two">
-                        <div>
-                          <div class="field-label">Accent</div>
-                          <div class="color-row"><input type="color" id="accentPick" value="#ebebeb" /><span class="muted" id="accentHex">#EBEBEB</span></div>
-                        </div>
-                        <div>
-                          <div class="field-label">Accent 2</div>
-                          <div class="color-row"><input type="color" id="accent2Pick" value="#ffffff" /><span class="muted" id="accent2Hex">#FFFFFF</span></div>
-                        </div>
-                      </div>
-                      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
-                        <div class="label" style="font-size:12px">Gradient</div>
-                        <div class="toggle on" data-toggle id="tgGrad"><div class="knob"></div></div>
-                      </div>
-                    </div>
-                    <div class="row stack" data-search="font ui scale dim minimize">
-                      <div class="field-label">Font</div>
-                      <select class="select" id="fontSel">
-                        <option value="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial" selected>Inter / System</option>
-                        <option value="Gotham, Montserrat, Arial">Gotham-like</option>
-                        <option value="Arial, Helvetica, sans-serif">Arial</option>
-                        <option value="Consolas, 'Cascadia Mono', monospace">Code</option>
-                      </select>
-                      <div class="slider-top" style="margin-top:10px"><div class="label">UI Scale</div><div class="slider-val" id="scaleVal">1.00</div></div>
-                      <input class="real" id="scaleRange" type="range" min="60" max="140" value="100" />
-                    </div>
-                    <div class="row" data-search="dim background overlay">
-                      <div class="label">Dim background</div>
-                      <div class="toggle" data-toggle id="tgDim"><div class="knob"></div></div>
-                    </div>
-                    <div class="row" data-search="minimize window">
-                      <div class="label">Minimize window</div>
-                      <button class="btn secondary small" id="btnMin2">Minimize</button>
-                    </div>
-                    <div class="row" data-search="copy paste theme">
-                      <div class="label">Theme</div>
-                      <div style="display:flex;gap:6px">
-                        <button class="btn secondary small" id="btnCopyTheme">Copy</button>
-                        <button class="btn ghost small" id="btnResetTheme">Reset Mono</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col">
-                <div class="group" data-group>
-                  <div class="group-head"><div class="group-title">Configuration</div><div class="chev">▾</div></div>
-                  <div class="group-body">
-                    <div class="row stack" data-search="config name save load">
-                      <div class="field-label">Config name</div>
-                      <input class="input" id="cfgName" value="default" />
-                      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-                        <button class="btn small" id="btnSave">Save config</button>
-                        <button class="btn secondary small" id="btnLoad">Load config</button>
-                        <button class="btn danger small" id="btnDelete">Delete</button>
-                      </div>
-                    </div>
-                    <div class="row" data-search="unload close destroy">
-                      <div class="label">Unload UI</div>
-                      <button class="btn danger small" id="btnUnload">Unload</button>
-                    </div>
-                    <div class="note">Configs in the real library are saved to executor workspace (writefile/readfile) and support export/import JSON.</div>
-                  </div>
+                <div class="note">
+                  <strong>Layout:</strong> Sidebar + topbar (Aero/Zero-inspired), Mono (black & white) by default. The real library is a single <span class="pill">Source.lua</span> with full element API.
                 </div>
               </div>
             </div>
           </div>
-        </main>
-      </div>
+
+          <!-- VISUALS -->
+          <div class="page" id="page-visuals">
+            <div class="group" data-group="Visuals">
+              <div class="group-header">Visuals</div>
+              <div class="group-body">
+                <div class="row" data-search="esp boxes players">
+                  <div>
+                    <div class="label">Show boxes</div>
+                    <div class="desc">Example visual toggle.</div>
+                  </div>
+                  <div class="toggle" data-toggle="boxes"></div>
+                </div>
+                <div class="row" data-search="names labels">
+                  <div class="label">Show names</div>
+                  <div class="toggle on" data-toggle="names"></div>
+                </div>
+                <div class="row" data-search="opacity transparency slider">
+                  <div class="label">Opacity</div>
+                  <div class="slider-wrap">
+                    <input class="slider" id="opacity" type="range" min="0" max="100" value="80" />
+                    <span class="slider-val" id="opacityVal">80</span>
+                  </div>
+                </div>
+                <div class="row" data-search="refresh visuals button">
+                  <div class="label">Action</div>
+                  <button class="btn secondary" id="btnRefresh">Refresh</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="group" data-group="Info">
+              <div class="group-header">Info</div>
+              <div class="group-body">
+                <div class="note">
+                  This preview mirrors the library structure: <strong>Window &gt; Tab &gt; Groupbox &gt; Elements</strong>.
+                  Search filters elements/groups by name (same idea as the real <span class="pill">ApplySearch</span>).
+                </div>
+                <div class="note">
+                  Real lib includes: toggles, sliders, dropdowns (multi+search), color picker (RGB/HSV + copy), keybinds (modes),
+                  textbox, buttons, progress, label/paragraph/divider, console, notifications, config save/load, themes, fonts, UIScale.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SETTINGS -->
+          <div class="page" id="page-settings">
+            <div class="group" data-group="Theme">
+              <div class="group-header">Theme</div>
+              <div class="group-body">
+                <div class="row" data-search="theme preset select mono dark">
+                  <div class="label">Preset</div>
+                  <select class="dropdown" id="themeSelect">
+                    <option value="mono" selected>Mono (Default)</option>
+                    <option value="dark">Dark</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="purple">Purple</option>
+                  </select>
+                </div>
+                <div class="row" data-search="ui scale size">
+                  <div class="label">UI Scale</div>
+                  <div class="slider-wrap">
+                    <input class="slider" id="scale" type="range" min="70" max="130" value="100" />
+                    <span class="slider-val" id="scaleVal">1.00</span>
+                  </div>
+                </div>
+                <div class="row" data-search="font family">
+                  <div class="label">Font</div>
+                  <select class="dropdown" id="fontSelect">
+                    <option value="Segoe UI, Inter, system-ui, -apple-system, sans-serif" selected>Gotham-like (UI)</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Ubuntu, system-ui, sans-serif">Ubuntu</option>
+                    <option value="Georgia, serif">Serif</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="group" data-group="Config">
+              <div class="group-header">Config</div>
+              <div class="group-body">
+                <div class="row" data-search="config name file">
+                  <div class="label">Config name</div>
+                  <input class="input" id="configName" value="default" />
+                </div>
+                <div class="row" data-search="save load config">
+                  <div class="label">Actions</div>
+                  <div style="display:flex; gap:8px;">
+                    <button class="btn secondary" id="btnSave">Save</button>
+                    <button class="btn" id="btnLoad">Load</button>
+                  </div>
+                </div>
+                <div class="note" id="configNote">
+                  Demo config uses <strong>localStorage</strong> (browser). Real library uses executor filesystem (<span class="pill">writefile/readfile</span>).
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          <span>Aero UI v3.0.0 &middot; Mono B/W default &middot; sidebar layout</span>
+          <span class="pill" id="footerState">feature=on &middot; speed=50 &middot; mode=Balanced</span>
+        </div>
+      </main>
     </div>
   </div>
 
+  <div class="notifs" id="notifs"></div>
+
   <script>
-    // --- helpers ---
-    const $ = (id) => document.getElementById(id);
-    const notifs = $("notifs");
-    function notify(title, desc, type="info"){
-      const n = document.createElement("div");
-      n.className = "notif " + (type||"");
-      n.innerHTML = `<div class="t"></div><div class="d"></div>`;
-      n.querySelector(".t").textContent = title;
-      n.querySelector(".d").textContent = desc;
+    const root = document.documentElement;
+    const windowEl = document.getElementById('window');
+    const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+    const pages = Array.from(document.querySelectorAll('.page'));
+    const pageTitle = document.getElementById('pageTitle');
+    const search = document.getElementById('search');
+    const statusText = document.getElementById('statusText');
+    const notifs = document.getElementById('notifs');
+    const watermark = document.getElementById('watermark');
+    const footerState = document.getElementById('footerState');
+
+    const state = {
+      feature: true, boxes: false, names: true, watermark: false,
+      speed: 50, opacity: 80, mode: 'Balanced', theme: 'mono', scale: 1, font: getComputedStyle(root).getPropertyValue('--font')
+    };
+
+    function notify(title, desc, type) {
+      const n = document.createElement('div');
+      n.className = 'notif ' + (type || '');
+      n.innerHTML = '<div class="n-title"></div><div class="n-desc"></div>';
+      n.querySelector('.n-title').textContent = title;
+      n.querySelector('.n-desc').textContent = desc;
       notifs.appendChild(n);
-      setTimeout(()=>{ n.style.opacity="0"; n.style.transform="translateY(6px)"; setTimeout(()=>n.remove(),180); }, 2600);
+      setTimeout(() => { n.style.opacity = '0'; n.style.transition = 'opacity .2s'; setTimeout(() => n.remove(), 220); }, 2200);
     }
 
-    // --- tabs ---
-    const tabs = Array.from(document.querySelectorAll(".tab[data-tab]"));
-    const pages = {
-      main: $("page-main"),
-      visuals: $("page-visuals"),
-      settings: $("page-settings"),
-    };
-    function setTab(name){
-      tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-      Object.entries(pages).forEach(([k,p]) => p.classList.toggle("active", k === name));
-      $("pageTitle").textContent = name.charAt(0).toUpperCase() + name.slice(1);
+    function syncFooter() {
+      footerState.textContent = `feature=${state.feature ? 'on' : 'off'} · speed=${state.speed} · mode=${state.mode}`;
     }
-    tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
 
-    // --- group collapse ---
-    document.querySelectorAll("[data-group]").forEach(g => {
-      const head = g.querySelector(".group-head");
-      const chev = g.querySelector(".chev");
-      head.addEventListener("click", () => {
-        g.classList.toggle("collapsed");
-        chev.textContent = g.classList.contains("collapsed") ? "▸" : "▾";
+    function setTheme(name) {
+      state.theme = name;
+      const themes = {
+        mono:   { bg:'#0b0b0d', surface:'#141416', surface2:'#1a1a1d', section:'#171719', sectionHeader:'#1b1b1e', element:'#202023', elementHover:'#26262a', outline:'#2a2a2f', text:'#f2f2f3', muted:'#9a9aa1', accent:'#ffffff', accent2:'#d8d8dc' },
+        dark:   { bg:'#141418', surface:'#1c1c22', surface2:'#18181d', section:'#202028', sectionHeader:'#262630', element:'#2a2a34', elementHover:'#333340', outline:'#3a3a46', text:'#f0f0f2', muted:'#a0a0aa', accent:'#8b8bff', accent2:'#a0a0ff' },
+        ocean:  { bg:'#0f141a', surface:'#151c24', surface2:'#121920', section:'#18212b', sectionHeader:'#1d2834', element:'#22303e', elementHover:'#2a3a4a', outline:'#34485a', text:'#e8f2fb', muted:'#96aabc', accent:'#4dabf7', accent2:'#74c0fc' },
+        purple: { bg:'#14101a', surface:'#1c1624', surface2:'#181320', section:'#211a2b', sectionHeader:'#281f34', element:'#302640', elementHover:'#3a2e4e', outline:'#4a3a60', text:'#f2ecf8', muted:'#a89abc', accent:'#b07cff', accent2:'#cc9dff' }
+      };
+      const t = themes[name] || themes.mono;
+      root.style.setProperty('--bg', t.bg);
+      root.style.setProperty('--surface', t.surface);
+      root.style.setProperty('--surface2', t.surface2);
+      root.style.setProperty('--section', t.section);
+      root.style.setProperty('--section-header', t.sectionHeader);
+      root.style.setProperty('--element', t.element);
+      root.style.setProperty('--element-hover', t.elementHover);
+      root.style.setProperty('--outline', t.outline);
+      root.style.setProperty('--text', t.text);
+      root.style.setProperty('--muted', t.muted);
+      root.style.setProperty('--accent', t.accent);
+      root.style.setProperty('--accent2', t.accent2);
+      // keep brand icon readable on light accent
+      const brandIcon = document.getElementById('brandIcon');
+      brandIcon.style.background = t.accent;
+      brandIcon.style.color = (name === 'mono') ? '#111' : '#0f0f14';
+      document.querySelector('.dot').style.background = '#8fd6a8';
+    }
+
+    function showTab(name) {
+      tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+      const btn = tabs.find(b => b.dataset.tab === name);
+      pageTitle.textContent = btn ? btn.textContent.trim() : name;
+      applySearch(search.value);
+    }
+
+    function applySearch(q) {
+      const query = (q || '').toLowerCase().trim();
+      const active = document.querySelector('.page.active');
+      if (!active) return;
+      const groups = Array.from(active.querySelectorAll('.group'));
+      groups.forEach(group => {
+        let any = false;
+        group.querySelectorAll('[data-search]').forEach(row => {
+          const hay = (row.getAttribute('data-search') || '').toLowerCase();
+          const match = !query || hay.includes(query);
+          row.style.display = match ? '' : 'none';
+          if (match) any = true;
+        });
+        group.style.display = any ? '' : 'none';
+      });
+    }
+
+    tabs.forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+    search.addEventListener('input', (e) => applySearch(e.target.value));
+
+    // toggles
+    document.querySelectorAll('[data-toggle]').forEach(t => {
+      t.addEventListener('click', () => {
+        t.classList.toggle('on');
+        const key = t.dataset.toggle;
+        state[key] = t.classList.contains('on');
+        if (key === 'watermark') watermark.classList.toggle('show', state.watermark);
+        if (key === 'feature') { statusText.textContent = state.feature ? 'Ready' : 'Disabled'; }
+        syncFooter();
       });
     });
 
-    // --- toggles ---
-    document.querySelectorAll("[data-toggle]").forEach(t => {
-      t.addEventListener("click", () => t.classList.toggle("on"));
+    // sliders
+    function bindSlider(id, valId, key, fmt) {
+      const el = document.getElementById(id);
+      const out = document.getElementById(valId);
+      const update = () => {
+        const v = Number(el.value);
+        const min = Number(el.min), max = Number(el.max);
+        const p = ((v - min) / (max - min)) * 100;
+        el.style.setProperty('--p', p + '%');
+        out.textContent = fmt ? fmt(v) : String(v);
+        state[key] = v;
+        syncFooter();
+      };
+      el.addEventListener('input', update);
+      update();
+    }
+    bindSlider('speed', 'speedVal', 'speed');
+    bindSlider('opacity', 'opacityVal', 'opacity');
+    bindSlider('scale', 'scaleVal', 'scale', (v) => (v/100).toFixed(2));
+
+    document.getElementById('scale').addEventListener('input', (e) => {
+      const s = Number(e.target.value) / 100;
+      state.scale = s;
+      windowEl.style.transform = `scale(${s})`;
+      windowEl.style.transformOrigin = 'center center';
     });
 
-    // --- slider (walkspeed) ---
-    const speedRange = $("speedRange"), speedVal = $("speedVal"), speedFill = $("speedFill");
-    function syncSpeed(){
-      const v = Number(speedRange.value);
-      speedVal.textContent = v;
-      const pct = ((v - 16) / (200 - 16)) * 100;
-      speedFill.style.width = pct + "%";
-    }
-    speedRange.addEventListener("input", syncSpeed); syncSpeed();
+    // dropdowns / inputs
+    document.getElementById('mode').addEventListener('change', (e) => { state.mode = e.target.value; syncFooter(); notify('Mode', 'Mode set to ' + state.mode, 'success'); });
+    document.getElementById('themeSelect').addEventListener('change', (e) => { setTheme(e.target.value); notify('Theme', 'Applied ' + e.target.options[e.target.selectedIndex].text, 'success'); });
+    document.getElementById('fontSelect').addEventListener('change', (e) => { root.style.setProperty('--font', e.target.value); document.body.style.fontFamily = e.target.value; notify('Font', 'Font updated', 'success'); });
 
-    // ambient
-    const ambRange = $("ambRange"), ambVal = $("ambVal");
-    ambRange.addEventListener("input", () => { ambVal.textContent = (ambRange.value/100).toFixed(2); });
+    // accent color (demo override)
+    const accent = document.getElementById('accent');
+    const accentHex = document.getElementById('accentHex');
+    accent.addEventListener('input', (e) => {
+      const v = e.target.value.toUpperCase();
+      accentHex.textContent = v;
+      root.style.setProperty('--accent', v);
+      root.style.setProperty('--accent2', v);
+      document.getElementById('brandIcon').style.background = v;
+      notify('Accent', 'Accent set to ' + v, 'success');
+    });
 
-    // --- dropdown ---
-    const dd = $("ddAim"), ddBtn = $("ddAimBtn");
-    ddBtn.addEventListener("click", (e)=>{ e.stopPropagation(); dd.classList.toggle("open"); });
-    dd.querySelectorAll(".dd-item").forEach(it => it.addEventListener("click", () => {
-      dd.querySelectorAll(".dd-item").forEach(x=>x.classList.remove("active"));
-      it.classList.add("active");
-      ddBtn.textContent = it.dataset.val + " ▾";
-      dd.classList.remove("open");
-      notify("Aimbot", "Aim part set to " + it.dataset.val, "info");
-    }));
-    document.addEventListener("click", ()=> dd.classList.remove("open"));
+    // buttons
+    document.getElementById('btnNotify').addEventListener('click', () => notify('Aero UI', 'This is a demo notification (stacked).', 'success'));
+    document.getElementById('btnRefresh').addEventListener('click', () => { notify('Visuals', 'Refreshed (demo action).', 'success'); });
 
-    // --- notifications buttons ---
-    $("nInfo").onclick = () => notify("Aero", "This is an info notification.", "info");
-    $("nOk").onclick = () => notify("Saved", "Config saved successfully.", "success");
-    $("nWarn").onclick = () => notify("Warning", "Something needs your attention.", "warn");
-    $("nErr").onclick = () => notify("Error", "Something went wrong.", "error");
-    $("btnTeleport").onclick = () => notify("Teleport", "Teleported to base (demo).", "success");
-
-    // --- search (global + top) ---
-    function applySearch(q){
-      q = (q||"").toLowerCase().trim();
-      document.querySelectorAll("[data-search]").forEach(el => {
-        const hay = (el.getAttribute("data-search") || el.textContent).toLowerCase();
-        const show = !q || hay.includes(q);
-        el.classList.toggle("hidden", !show);
-      });
-      // hide groups with no visible rows
-      document.querySelectorAll("[data-group]").forEach(g => {
-        if(!q){ g.classList.remove("hidden"); return; }
-        const any = Array.from(g.querySelectorAll("[data-search]")).some(r => !r.classList.contains("hidden"));
-        g.classList.toggle("hidden", !any);
-      });
-    }
-    function syncSearch(from){
-      const v = from.value;
-      if(from.id === "globalSearch") $("topSearch").value = v; else $("globalSearch").value = v;
-      applySearch(v);
-    }
-    $("globalSearch").addEventListener("input", e=>syncSearch(e.target));
-    $("topSearch").addEventListener("input", e=>syncSearch(e.target));
-
-    // --- theme / accent ---
-    const themes = {
-      Mono:    {bg:"#0A0A0A", surface:"#121212", surface2:"#1A1A1A", element:"#161616", outline:"#2A2A2A", text:"#EBEBEB", muted:"#8A8A8A", accent:"#EBEBEB", accent2:"#FFFFFF", check:"#141418"},
-      Graphite:{bg:"#101012", surface:"#17171A", surface2:"#1E1E22", element:"#1A1A1E", outline:"#2C2C32", text:"#ECECF0", muted:"#94949C", accent:"#D8D8DE", accent2:"#FFFFFF", check:"#141418"},
-      Void:    {bg:"#000000", surface:"#0A0A0A", surface2:"#141414", element:"#101010", outline:"#262626", text:"#F0F0F0", muted:"#7E7E7E", accent:"#FFFFFF", accent2:"#BFBFBF", check:"#101010"},
-      Crimson: {bg:"#100A0B", surface:"#171113", surface2:"#201618", element:"#1A1416", outline:"#34262A", text:"#F2EAEA", muted:"#A08A8E", accent:"#DC3C46", accent2:"#FF7A86", check:"#FFF5F6"},
-      Rose:    {bg:"#100A0D", surface:"#181114", surface2:"#21171C", element:"#1B1418", outline:"#35262D", text:"#F2EAEE", muted:"#A08A94", accent:"#E05C8A", accent2:"#FF9FC0", check:"#FFF5F8"},
-      Ember:   {bg:"#100C0A", surface:"#181311", surface2:"#211917", element:"#1B1614", outline:"#352A26", text:"#F2EDEA", muted:"#A0928A", accent:"#E07A3C", accent2:"#FFB06A", check:"#1A120E"},
-      Forest:  {bg:"#0A100C", surface:"#111814", surface2:"#17201A", element:"#141B17", outline:"#26342C", text:"#EAF2EE", muted:"#8AA096", accent:"#50C878", accent2:"#A0E8B8", check:"#0F1A14"},
-      Ocean:   {bg:"#0A0E12", surface:"#11171D", surface2:"#17202A", element:"#141B22", outline:"#263444", text:"#EAF0F5", muted:"#8A9AAA", accent:"#4AA3E0", accent2:"#9BD3FF", check:"#08131A"},
-    };
-    function applyTheme(name){
-      const t = themes[name] || themes.Mono;
-      const r = document.documentElement.style;
-      r.setProperty("--bg", t.bg); r.setProperty("--surface", t.surface); r.setProperty("--surface2", t.surface2);
-      r.setProperty("--element", t.element); r.setProperty("--outline", t.outline);
-      r.setProperty("--text", t.text); r.setProperty("--muted", t.muted);
-      r.setProperty("--accent", t.accent); r.setProperty("--accent2", t.accent2); r.setProperty("--check", t.check);
-      $("accentPick").value = t.accent; $("accent2Pick").value = t.accent2;
-      $("accentHex").textContent = t.accent.toUpperCase(); $("accent2Hex").textContent = t.accent2.toUpperCase();
-      $("brandIcon").style.color = t.accent;
-      syncGradient();
-    }
-    function syncGradient(){
-      const on = $("tgGrad").classList.contains("on");
-      const a1 = $("accentPick").value, a2 = $("accent2Pick").value;
-      $("accentBar").style.background = on ? `linear-gradient(90deg, ${a1}, ${a2})` : a1;
-    }
-    $("themeSel").addEventListener("change", (e)=>{ applyTheme(e.target.value); notify("Theme", "Applied " + e.target.value + " theme.", "success"); });
-    $("accentPick").addEventListener("input", (e)=>{ document.documentElement.style.setProperty("--accent", e.target.value); $("accentHex").textContent = e.target.value.toUpperCase(); $("brandIcon").style.color = e.target.value; syncGradient(); });
-    $("accent2Pick").addEventListener("input", (e)=>{ document.documentElement.style.setProperty("--accent2", e.target.value); $("accent2Hex").textContent = e.target.value.toUpperCase(); syncGradient(); });
-    $("tgGrad").addEventListener("click", ()=> setTimeout(syncGradient, 0));
-
-    // font & scale
-    $("fontSel").addEventListener("change", (e)=>{ document.documentElement.style.setProperty("--font", e.target.value); notify("Font", "Font updated.", "info"); });
-    const scaleRange = $("scaleRange"), scaleVal = $("scaleVal");
-    function syncScale(){ const s = (scaleRange.value/100).toFixed(2); scaleVal.textContent = s; $("win").style.transform = `scale(${s})`; $("win").style.transformOrigin = "center center"; }
-    scaleRange.addEventListener("input", syncScale); syncScale();
-
-    // dim / minimize / close
-    $("tgDim").addEventListener("click", ()=> setTimeout(()=> $("dim").classList.toggle("on", $("tgDim").classList.contains("on")), 0));
+    // minimize / close
     let minimized = false;
-    function setMin(v){
-      minimized = v;
-      $("content").style.display = v ? "none" : "block";
-      document.querySelector(".shell").style.display = v ? "none" : "flex";
-      $("win").style.height = v ? "auto" : "";
-      notify("Window", v ? "Minimized (demo)." : "Restored.", "info");
-    }
-    $("btnMin").onclick = ()=> setMin(!minimized);
-    $("btnMin2").onclick = ()=> setMin(true);
-    $("btnClose").onclick = $("btnUnload").onclick = ()=> { $("win").style.display = "none"; $("dim").classList.remove("on"); notify("Aero", "UI unloaded (demo). Refresh page to restore.", "warn"); };
+    document.getElementById('btnMin').addEventListener('click', () => {
+      minimized = !minimized;
+      document.querySelector('.pages').style.display = minimized ? 'none' : '';
+      document.querySelector('.footer-note').style.display = minimized ? 'none' : '';
+      document.getElementById('btnMin').textContent = minimized ? '+' : '-';
+    });
+    document.getElementById('btnClose').addEventListener('click', () => {
+      windowEl.style.display = 'none';
+      notify('Aero UI', 'Window unloaded (demo). Press Right Shift to show again.', 'warn');
+    });
 
-    // config buttons (demo)
-    $("btnSave").onclick = ()=> notify("Config", `Saved config "${$("cfgName").value || "default"}" (demo).`, "success");
-    $("btnLoad").onclick = ()=> notify("Config", `Loaded config "${$("cfgName").value || "default"}" (demo).`, "success");
-    $("btnDelete").onclick = ()=> notify("Config", `Deleted config "${$("cfgName").value || "default"}" (demo).`, "warn");
-    $("btnCopyTheme").onclick = async ()=> {
-      const payload = { theme: $("themeSel").value, accent: $("accentPick").value, accent2: $("accent2Pick").value, gradient: $("tgGrad").classList.contains("on") };
-      const text = JSON.stringify(payload);
-      try { await navigator.clipboard.writeText(text); notify("Theme", "Theme JSON copied to clipboard.", "success"); }
-      catch { notify("Theme", "Clipboard unavailable in this context.", "warn"); }
-    };
-    $("btnResetTheme").onclick = ()=> { $("themeSel").value = "Mono"; applyTheme("Mono"); $("tgGrad").classList.add("on"); syncGradient(); notify("Theme", "Reset to Mono.", "success"); };
+    // keybind capture
+    const keybindBtn = document.getElementById('keybind');
+    let listening = false;
+    let toggleKey = 'RightShift';
+    keybindBtn.addEventListener('click', () => {
+      listening = true;
+      keybindBtn.textContent = '...';
+      keybindBtn.classList.add('listening');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (listening) {
+        e.preventDefault();
+        toggleKey = e.code || e.key;
+        keybindBtn.textContent = toggleKey;
+        keybindBtn.classList.remove('listening');
+        listening = false;
+        notify('Keybind', 'Toggle key set to ' + toggleKey, 'success');
+        return;
+      }
+      if ((e.code || e.key) === toggleKey) {
+        e.preventDefault();
+        const visible = windowEl.style.display !== 'none';
+        windowEl.style.display = visible ? 'none' : '';
+        if (!visible) notify('Aero UI', 'Window restored.', 'success');
+      }
+    });
 
-    // onboarding
-    $("onboardOk").onclick = ()=> $("onboard").style.display = "none";
+    // config demo (localStorage)
+    const cfgKey = () => 'aero_demo_cfg_' + (document.getElementById('configName').value || 'default');
+    document.getElementById('btnSave').addEventListener('click', () => {
+      const payload = {
+        feature: state.feature, boxes: state.boxes, names: state.names, watermark: state.watermark,
+        speed: state.speed, opacity: state.opacity, mode: state.mode, theme: state.theme, scale: state.scale,
+        accent: accent.value, font: document.getElementById('fontSelect').value, toggleKey
+      };
+      localStorage.setItem(cfgKey(), JSON.stringify(payload));
+      notify('Config', 'Saved config "' + (document.getElementById('configName').value || 'default') + '".', 'success');
+    });
+    document.getElementById('btnLoad').addEventListener('click', () => {
+      const raw = localStorage.getItem(cfgKey());
+      if (!raw) { notify('Config', 'No saved config found.', 'error'); return; }
+      try {
+        const p = JSON.parse(raw);
+        // simple apply
+        state.feature = !!p.feature; state.boxes = !!p.boxes; state.names = !!p.names; state.watermark = !!p.watermark;
+        document.querySelector('[data-toggle="feature"]').classList.toggle('on', state.feature);
+        document.querySelector('[data-toggle="boxes"]').classList.toggle('on', state.boxes);
+        document.querySelector('[data-toggle="names"]').classList.toggle('on', state.names);
+        document.querySelector('[data-toggle="watermark"]').classList.toggle('on', state.watermark);
+        watermark.classList.toggle('show', state.watermark);
+        document.getElementById('speed').value = p.speed ?? 50; document.getElementById('speed').dispatchEvent(new Event('input'));
+        document.getElementById('opacity').value = p.opacity ?? 80; document.getElementById('opacity').dispatchEvent(new Event('input'));
+        document.getElementById('scale').value = Math.round((p.scale ?? 1) * 100); document.getElementById('scale').dispatchEvent(new Event('input'));
+        document.getElementById('mode').value = p.mode || 'Balanced'; state.mode = document.getElementById('mode').value;
+        if (p.theme) { document.getElementById('themeSelect').value = p.theme; setTheme(p.theme); }
+        if (p.accent) { accent.value = p.accent; accent.dispatchEvent(new Event('input')); }
+        if (p.font) { document.getElementById('fontSelect').value = p.font; root.style.setProperty('--font', p.font); document.body.style.fontFamily = p.font; }
+        if (p.toggleKey) { toggleKey = p.toggleKey; keybindBtn.textContent = toggleKey; }
+        syncFooter();
+        notify('Config', 'Loaded config.', 'success');
+      } catch (err) {
+        notify('Config', 'Failed to load config.', 'error');
+      }
+    });
 
-    // color pick preview
-    $("colorPick").addEventListener("input", (e)=>{ $("colorHex").textContent = e.target.value.toUpperCase(); notify("ESP", "Color set to " + e.target.value.toUpperCase(), "info"); });
-
-    // initial
-    applyTheme("Mono");
-    notify("Aero UI", "Loaded successfully. Default theme: Mono (B/W).", "success");
+    // init
+    setTheme('mono');
+    syncFooter();
   </script>
 </body>
 </html>

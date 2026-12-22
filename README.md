@@ -1,4 +1,4 @@
-﻿# Aero UI (v2.3)
+﻿# Aero UI (v2.3.1)
 
 A dark, executor-friendly, Linoria/Obsidian-style UI library for Roblox. Single-file, no dependencies, English-only API. **Default theme: Mono (black & white).**
 
@@ -206,4 +206,4 @@ Library:Unload() -- disconnects connections, restores input state, destroys GUI
 - English-only UI and API.
 - Designed for executor environments (uses `gethui()` when available, falls back safely).
 - Configs use the executor filesystem (`writefile/readfile/isfile`). Export uses clipboard when available.
-- Theme switching repaints window chrome immediately; some already-created controls refresh fully on next interaction (toggle/slider render uses live theme values).
+- Theme switching repaints window chrome and registered components live (labels/buttons/toggles/sliders/textboxes/dropdowns/keybinds/color pickers/progress/console/badges/etc.). Custom themes applied at runtime are kept addressable so `SetGradient/SetAccent` re-apply correctly.

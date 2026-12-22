@@ -305,14 +305,34 @@ function Library:SetWatermark(text)
 end
 function Library:OnUnload(cb) local w=self._window; if w and w.OnUnload then return w:OnUnload(cb) end self._unloadCallbacks=self._unloadCallbacks or {}; table.insert(self._unloadCallbacks,cb) end
 function Library:Unload()
-    local w=self._window; if w and w.Unload then return w:Unload() end
-    for _,cb in ipairs(self._unloadCallbacks or {}) do safe(cb) end
-    for _,c in ipairs(self._connections) do pcall(function() c:Disconnect() end) end
+    if self.Unloaded then return end
+    self.Unloaded = true
+    local cbs = self._unloadCallbacks or {}
+    for _,cb in ipairs(cbs) do safe(cb) end
+    for _,c in ipairs(self._connections or {}) do pcall(function() c:Disconnect() end) end
     if self._gui then pcall(function() self._gui:Destroy() end) end
-    self.Unloaded=true
+    self._connections = {}
+    self._unloadCallbacks = {}
+    self._refreshers = {}
+    self._openDropdown = nil
+    self._tooltip = nil
+    self._notifyHolder = nil
+    self._window = nil
+    self._gui = nil
+    self.Options = {}
+    self.Flags = {}
+    self.Registry = {}
 end
 Library.Destroy = Library.Unload
-function Library:Toggle(v) local w=self._window; if w and w.Toggle then return w:Toggle(v) end if not self._gui then return end if v==nil then self._gui.Enabled=not self._gui.Enabled else self._gui.Enabled=not not v end end
+function Library:Toggle(v)
+    local w=self._window
+    if w and w.Main then
+        if v==nil then w.Main.Visible = not w.Main.Visible else w.Main.Visible = not not v end
+        return
+    end
+    if not self._gui then return end
+    if v==nil then self._gui.Enabled=not self._gui.Enabled else self._gui.Enabled=not not v end
+end
 
 -- tooltip
 local function ensureTooltip(gui)
@@ -467,12 +487,12 @@ local function createButton(parent, opts)
         btn.BackgroundColor3 = bg; btn.TextColor3 = fg
         local st = btn:FindFirstChildOfClass("UIStroke"); if st then st.Color = (risky or variant=="danger") and Library.Theme.Danger or Library.Theme.Outline end
     end
-    opt._refreshVisual = function(theme)
+    opt._refreshVisual = function(_theme)
         if opt.Button then styleBtn(opt.Button, opts.Variant, opts.Risky or opts.DoubleClick) end
         if opt.Button1 then local b1=opts.Buttons and opts.Buttons[1] or {}; styleBtn(opt.Button1, b1.Variant, b1.Risky) end
         if opt.Button2 then local b2=opts.Buttons and opts.Buttons[2] or {}; styleBtn(opt.Button2, b2.Variant, b2.Risky) end
     end
-    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
+    table.insert(Library._refreshers, function(theme) pcall(opt._refreshVisual, theme) end)
     return opt,row
 end
 
@@ -627,6 +647,7 @@ local function createKeybind(parent, opts)
     end
     local function display() btn.Text = listening and "..." or (keyName(opt.Value) .. (mode~="Toggle" and (" ["..mode.."]") or "")) end
     function opt:SetValue(v, fire) self.Value=v; Library.Flags[self.Flag]=v; display(); if fire~=false then self:Fire(v) end end
+    function opt:SetMode(m) mode = m or "Toggle"; self.Mode = mode; self.Active = (mode=="Always"); display() end
     function opt:GetState()
         if mode=="Always" then return true end
         local v=self.Value; if not v then return false end
@@ -654,7 +675,24 @@ local function createKeybind(parent, opts)
         local v=opt.Value; if not v then return end
         local match = (typeof(v)=="EnumItem" and v.EnumType==Enum.KeyCode and input.KeyCode==v) or (v==input.UserInputType)
         if match then
-            if mode=="Toggle" then opt.Active = not opt.Active; opt:Fire(opt.Active) end
+            if mode=="Toggle" then
+                opt.Active = not opt.Active
+                opt:Fire(opt.Active)
+            elseif mode=="Hold" then
+                opt.Active = true
+                opt:Fire(true)
+            else
+                opt:Fire(opt.Value)
+            end
+        end
+    end)
+    connect(UIS.InputEnded,function(input)
+        if mode ~= "Hold" then return end
+        local v=opt.Value; if not v then return end
+        local match = (typeof(v)=="EnumItem" and v.EnumType==Enum.KeyCode and input.KeyCode==v) or (v==input.UserInputType)
+        if match then
+            opt.Active = false
+            opt:Fire(false)
         end
     end)
     opt:SetValue(opts.Default, false); if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt:GetState()) end
@@ -662,7 +700,7 @@ local function createKeybind(parent, opts)
     table.insert(Library._refreshers, function(theme)
         pcall(function()
             label.TextColor3 = theme.Text
-            btn.BackgroundColor3 = theme.Surface2; btn.TextColor3 = theme.Muted
+            btn.BackgroundColor3 = theme.Surface2; btn.TextColor3 = theme.Accent
             local st = btn:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
         end)
     end)
@@ -699,13 +737,15 @@ local function createDropdown(parent, opts)
         listHolder.Visible=true; Library._openDropdown = close
     end
     local function rebuild()
-        for _,c in ipairs(listHolder:GetChildren()) do if c:IsA("TextButton") then c:Destroy() end end
+        for _,c in ipairs(listHolder:GetChildren()) do
+            if c ~= searchBox and (c:IsA("TextButton") or c:IsA("Frame")) then c:Destroy() end
+        end
         local q = searchBox and searchBox.Text or ""
         if multi then
-            local actions = new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,22),LayoutOrder=1,Parent=listHolder})
+            local actions = new("Frame",{Name="Actions",BackgroundTransparency=1,Size=UDim2.new(1,0,0,22),LayoutOrder=1,Parent=listHolder})
             local a1=new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(0.5,-2,1,0),Font=fontBody(),TextSize=11,TextColor3=Library.Theme.Muted,Text="Select all",Parent=actions}); corner(a1,4)
             local a2=new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(0.5,-2,1,0),Position=UDim2.new(0.5,2,0,0),Font=fontBody(),TextSize=11,TextColor3=Library.Theme.Muted,Text="Clear",Parent=actions}); corner(a2,4)
-            connect(a1.MouseButton1Click,function() local t=opt.Value or {}; for _,v in ipairs(values) do t[tostring(v)]=true end opt:SetValue(t) end)
+            connect(a1.MouseButton1Click,function() local t={}; for k,vv in pairs(opt.Value or {}) do t[k]=vv end; for _,v in ipairs(values) do t[tostring(v)]=true end opt:SetValue(t) end)
             connect(a2.MouseButton1Click,function() opt:SetValue({}) end)
         end
         for i,val in ipairs(values) do
@@ -744,6 +784,8 @@ local function createDropdown(parent, opts)
             local bst = btn:FindFirstChildOfClass("UIStroke"); if bst then bst.Color = theme.Outline end
             listHolder.BackgroundColor3 = theme.Surface2
             local lst = listHolder:FindFirstChildOfClass("UIStroke"); if lst then lst.Color = theme.Outline end
+            if searchBox then searchBox.BackgroundColor3 = theme.Element; searchBox.TextColor3 = theme.Text; searchBox.PlaceholderColor3 = theme.Muted; local sbst = searchBox:FindFirstChildOfClass("UIStroke"); if sbst then sbst.Color = theme.Outline end end
+            rebuild()
         end)
     end)
     return opt,row
@@ -807,7 +849,7 @@ local function createColorPicker(parent, opts)
         copyBtn.BackgroundColor3 = theme.Surface; copyBtn.TextColor3 = theme.Muted
         local cst=copyBtn:FindFirstChildOfClass("UIStroke"); if cst then cst.Color = theme.Outline end
     end
-    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
+    table.insert(Library._refreshers, function(theme) pcall(opt._refreshVisual, theme) end)
     return opt,row
 end
 
@@ -865,7 +907,7 @@ local function createImage(parent, opts)
         row.BackgroundColor3 = theme.Element
         local st=row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
     end
-    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
+    table.insert(Library._refreshers, function(theme) pcall(opt._refreshVisual, theme) end)
     return opt,row
 end
 
@@ -876,7 +918,9 @@ local function createConsole(parent, opts)
     local scroll=new("ScrollingFrame",{BackgroundTransparency=1,Size=UDim2.new(1,0,1,0),CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,ScrollBarImageColor3=Library.Theme.Accent,BorderSizePixel=0,Parent=row})
     local lay=vlist(scroll,2)
     function opt:Log(msg, color)
+        local isDefault = color == nil
         local line=new("TextLabel",{BackgroundTransparency=1,Size=UDim2.new(1,-6,0,0),AutomaticSize=Enum.AutomaticSize.Y,Font=Library.FontMono,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=color or Library.Theme.Muted,TextWrapped=true,Text=tostring(msg),Parent=scroll})
+        if isDefault then line.Name = "AeroLogDefault" end
         task.defer(function() scroll.CanvasPosition = Vector2.new(0, math.max(0, scroll.AbsoluteCanvasSize.Y - scroll.AbsoluteWindowSize.Y)) end)
         return line
     end
@@ -886,19 +930,34 @@ local function createConsole(parent, opts)
         row.BackgroundColor3 = theme.Element
         local st=row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
         scroll.ScrollBarImageColor3 = theme.Accent
-        for _,c in ipairs(scroll:GetChildren()) do if c:IsA("TextLabel") and c.TextColor3 == Library.Theme.Muted then c.TextColor3 = theme.Muted end end
+        for _,c in ipairs(scroll:GetChildren()) do
+            if c:IsA("TextLabel") and c.Name == "AeroLogDefault" then c.TextColor3 = theme.Muted end
+        end
     end
-    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
+    table.insert(Library._refreshers, function(theme) pcall(opt._refreshVisual, theme) end)
     return opt,row
 end
 
 -- Window
 function Library:CreateWindow(opts)
     opts = opts or {}
-    if self._gui then pcall(function() self._gui:Destroy() end) end
-    self.Flags = self.Flags or {}
-    self.Options = self.Options or {}
-    self.Registry = self.Registry or {}
+    -- clean previous window state (if any)
+    if self._gui or self._window then
+        for _,c in ipairs(self._connections or {}) do pcall(function() c:Disconnect() end) end
+        if self._gui then pcall(function() self._gui:Destroy() end) end
+    end
+    self._connections = {}
+    self._unloadCallbacks = {}
+    self._refreshers = {}
+    self._openDropdown = nil
+    self._tooltip = nil
+    self._notifyHolder = nil
+    self._window = nil
+    self._gui = nil
+    self.Unloaded = false
+    self.Flags = {}
+    self.Options = {}
+    self.Registry = {}
     self.ConfigFolder = opts.ConfigFolder or opts.Folder or self.ConfigFolder or "Aero"
     self.ConfigExtension = ".json"
     self._autoSave = opts.AutoSave and true or false
@@ -988,47 +1047,40 @@ function Library:CreateWindow(opts)
     addHover(minBtn,self.Theme.Surface2,self.Theme.ElementHover)
     addHover(closeBtn,self.Theme.Surface2,Color3.fromRGB(60,30,34))
 
-    local body = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,0,0,46),Size=UDim2.new(1,0,1,-46),Parent=win})
-    local sidebar = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(0,160,1,0),Parent=body})
-    local sideLine = new("Frame",{BackgroundColor3=self.Theme.Outline,Size=UDim2.new(0,1,1,0),Position=UDim2.new(1,-1,0,0),Parent=sidebar})
-    local sideTitle = new("TextLabel",{BackgroundTransparency=1,Position=UDim2.new(0,12,0,10),Size=UDim2.new(1,-24,0,18),Font=fontBold(),TextSize=11,TextXAlignment=Enum.TextXAlignment.Left,TextColor3=self.Theme.Muted,Text="SECTIONS",Parent=sidebar})
-    local tabList = new("ScrollingFrame",{BackgroundTransparency=1,Position=UDim2.new(0,8,0,34),Size=UDim2.new(1,-16,1,-44),CanvasSize=UDim2.new(0,0,0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y,ScrollBarThickness=3,ScrollBarImageColor3=self.Theme.Accent,BorderSizePixel=0,Parent=sidebar})
-    local tabLayout = vlist(tabList,6)
-
-    local pages = new("Frame",{BackgroundTransparency=1,Position=UDim2.new(0,170,0,10),Size=UDim2.new(1,-180,1,-20),ClipsDescendants=true,Parent=body})
-
     -- resize handle
     local resize = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Surface2,Size=UDim2.fromOffset(16,16),Position=UDim2.new(1,-18,1,-18),Text="",ZIndex=20,Parent=win})
     corner(resize,4)
     local resizing=false; local resizeStart, startSize
-    connect(resize.InputBegan,function(input) if input.UserInputType==Enum.UserInputType.MouseButton1 then resizing=true; resizeStart=input.Position; startSize=win.AbsoluteSize end end)
-    connect(UIS.InputChanged,function(input) if resizing and input.UserInputType==Enum.UserInputType.MouseMovement then local d=input.Position-resizeStart; local w=math.max(minW,startSize.X+d.X); local h=math.max(minH,startSize.Y+d.Y); win.Size=UDim2.fromOffset(w,h) end end)
+    connect(resize.InputBegan,function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1 and not minimized then
+            resizing=true; resizeStart=input.Position; startSize=win.AbsoluteSize
+        end
+    end)
+    connect(UIS.InputChanged,function(input)
+        if resizing and input.UserInputType==Enum.UserInputType.MouseMovement then
+            local d=input.Position-resizeStart
+            local w=math.clamp(startSize.X+d.X, minW, 1400)
+            local h=math.clamp(startSize.Y+d.Y, minH, 1000)
+            win.Size=UDim2.fromOffset(w,h)
+            if not minimized then savedSize = win.Size end
+        end
+    end)
     connect(UIS.InputEnded,function(input) if input.UserInputType==Enum.UserInputType.MouseButton1 then resizing=false end end)
 
     -- watermark
     local watermark
     local function setWatermark(text)
-        if watermark then watermark:Destroy() watermark=nil end
-        if not text or text=="" then return end
-        watermark = new("TextLabel",{BackgroundColor3=self.Theme.Surface,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),Position=UDim2.new(0,16,0,16),Font=fontBody(),TextSize=12,TextColor3=self.Theme.Text,Text="  "..text.."  ",Parent=gui})
-        corner(watermark,6); stroke(watermark,self.Theme.Outline)
-    end
-
-    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-20,1,-20),Size=UDim2.new(0,320,1,-40),Parent=gui})
-    local notifyLayout = new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Bottom,Parent=notifyHolder})
-
-    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-20,1,-20),Size=UDim2.new(0,320,1,-40),Parent=gui})
-    local notifyLayout = new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Bottom,Parent=notifyHolder})
-
-    local watermark
-    local function setWatermark(text)
         if watermark then pcall(function() watermark:Destroy() end) watermark=nil end
         if not text or text=="" then return end
-        watermark = new("TextLabel",{BackgroundColor3=self.Theme.Surface,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),Position=UDim2.new(0,16,0,16),Font=fontBody(),TextSize=12,TextColor3=self.Theme.Text,Text="  "..text.."  ",Parent=gui})
-        corner(watermark,6); stroke(watermark,self.Theme.Outline)
+        local t = Library.Theme
+        watermark = new("TextLabel",{BackgroundColor3=t.Surface,AutomaticSize=Enum.AutomaticSize.X,Size=UDim2.fromOffset(0,26),Position=UDim2.new(0,16,0,16),Font=fontBody(),TextSize=12,TextColor3=t.Text,Text="  "..text.."  ",Parent=gui})
+        corner(watermark,6); stroke(watermark,t.Outline)
     end
 
-    local window = {Gui=gui, Main=win, Tabs={}, CurrentTab=nil, Theme=self.Theme, _search="", _pageTitle=pageTitle, _accentBar=accentBar, _glow=glow, _brandIcon=brandIcon, _dim=dim, _sidebar=sidebar, _topbar=topbar, _searchBox=searchBox, _status=status, _title=title, _subtitle=subtitle, _minBtn=minBtn, _closeBtn=closeBtn}
+    local notifyHolder = new("Frame",{BackgroundTransparency=1,AnchorPoint=Vector2.new(1,1),Position=UDim2.new(1,-20,1,-20),Size=UDim2.new(0,320,1,-40),Parent=gui})
+    local notifyLayout = new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,VerticalAlignment=Enum.VerticalAlignment.Bottom,Parent=notifyHolder})
+
+    local window = {Gui=gui, Main=win, Tabs={}, CurrentTab=nil, Theme=self.Theme, _search="", _pageTitle=pageTitle, _accentBar=accentBar, _glow=glow, _brandIcon=brandIcon, _brandIconText=brandIconText, _brandLine=brandLine, _dim=dim, _sidebar=sidebar, _sideLine=sideLine, _sideTitle=sideTitle, _profile=profile, _avatar=avatar, _avatarText=avatarText, _pname=pname, _psub=psub, _topbar=topbar, _topLine=topLine, _searchBox=search, _status=status, _statusDot=statusDot, _title=title, _subtitle=subtitle, _minBtn=minBtn, _closeBtn=closeBtn, _tabList=tabList, _pages=pages, _watermarkRef=function() return watermark end}
     self._window = window
     ensureTooltip(gui)
 
@@ -1040,13 +1092,21 @@ function Library:CreateWindow(opts)
     local minimized=false
     local savedSize = win.Size
     function window:SetMinimized(v)
-        minimized = v
-        if v then savedSize = win.Size; body.Visible=false; win.Size = UDim2.fromOffset(win.AbsoluteSize.X, 48) else body.Visible=true; win.Size = savedSize end
-        minBtn.Text = v and "+" or "-"
+        minimized = not not v
+        if minimized then
+            if not window._savedRestoreSize then window._savedRestoreSize = savedSize end
+            window._savedRestoreSize = savedSize
+            body.Visible=false
+            win.Size = UDim2.fromOffset(win.AbsoluteSize.X, 48)
+        else
+            body.Visible=true
+            win.Size = savedSize or UDim2.fromOffset(winW, winH)
+        end
+        minBtn.Text = minimized and "+" or "-"
     end
     function window:Minimize() window:SetMinimized(not minimized) end
     function window:Toggle(v) if v==nil then win.Visible = not win.Visible else win.Visible=not not v end end
-    function window:Destroy() pcall(function() gui:Destroy() end) end
+    function window:Destroy() return Library:Unload() end
     function window:OnUnload(cb) return Library:OnUnload(cb) end
     function window:Unload() return Library:Unload() end
     function window:SetScale(v) uiScale.Scale = clamp(tonumber(v) or 1, 0.6, 1.6); Library._scale = uiScale.Scale end
@@ -1070,8 +1130,6 @@ function Library:CreateWindow(opts)
     function window:BuildThemeSection(tab, opts) return Library:BuildThemeSection(tab, opts) end
 
     makeDraggable(topbar, win)
-    connect(minBtn.MouseButton1Click, function() window:Minimize() end)
-    connect(closeBtn.MouseButton1Click, function() window:Unload() end)
 
     function window:AddTab(name, icon)
         local btn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=Library.Theme.Surface,Size=UDim2.new(1,0,0,34),Font=fontBold(),TextSize=13,TextColor3=Library.Theme.Muted,Text="      "..tostring(name),TextXAlignment=Enum.TextXAlignment.Left,Parent=tabList})
@@ -1090,7 +1148,12 @@ function Library:CreateWindow(opts)
                 if t._indicator then t._indicator.Visible=false end
                 if t._iconLbl then t._iconLbl.TextColor3=Library.Theme.Muted end
             end
-            page.Visible=true; btn.BackgroundColor3=Library.Theme.Element; btn.TextColor3=Library.Theme.Text; indicator.Visible=true; iconLbl.TextColor3=Library.Theme.Accent
+            page.Visible=true
+            btn.BackgroundColor3=Library.Theme.Element
+            btn.TextColor3=Library.Theme.Text
+            indicator.Visible=true
+            indicator.BackgroundColor3=Library.Theme.Accent
+            iconLbl.TextColor3=Library.Theme.Accent
             window.CurrentTab=tab
             if window._pageTitle then window._pageTitle.Text = tostring(name) end
         end
@@ -1178,9 +1241,27 @@ function Library:CreateWindow(opts)
     -- keybind list helper
     function window:GetBindList()
         local out={}
-        for _,o in ipairs(Library.Registry) do if o.Type=="Keybind" then table.insert(out,{Text=o.Text, Value=o.Value, Mode=o.Mode}) end end
+        for _,o in ipairs(Library.Registry) do
+            if o.Type=="Keybind" then
+                local mode = o.Mode or "Toggle"
+                local v = o.Value
+                local displayName = o.Text or tostring(v)
+                if typeof(v)=="EnumItem" then
+                    displayName = (v.EnumType==Enum.KeyCode and "Key: "..v.Name) or v.Name
+                end
+                table.insert(out,{Text=displayName, Value=v, Mode=mode})
+            end
+        end
         return out
     end
+
+    connect(minBtn.MouseButton1Click, function() window:Minimize() end)
+    connect(closeBtn.MouseButton1Click, function() pcall(function() window:Unload() end) end)
+    connect(topbar.InputBegan, function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 and input.ClickCount == 2 then
+            window:SnapTo("center")
+        end
+    end)
 
     -- onboarding
     if opts.ShowOnboarding ~= false then
@@ -1219,49 +1300,88 @@ function Library:ApplyTheme(nameOrTable, notify)
     elseif type(nameOrTable) == "table" then
         theme = fillTheme(nameOrTable)
         name = theme.Name or self.ThemeName or "Custom"
+        self.Themes[name] = theme
     end
     if not theme then return end
     self.Theme = theme
     self.ThemeName = name
     self.Flags.ThemeSelect = name
 
+    local oldAccent = self.Theme and self.Theme.Accent
     local w = self._window
+    local function closeTo(a,b)
+        if not a or not b then return false end
+        return math.abs(a.R-b.R) < 0.06 and math.abs(a.G-b.G) < 0.06 and math.abs(a.B-b.B) < 0.06
+    end
     local function repaintGui(guiRoot)
         if not guiRoot then return end
         for _,d in ipairs(guiRoot:GetDescendants()) do
             if d:IsA("UIStroke") then
                 local c = d.Color
                 local isRed = (c.R > 0.6 and c.G < 0.4 and c.B < 0.4)
-                if not isRed and d.Thickness <= 1.5 then d.Color = theme.Outline end
+                if not isRed and d.Thickness <= 1.5 then
+                    if oldAccent and closeTo(c, oldAccent) then d.Color = theme.Accent else d.Color = theme.Outline end
+                end
             elseif d:IsA("TextBox") then
                 d.TextColor3 = theme.Text
-                if d.BackgroundTransparency < 1 then d.BackgroundColor3 = theme.Surface2 end
                 d.PlaceholderColor3 = theme.Muted
+                if d.BackgroundTransparency < 1 then
+                    d.BackgroundColor3 = theme.Surface2
+                end
             elseif d:IsA("ScrollingFrame") then
                 d.ScrollBarImageColor3 = theme.Accent
+            elseif d:IsA("Frame") and d.BackgroundTransparency < 1 and oldAccent and closeTo(d.BackgroundColor3, oldAccent) then
+                d.BackgroundColor3 = theme.Accent
+            elseif d:IsA("TextButton") then
+                if d.BackgroundTransparency < 1 and oldAccent and closeTo(d.BackgroundColor3, oldAccent) then
+                    d.BackgroundColor3 = theme.Accent
+                end
+                if oldAccent and closeTo(d.TextColor3, oldAccent) then
+                    d.TextColor3 = theme.Accent
+                end
             elseif d:IsA("TextLabel") then
-                if d.Name == "Desc" or d.Name == "Sub" then d.TextColor3 = theme.Muted
-                elseif d.Name == "Title" then d.TextColor3 = theme.Text end
+                if oldAccent and closeTo(d.TextColor3, oldAccent) then
+                    d.TextColor3 = theme.Accent
+                end
             end
         end
     end
 
     if w then
-        pcall(function()
+        safe(function()
             local g = w.Gui
-            w.Main.BackgroundColor3 = theme.Background
-            w._accentBar.BackgroundColor3 = theme.Accent
-            w._glow.ImageColor3 = theme.Accent
-            if w._brandIcon then w._brandIcon.ImageColor3 = theme.Accent end
-            if w._pageTitle then w._pageTitle.TextColor3 = theme.Text end
+            w.Theme = theme
+            if w.Main then w.Main.BackgroundColor3 = theme.Background end
+            if w._accentBar then w._accentBar.BackgroundColor3 = theme.Accent end
+            if w._glow then w._glow.ImageColor3 = theme.Accent end
             if w._sidebar then w._sidebar.BackgroundColor3 = theme.Surface end
             if w._topbar then w._topbar.BackgroundColor3 = theme.Background end
-            if w._searchBox then w._searchBox.BackgroundColor3 = theme.Surface2; w._searchBox.TextColor3 = theme.Text; w._searchBox.PlaceholderColor3 = theme.Muted end
+            if w._searchBox then
+                w._searchBox.BackgroundColor3 = theme.Surface2
+                w._searchBox.TextColor3 = theme.Text
+                w._searchBox.PlaceholderColor3 = theme.Muted
+                local sbst = w._searchBox:FindFirstChildOfClass("UIStroke"); if sbst then sbst.Color = theme.Outline end
+            end
             if w._status then w._status.TextColor3 = theme.Muted end
+            if w._statusDot then w._statusDot.BackgroundColor3 = theme.Success end
             if w._title then w._title.TextColor3 = theme.Text end
             if w._subtitle then w._subtitle.TextColor3 = theme.Muted end
-            if w._minBtn then w._minBtn.BackgroundColor3 = theme.Surface2; w._minBtn.TextColor3 = theme.Muted end
-            if w._closeBtn then w._closeBtn.BackgroundColor3 = theme.Surface2 end
+            if w._minBtn then w._minBtn.BackgroundColor3 = theme.Surface2; w._minBtn.TextColor3 = theme.Muted; local mst=w._minBtn:FindFirstChildOfClass("UIStroke"); if mst then mst.Color = theme.Outline end end
+            if w._closeBtn then w._closeBtn.BackgroundColor3 = theme.Surface2; w._closeBtn.TextColor3 = theme.Danger; local cst=w._closeBtn:FindFirstChildOfClass("UIStroke"); if cst then cst.Color = theme.Outline end end
+            if w._brandIconText then w._brandIconText.TextColor3 = theme.Check or theme.Background end
+            if w._brandLine then w._brandLine.BackgroundColor3 = theme.Outline end
+            if w._sideTitle then w._sideTitle.TextColor3 = theme.Muted end
+            if w._sideLine then w._sideLine.BackgroundColor3 = theme.Outline end
+            if w._topLine then w._topLine.BackgroundColor3 = theme.Outline end
+            if w._profile then w._profile.BackgroundColor3 = theme.Background; local pst=w._profile:FindFirstChildOfClass("UIStroke"); if pst then pst.Color = theme.Outline end end
+            local wm = w._watermarkRef and w._watermarkRef()
+            if wm and wm.Parent then wm.BackgroundColor3 = theme.Surface; wm.TextColor3 = theme.Text; local wst=wm:FindFirstChildOfClass("UIStroke"); if wst then wst.Color = theme.Outline end end
+            local tip = Library._tooltip
+            if tip and tip.Parent then tip.BackgroundColor3 = theme.Element; local tst=tip:FindFirstChildOfClass("UIStroke"); if tst then tst.Color = theme.Accent end; local tl=tip:FindFirstChild("Text"); if tl and tl:IsA("TextLabel") then tl.TextColor3 = theme.Text end end
+            if w._avatar then w._avatar.BackgroundColor3 = theme.Accent end
+            if w._avatarText then w._avatarText.TextColor3 = theme.Check or theme.Background end
+            if w._pname then w._pname.TextColor3 = theme.Text end
+            if w._psub then w._psub.TextColor3 = theme.Muted end
             local grad = w._accentBar and w._accentBar:FindFirstChildOfClass("UIGradient")
             if self.Gradient and self.Gradient.Enabled and theme.Accent2 then
                 if not grad then grad = Instance.new("UIGradient"); grad.Parent = w._accentBar end
@@ -1272,11 +1392,17 @@ function Library:ApplyTheme(nameOrTable, notify)
                 grad.Enabled = false
             end
             if w._content then w._content.BackgroundColor3 = theme.Background end
-            if w._contentScroll then w._contentScroll.BackgroundColor3 = theme.Background; w._contentScroll.ScrollBarImageColor3 = theme.Accent end
+            if w._tabList then w._tabList.BackgroundColor3 = theme.Surface end
+            if w._pages then w._pages.BackgroundColor3 = theme.Background end
+            -- tabs / groups
             for _,tab in ipairs(w.Tabs or {}) do
                 local active = (w.CurrentTab == tab)
-                if tab.Button then tab.Button.BackgroundColor3 = active and theme.Element or theme.Surface; tab.Button.TextColor3 = active and theme.Text or theme.Muted end
-                if tab._indicator then tab._indicator.BackgroundColor3 = theme.Accent; tab._indicator.Visible = active end
+                if tab.Page then tab.Page.ScrollBarImageColor3 = theme.Accent end
+                if tab.Button then
+                    tab.Button.BackgroundColor3 = active and theme.Element or theme.Surface
+                    tab.Button.TextColor3 = active and theme.Text or theme.Muted
+                end
+                if tab._indicator then tab._indicator.Visible = active; tab._indicator.BackgroundColor3 = theme.Accent end
                 if tab._iconLbl then tab._iconLbl.TextColor3 = active and theme.Accent or theme.Muted end
                 if tab._noResults then tab._noResults.TextColor3 = theme.Muted end
                 for _,grp in ipairs(tab._groups or {}) do
@@ -1315,7 +1441,18 @@ function Library:SetGradient(opts)
     if opts.Enabled ~= nil then self.Gradient.Enabled = opts.Enabled and true or false end
     if opts.Angle ~= nil then self.Gradient.Angle = tonumber(opts.Angle) or self.Gradient.Angle end
     -- re-apply current theme to refresh gradient/accents
-    self:ApplyTheme(self.ThemeName or self.Theme, false)
+    local n = self.ThemeName
+    if n and self.Themes[n] then
+        self:ApplyTheme(n, false)
+    else
+        local t = self.Theme
+        if t then
+            local name = t.Name or n or "Custom"
+            self.Themes[name] = t
+            self.ThemeName = name
+            self:ApplyTheme(name, false)
+        end
+    end
 end
 
 -- Config & Theme builder helpers
