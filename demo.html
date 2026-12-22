@@ -1,627 +1,251 @@
-<!DOCTYPE html>
-<html lang="es">
+<!doctype html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Aero UI — Demo interactiva</title>
-<style>
-  :root{
-    --accent:#708CFF; --accentDark:#566EDC; --bg:#0E0F14; --surface:#16181F; --surface2:#1E212A;
-    --section:#1A1C24; --element:#14161D; --outline:#303442; --text:#F0F2F8; --muted:#9198AA;
-    --danger:#FF6262; --success:#5CD692; --radius:12px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100vh;background:
-    radial-gradient(1200px 600px at 20% 10%, rgba(112,140,255,.18), transparent 60%),
-    radial-gradient(900px 500px at 80% 80%, rgba(92,214,146,.10), transparent 60%),
-    #0a0b10; color:var(--text); font-family: "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
-    display:flex; align-items:center; justify-content:center; padding:28px; overflow:hidden;}
-  .hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#6f7688;font-size:12px;pointer-events:none}
-  /* watermark */
-  .watermark{position:fixed;top:14px;left:14px;background:var(--section);color:var(--text);font-size:12px;font-weight:600;
-    padding:7px 12px;border-radius:8px;border:1px solid var(--outline);box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:50}
-  /* notifications */
-  .notifs{position:fixed;top:14px;right:14px;width:280px;display:flex;flex-direction:column;gap:10px;z-index:60;pointer-events:none}
-  .notif{background:var(--surface);border:1px solid var(--outline);border-radius:10px;padding:10px 12px 10px 14px;
-    box-shadow:0 10px 28px rgba(0,0,0,.35);position:relative;overflow:hidden;animation:slideIn .22s ease;pointer-events:auto}
-  .notif .bar{position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
-  .notif .nt{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
-  .notif .nd{font-size:12px;color:var(--muted);line-height:1.35}
-  .notif.hide{animation:slideOut .18s ease forwards}
-  @keyframes slideIn{from{opacity:0;transform:translateX(30px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
-  @keyframes slideOut{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(30px) scale(.96)}}
-
-  /* window */
-  .win{width:min(760px, 96vw); height:520px; background:var(--bg); border-radius:14px; border:1px solid var(--outline);
-    box-shadow:0 24px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.02) inset; position:relative; overflow:hidden;
-    display:flex; flex-direction:column; transition:transform .18s ease, opacity .18s ease;}
-  .win.hidden{opacity:0; transform:scale(.97) translateY(10px); pointer-events:none}
-  .win-accent{height:2px;background:linear-gradient(90deg,var(--accent), #9ab0ff 50%, transparent);flex:0 0 auto}
-  .topbar{height:54px;background:var(--surface);border-bottom:1px solid var(--outline);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;flex:0 0 auto}
-  .titleblock .title{font-size:16px;font-weight:800;letter-spacing:.2px;color:var(--text);line-height:1.1}
-  .titleblock .sub{font-size:11px;color:var(--muted);margin-top:3px}
-  .top-right{display:flex;align-items:center;gap:10px}
-  .status{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-right:4px}
-  .status .dot{width:7px;height:7px;border-radius:50%;background:var(--success);box-shadow:0 0 8px rgba(92,214,146,.8)}
-  .tb-btn{width:30px;height:30px;border-radius:8px;background:var(--surface2);border:1px solid var(--outline);color:var(--muted);
-    font-size:14px;font-weight:800;cursor:pointer;display:grid;place-items:center;transition:.12s}
-  .tb-btn:hover{background:#2a2f3b;color:var(--text)}
-  .tb-btn.close:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
-
-  .body{flex:1;display:flex;gap:10px;padding:10px;min-height:0}
-  /* sidebar */
-  .sidebar{width:150px;background:var(--section);border:1px solid var(--outline);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:0 0 auto}
-  .side-label{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.8px;padding:6px 4px 4px 4px}
-  .tab-btn{height:34px;border-radius:8px;border:none;background:transparent;color:var(--muted);text-align:left;padding:0 12px;
-    font-size:12px;font-weight:700;cursor:pointer;position:relative;transition:.12s;display:flex;align-items:center}
-  .tab-btn:hover{background:#222632;color:var(--text)}
-  .tab-btn.active{background:var(--accent);color:#fff}
-  .tab-btn .ind{position:absolute;left:4px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#fff;opacity:0}
-  .tab-btn.active .ind{opacity:1}
-  .side-spacer{flex:1}
-  .side-foot{font-size:10px;color:#6f7688;text-align:center;padding:6px 0 2px}
-
-  /* pages */
-  .content{flex:1;min-width:0;min-height:0;position:relative}
-  .page{position:absolute;inset:0;overflow:auto;padding-right:4px;display:none}
-  .page.active{display:block}
-  .page::-webkit-scrollbar{width:6px}
-  .page::-webkit-scrollbar-thumb{background:#3a4052;border-radius:6px}
-  .page::-webkit-scrollbar-track{background:transparent}
-  .cols{display:flex;gap:10px;align-items:flex-start}
-  .col{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-
-  /* groupbox */
-  .gbox{background:var(--section);border:1px solid var(--outline);border-radius:10px;overflow:hidden}
-  .ghead{padding:10px 12px;border-bottom:1px solid #262a36}
-  .ghead .gtitle{font-size:13px;font-weight:800;color:var(--text)}
-  .ghead .gsub{font-size:10px;color:var(--muted);margin-top:3px}
-  .gbody{padding:10px;display:flex;flex-direction:column;gap:8px}
-
-  /* rows / controls */
-  .row{min-height:38px;display:flex;align-items:center;gap:10px;padding:4px 6px;border-radius:6px}
-  .row-label{font-size:13px;color:var(--text);flex:1;min-width:0}
-  .row-label.muted{color:var(--muted);font-size:12px}
-  .row-label.danger{color:var(--danger)}
-  .divider{height:1px;background:var(--outline);margin:4px 2px}
-
-  /* button */
-  .btn{height:34px;padding:0 16px;border-radius:8px;border:1px solid var(--accentDark);background:var(--accent);color:#fff;
-    font-size:12px;font-weight:800;cursor:pointer;transition:.12s;white-space:nowrap}
-  .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  .btn:active{transform:translateY(0)}
-  .btn.full{width:100%}
-  .btn.risky{background:var(--surface2);color:var(--danger);border-color:#6a3a42}
-  .btn.risky:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
-  .btn.confirm{background:var(--danger);color:#fff;border-color:var(--danger)}
-  .btnrow{display:flex;gap:8px}
-
-  /* toggle */
-  .toggle{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;width:100%}
-  .switch{width:42px;height:22px;background:var(--surface2);border:1px solid var(--outline);border-radius:20px;position:relative;transition:.16s;flex:0 0 auto}
-  .switch .knob{width:16px;height:16px;border-radius:50%;background:#bfc5d6;position:absolute;top:2px;left:3px;transition:.16s}
-  .toggle.on .switch{background:var(--accent);border-color:var(--accent)}
-  .toggle.on .switch .knob{left:21px;background:#fff}
-  .toggle.disabled{opacity:.45;pointer-events:none}
-  .keycap{margin-left:auto;font-size:11px;color:var(--muted);font-family:Consolas,monospace;background:#12141a;padding:3px 6px;border-radius:5px;border:1px solid #2a2e3a}
-
-  /* slider */
-  .slider-wrap{width:100%}
-  .slider-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .slider-top .name{font-size:13px;color:var(--text)}
-  .slider-top .val{font-size:12px;color:var(--accent);font-weight:700;min-width:36px;text-align:right}
-  .track{height:6px;background:#2a2e3a;border-radius:6px;position:relative;cursor:pointer}
-  .fill{height:100%;background:linear-gradient(90deg,var(--accentDark),var(--accent));border-radius:6px;width:50%;position:relative}
-  .fill .thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--accent);position:absolute;right:-7px;top:50%;transform:translateY(-50%);box-shadow:0 2px 6px rgba(0,0,0,.4)}
-
-  /* dropdown */
-  .dd{position:relative;width:100%}
-  .dd-head{height:36px;background:var(--element);border:1px solid var(--outline);border-radius:8px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:12px;color:var(--text);gap:8px}
-  .dd-head:hover{border-color:#4a5268}
-  .dd-head .sel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dd-head .arrow{color:var(--muted);font-size:10px;flex:0 0 auto}
-  .dd-list{display:none;position:absolute;top:40px;left:0;right:0;background:#151821;border:1px solid var(--outline);border-radius:8px;padding:4px;z-index:20;max-height:170px;overflow:auto;box-shadow:0 10px 24px rgba(0,0,0,.4)}
-  .dd.open .dd-list{display:block}
-  .dd-item{padding:8px 10px;font-size:12px;color:#d6d9e4;border-radius:6px;cursor:pointer}
-  .dd-item:hover{background:#232836}
-  .dd-item.active{background:rgba(112,140,255,.18);color:var(--accent);font-weight:700}
-  .dd-label{font-size:13px;color:var(--text);margin-bottom:6px}
-
-  /* textbox */
-  .tb-label{font-size:13px;color:var(--text);margin-bottom:6px}
-  .tb-input{width:100%;height:36px;background:var(--element);border:1px solid var(--outline);border-radius:8px;padding:0 10px;color:var(--text);font-size:12px;outline:none;font-family:inherit}
-  .tb-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(112,140,255,.12)}
-  .tb-input::placeholder{color:#6f7688}
-
-  /* keybind */
-  .keybind{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
-  .keybind .kname{font-size:13px;color:var(--text)}
-  .keybind .kbtn{min-width:90px;height:30px;padding:0 10px;background:var(--surface2);border:1px solid var(--outline);border-radius:6px;color:var(--accent);
-    font-size:11px;font-weight:800;font-family:Consolas,monospace;cursor:pointer}
-  .keybind .kbtn.listening{color:#fff;background:var(--accentDark);border-color:var(--accent);animation:pulse 1s infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(112,140,255,.4)}50%{box-shadow:0 0 0 5px rgba(112,140,255,0)}}
-
-  /* color picker */
-  .cp-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px}
-  .cp-row .cname{font-size:13px;color:var(--text)}
-  .swatch{width:42px;height:22px;border-radius:5px;border:1px solid var(--outline);cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-  .cp-panel{margin-top:8px;background:var(--surface);border:1px solid var(--outline);border-radius:8px;padding:8px;display:none}
-  .cp-panel.open{display:block}
-  .cp-sv{height:72px;border-radius:6px;position:relative;cursor:crosshair;background:red;overflow:hidden}
-  .cp-sv .white{position:absolute;inset:0;background:linear-gradient(90deg,#fff,transparent)}
-  .cp-sv .black{position:absolute;inset:0;background:linear-gradient(transparent,#000)}
-  .cp-sv .pick{width:10px;height:10px;border:2px solid #fff;border-radius:50%;position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #000;left:75%;top:25%}
-  .cp-hue{margin-top:8px;height:10px;border-radius:5px;cursor:pointer;position:relative;
-    background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
-  .cp-hue .hpick{width:6px;height:14px;border:2px solid #fff;border-radius:3px;position:absolute;top:-2px;left:60%;transform:translateX(-50%);box-shadow:0 0 0 1px #000}
-  .cp-hex{margin-top:8px;font-size:11px;color:var(--muted);font-family:Consolas,monospace;text-align:right}
-
-  .note{font-size:11px;color:#7f8698;line-height:1.45;padding:2px 2px}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aero UI — Interactive Demo (v2.2)</title>
+  <style>
+    :root{--accent:#708CFF;--accentDark:#566EDC;--bg:#0E0F14;--surface:#16181F;--surface2:#1E212A;--section:#1A1C24;--element:#14161D;--outline:#303442;--text:#F0F2F8;--muted:#9198AA;--danger:#FF6262;--success:#5CD692;--warn:#FFB86B;--font:ui-sans-serif,-apple-system,Segoe UI,Roboto,Arial,sans-serif;}
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(1000px 700px at 20% -10%,#1a2040 0%,#0b0c10 55%,#07080b 100%);color:var(--text);font:13px/1.35 var(--font);overflow:hidden}
+    .hint{position:fixed;left:16px;bottom:16px;color:#cfd3df;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);padding:10px 12px;border-radius:10px;backdrop-filter:blur(6px);font-size:12px;z-index:5}
+    .hint kbd{background:#1f2230;border:1px solid #3a3f55;padding:1px 6px;border-radius:5px;font:11px ui-monospace,Consolas,monospace;color:#fff}
+    .watermark{position:fixed;left:16px;top:14px;color:#d7d9e2;font:12px ui-monospace,Consolas,monospace;opacity:.9;z-index:4;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+    .notifs{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;width:290px}
+    .notif{background:var(--surface);border:1px solid var(--outline);border-radius:10px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45);position:relative;overflow:hidden;animation:pop .18s ease-out;transition:.2s}
+    .notif .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)} .notif .t{font-weight:700;font-size:13px;margin-bottom:4px} .notif .d{color:var(--muted);font-size:12px}
+    @keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .win{position:absolute;left:50%;top:50%;width:900px;height:560px;transform:translate(-50%,-50%);background:var(--bg);border:1px solid var(--outline);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.65);overflow:hidden;display:flex;flex-direction:column;min-width:640px;min-height:400px}
+    .win.hidden{display:none} .win-accent{height:2px;background:var(--accent)} .topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--outline);display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 16px;cursor:grab;user-select:none}
+    .title{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px} .subtitle{color:var(--muted);font-size:11px;margin-top:2px} .top-right{display:flex;align-items:center;gap:8px} .status{color:var(--muted);font-size:12px;margin-right:6px}
+    .tb-btn{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:#d7d9e2;font-size:16px;display:grid;place-items:center;cursor:pointer} .tb-btn:hover{background:#2a2d38} .tb-btn.close:hover{background:#5a2328;color:#fff}
+    .main{flex:1;display:flex;min-height:0} .sidebar{width:170px;background:var(--surface);border-right:1px solid var(--outline);padding:10px;display:flex;flex-direction:column;gap:8px}
+    .side-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 6px}
+    .search{width:100%;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:8px 10px;font-size:12px;outline:none} .search:focus{border-color:var(--accent)}
+    .tabbtn{height:36px;border-radius:8px;border:1px solid transparent;background:transparent;color:#c7cbda;display:flex;align-items:center;gap:8px;padding:0 10px;cursor:pointer;font-weight:700;font-size:12px;position:relative}
+    .tabbtn:hover{background:#1f2230} .tabbtn.active{background:var(--surface2);color:#fff;border-color:#2f3344} .tabbtn .dot{width:3px;height:16px;border-radius:2px;background:var(--accent);position:absolute;left:0;top:10px;display:none} .tabbtn.active .dot{display:block}
+    .content{flex:1;min-width:0;padding:14px 14px 16px 14px;overflow:auto} .content::-webkit-scrollbar{width:8px}.content::-webkit-scrollbar-thumb{background:#2a2e3a;border-radius:8px}
+    .page{display:none;gap:16px;align-items:flex-start} .page.active{display:flex} .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
+    .group{background:var(--section);border:1px solid var(--outline);border-radius:12px;overflow:hidden}
+    .group-h{height:38px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--outline);cursor:pointer;user-select:none}
+    .group-h .gd{width:3px;height:14px;border-radius:2px;background:var(--accent)} .group-h .gt{font-weight:700;font-size:13px;flex:1} .group-h .gc{color:var(--muted);font-size:11px}
+    .group.collapsed .group-b{display:none} .group.collapsed .group-h{border-bottom-color:transparent} .group-b{padding:10px;display:flex;flex-direction:column;gap:8px}
+    .row{min-height:38px;display:flex;align-items:center;gap:10px} .row.block{display:block} .label{font-size:13px;color:var(--text);flex:1} .muted{color:var(--muted);font-size:12px}
+    .para{background:var(--surface2);border:1px solid var(--outline);border-radius:8px;padding:10px} .para .pt{font-weight:700;font-size:13px;margin-bottom:4px} .para .pd{color:var(--muted);font-size:12px;line-height:1.4}
+    .divider{height:1px;background:var(--outline);margin:2px 0}
+    .toggle{display:flex;align-items:center;gap:10px;min-height:38px;cursor:pointer} .toggle .tlabel{flex:1;font-size:13px}
+    .switch{width:42px;height:22px;background:var(--surface2);border:1px solid var(--outline);border-radius:999px;position:relative;transition:.16s;flex:0 0 42px}
+    .switch::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#6a6f82;transition:.16s}
+    .toggle.on .switch{background:rgba(112,140,255,.18);border-color:var(--accent)} .toggle.on .switch::after{left:22px;background:var(--accent)}
+    .btn{height:36px;border-radius:8px;border:1px solid var(--accentDark);background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:0 14px;cursor:pointer;width:100%;font-family:inherit}
+    .btn.secondary{background:var(--surface2);color:var(--text);border-color:var(--outline)} .btn.danger{background:#3a1f24;color:var(--danger);border-color:#7a3a42} .btn.ghost{background:transparent;color:var(--text);border-color:var(--outline)}
+    .btnrow{display:flex;gap:8px}
+    .slider .shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px} .slider .sname{font-size:13px} .slider .sval{color:var(--accent);font:600 12px ui-monospace,Consolas,monospace;min-width:52px;text-align:right}
+    .track{height:8px;background:var(--element);border:1px solid var(--outline);border-radius:999px;position:relative;cursor:pointer} .fill{height:100%;width:40%;background:linear-gradient(90deg,var(--accentDark),var(--accent));border-radius:999px}
+    .knob{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--accent);position:absolute;top:50%;transform:translate(-50%,-50%);left:40%;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+    .textin{width:100%;height:36px;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px;outline:none;font-family:inherit} .textin:focus{border-color:var(--accent)}
+    .dd{position:relative} .dd-btn{width:100%;height:36px;background:var(--element);border:1px solid var(--outline);color:var(--text);border-radius:8px;padding:0 10px;font-size:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+    .dd.open .dd-btn{border-color:var(--accent)} .dd-list{display:none;position:absolute;left:0;right:0;top:40px;background:var(--element);border:1px solid var(--outline);border-radius:8px;max-height:170px;overflow:auto;z-index:30;padding:4px}
+    .dd.open .dd-list{display:block} .dd-item{padding:8px;border-radius:6px;color:#d6d9e6;cursor:pointer;font-size:12px} .dd-item:hover{background:#202432} .dd-item.sel{color:var(--accent);background:rgba(112,140,255,.08)}
+    .keybind{display:flex;align-items:center;min-height:38px;gap:8px} .keybind .klabel{flex:1;font-size:13px} .key{min-width:78px;height:30px;padding:0 10px;background:var(--element);border:1px solid var(--outline);border-radius:8px;color:var(--accent);font:700 11px ui-monospace,Consolas,monospace;display:grid;place-items:center;cursor:pointer}
+    .key.listening{color:#fff;border-color:var(--accent);box-shadow:0 0 0 2px rgba(112,140,255,.15) inset}
+    .colorrow{display:flex;align-items:center;min-height:38px;gap:10px} .swatch{width:54px;height:28px;border-radius:7px;border:1px solid var(--outline);cursor:pointer;position:relative;overflow:hidden} .swatch .checker{position:absolute;inset:0;background:linear-gradient(45deg,#777 25%,transparent 25%),linear-gradient(-45deg,#777 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#777 75%),linear-gradient(-45deg,transparent 75%,#777 75%);background-size:10px 10px;background-position:0 0,0 5px,5px -5px,-5px 0;opacity:.35} .swatch .inner{position:absolute;inset:3px;border-radius:4px;background:var(--accent)}
+    .cpop{display:none;margin-top:8px;background:var(--element);border:1px solid var(--outline);border-radius:10px;padding:10px} .cpop.open{display:block}
+    .sv{height:120px;border-radius:8px;border:1px solid #222;position:relative;cursor:crosshair;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,#f00)} .sv-dot{width:10px;height:10px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #000;position:absolute;right:20%;top:20%;transform:translate(50%,-50%)}
+    .hue{margin-top:8px;height:10px;border-radius:999px;border:1px solid #222;position:relative;cursor:pointer;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)} .hue-dot{width:6px;height:14px;border-radius:3px;background:#fff;border:1px solid #000;position:absolute;top:50%;left:60%;transform:translate(-50%,-50%)}
+    .alpha{margin-top:8px;height:10px;border-radius:999px;border:1px solid #222;position:relative;cursor:pointer;background:linear-gradient(90deg,rgba(112,140,255,0),rgba(112,140,255,1))} .alpha-dot{width:6px;height:14px;border-radius:3px;background:#fff;border:1px solid #000;position:absolute;top:50%;left:100%;transform:translate(-50%,-50%)}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:var(--element);border:1px solid var(--outline);padding:6px 10px;border-radius:999px;font-size:12px} .badge .bv{color:var(--accent);font-weight:700}
+    .progress{height:10px;background:var(--element);border:1px solid var(--outline);border-radius:999px;overflow:hidden} .progress .pf{height:100%;width:82%;background:linear-gradient(90deg,var(--accentDark),var(--accent));transition:width .2s}
+    .console{background:#0b0c10;border:1px solid var(--outline);border-radius:8px;padding:8px;height:100px;overflow:auto;font:11px/1.45 ui-monospace,Consolas,monospace;color:#cfd3df;white-space:pre-wrap}
+    .pill{font-size:10px;color:var(--muted);border:1px solid var(--outline);padding:2px 6px;border-radius:999px}
+    .onboard{position:absolute;right:24px;top:70px;background:var(--surface);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;width:270px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:40}
+    .onboard .ot{font-weight:700;margin-bottom:4px} .onboard .od{color:var(--muted);font-size:12px;line-height:1.4} .onboard .ok{margin-top:8px;height:28px;padding:0 10px;border-radius:7px;background:var(--accent);border:0;color:#fff;font-weight:700;cursor:pointer;font-family:inherit}
+    .resize{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize}
+    .chiprow{display:flex;gap:6px;flex-wrap:wrap} .chip{font-size:10px;padding:4px 8px;border-radius:999px;background:var(--element);border:1px solid var(--outline);color:var(--muted)}
+  </style>
 </head>
 <body>
-  <div class="watermark" id="watermark">Aero | v2 | 07:26</div>
-  <div class="notifs" id="notifs"></div>
-
+  <div class="watermark" id="watermark">Aero UI | demo | v2.2</div>
   <div class="win" id="win">
     <div class="win-accent"></div>
-    <div class="topbar">
-      <div class="titleblock">
-        <div class="title">Aero</div>
-        <div class="sub">v2.0.0</div>
-      </div>
-      <div class="top-right">
-        <div class="status"><span class="dot"></span><span id="statusText">Ready</span></div>
-        <button class="tb-btn" id="btnMin" title="Minimizar">-</button>
-        <button class="tb-btn close" id="btnClose" title="Cerrar">X</button>
-      </div>
+    <div class="topbar" id="dragHandle">
+      <div><div class="title">Aero <span class="pill">v2.2.0</span> <span class="pill">Default Dark</span></div><div class="subtitle">Dark, executor-friendly UI — interactive web demo</div></div>
+      <div class="top-right"><div class="status" id="statusText">Stable</div><button class="tb-btn" id="minBtn" title="Minimize">–</button><button class="tb-btn close" id="closeBtn" title="Close">×</button></div>
     </div>
-
-    <div class="body">
-      <aside class="sidebar">
+    <div class="main">
+      <div class="sidebar">
         <div class="side-label">SECTIONS</div>
-        <button class="tab-btn active" data-tab="main"><span class="ind"></span>Main</button>
-        <button class="tab-btn" data-tab="visuals"><span class="ind"></span>Visuals</button>
-        <button class="tab-btn" data-tab="settings"><span class="ind"></span>Settings</button>
-        <div class="side-spacer"></div>
-        <div class="side-foot">Aero UI v2.1.0</div>
-      </aside>
-
-      <main class="content">
-        <!-- MAIN TAB -->
-        <div class="page active" id="tab-main">
-          <div class="cols">
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">Player</div><div class="gsub">Local player settings</div></div>
-                <div class="gbody">
-                  <div class="row">
-                    <div class="toggle" id="togWalk" data-key="WalkSpeedEnabled">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Enable WalkSpeed</span>
-                    </div>
-                  </div>
-                  <div class="row" id="rowSpeed">
-                    <div class="slider-wrap">
-                      <div class="slider-top"><span class="name">WalkSpeed</span><span class="val" id="valSpeed">16</span></div>
-                      <div class="track" data-min="16" data-max="200" data-value="16" data-step="1" data-target="valSpeed" data-key="WalkSpeed">
-                        <div class="fill"><div class="thumb"></div></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="slider-wrap">
-                      <div class="slider-top"><span class="name">JumpPower</span><span class="val" id="valJump">50</span></div>
-                      <div class="track" data-min="50" data-max="300" data-value="50" data-step="1" data-target="valJump" data-key="JumpPower">
-                        <div class="fill"><div class="thumb"></div></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <button class="btn full" id="btnReset">Reset Character</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">Info</div></div>
-                <div class="gbody">
-                  <div class="row"><span class="row-label" id="lblStatus">Estado: idle</span></div>
-                  <div class="divider"></div>
-                  <div class="row"><span class="row-label muted">Bienvenido a Aero UI. Esto es un label muted.</span></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">Combat</div><div class="gsub">Aimbot & misc</div></div>
-                <div class="gbody">
-                  <div class="row">
-                    <div class="toggle on" id="togAimbot" data-key="Aimbot">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Aimbot</span>
-                      <span class="keycap">[ MB2 ]</span>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div style="width:100%">
-                      <div class="dd-label">Aim Part</div>
-                      <div class="dd" id="ddAim">
-                        <div class="dd-head"><span class="sel">Head</span><span class="arrow">v</span></div>
-                        <div class="dd-list">
-                          <div class="dd-item active" data-val="Head">Head</div>
-                          <div class="dd-item" data-val="HumanoidRootPart">HumanoidRootPart</div>
-                          <div class="dd-item" data-val="UpperTorso">UpperTorso</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="slider-wrap">
-                      <div class="slider-top"><span class="name">FOV</span><span class="val" id="valFov">90</span></div>
-                      <div class="track" data-min="10" data-max="300" data-value="90" data-step="1" data-target="valFov" data-key="FOV">
-                        <div class="fill"><div class="thumb"></div></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div style="width:100%">
-                      <div class="tb-label">Target Name</div>
-                      <input class="tb-input" id="inpTarget" placeholder="Player name..." />
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div style="width:100%">
-                      <div class="cp-row">
-                        <span class="cname">ESP Color</span>
-                        <div class="swatch" id="swatch" style="background:#FF6464"></div>
-                      </div>
-                      <div class="cp-panel" id="cpPanel">
-                        <div class="cp-sv" id="cpSv"><div class="white"></div><div class="black"></div><div class="pick" id="cpPick"></div></div>
-                        <div class="cp-hue" id="cpHue"><div class="hpick" id="cpHpick"></div></div>
-                        <div class="cp-hex" id="cpHex">#FF6464</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+        <input class="search" id="search" placeholder="Search options..." />
+        <button class="tabbtn active" data-tab="main"><span class="dot"></span>🏠 Main</button>
+        <button class="tabbtn" data-tab="visuals"><span class="dot"></span>👁 Visuals</button>
+        <button class="tabbtn" data-tab="settings"><span class="dot"></span>⚙ Settings</button>
+        <div style="margin-top:auto" class="muted">RightShift: toggle UI</div>
+      </div>
+      <div class="content">
+        <div class="page active" id="page-main">
+          <div class="col">
+            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Player</span><span class="gc">▾</span></div><div class="group-b">
+              <div class="para"><div class="pt">Welcome to Aero</div><div class="pd">Dark, executor-friendly UI library. Search, themes, font selector, configs, keybind modes, and stacked notifications.</div></div>
+              <div class="toggle on" data-toggle="walk" data-search="enable walkspeed toggle"><div class="tlabel">Enable WalkSpeed</div><div class="switch"></div></div>
+              <div class="slider" data-slider="walk" data-min="16" data-max="200" data-value="60" data-suffix=" ws" data-search="walkspeed slider"><div class="shead"><div class="sname">WalkSpeed</div><div class="sval">60 ws</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
+              <div class="slider" data-slider="jump" data-min="50" data-max="300" data-value="50" data-suffix="" data-search="jumppower slider"><div class="shead"><div class="sname">JumpPower</div><div class="sval">50</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
+              <div class="divider"></div>
+              <div class="btnrow"><button class="btn secondary" id="resetBtn">Reset character</button><button class="btn ghost" id="pingBtn">Ping</button></div>
+            </div></div>
+            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Aimbot</span><span class="gc">▾</span></div><div class="group-b">
+              <div class="toggle" data-toggle="aim" data-search="enable aimbot toggle"><div class="tlabel">Enable Aimbot</div><div class="switch"></div></div>
+              <div class="toggle on" data-toggle="team" data-search="team check toggle"><div class="tlabel">Team Check</div><div class="switch"></div></div>
+              <div class="block" data-search="aim part dropdown"><div class="label" style="margin-bottom:6px">Aim Part</div><div class="dd" id="aimpart"><button class="dd-btn" type="button"><span class="dd-val">Head</span><span style="color:var(--muted)">▾</span></button><div class="dd-list"><div class="dd-item sel" data-val="Head">Head</div><div class="dd-item" data-val="HumanoidRootPart">HumanoidRootPart</div><div class="dd-item" data-val="UpperTorso">UpperTorso</div></div></div></div>
+              <div class="keybind" data-search="aim key keybind"><div class="klabel">Aim Key <span class="muted">(Hold)</span></div><div class="key" id="aimKey">E</div></div>
+              <div class="chiprow"><span class="chip">Mode: Hold</span><span class="chip">Safe callbacks</span><span class="chip">Flag registry</span></div>
+            </div></div>
+          </div>
+          <div class="col">
+            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Misc</span><span class="gc">▾</span></div><div class="group-b">
+              <div class="block" data-search="webhook url textbox"><div class="label" style="margin-bottom:6px">Webhook URL</div><input class="textin" id="webhook" placeholder="https://..." /><div class="muted" id="webhookMirror" style="margin-top:6px;min-height:16px"></div></div>
+              <div class="keybind" data-search="ui toggle keybind rightshift"><div class="klabel">UI Toggle Key</div><div class="key" id="uiKey">RightShift</div></div>
+              <div class="btnrow"><button class="btn" id="notifyBtn">Notify</button><button class="btn secondary" id="warnBtn">Warn</button></div>
+              <button class="btn danger" id="errBtn">Error notify</button>
+            </div></div>
+            <div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Status</span><span class="gc">▾</span></div><div class="group-b">
+              <div class="row" style="justify-content:space-between"><div class="label">Load progress</div><div class="badge">Value <span class="bv" id="progVal">82%</span></div></div>
+              <div class="progress"><div class="pf" id="prog" style="width:82%"></div></div>
+              <div class="label" style="margin-top:4px">Console</div><div class="console" id="console">[Aero] UI loaded.
+[Aero] Theme: Default Dark
+[Aero] Font: Gotham
+[Aero] Ready.</div>
+            </div></div>
           </div>
         </div>
 
-        <!-- VISUALS TAB -->
-        <div class="page" id="tab-visuals">
-          <div class="cols">
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">ESP</div></div>
-                <div class="gbody">
-                  <div class="row">
-                    <div class="toggle" id="togEsp" data-key="ESP">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Enable ESP</span>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="toggle" id="togBoxes" data-key="Boxes">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Boxes</span>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="toggle" id="togNames" data-key="Names">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Names</span>
-                    </div>
-                  </div>
-                  <div class="note">Los toggles se pueden leer como flags (Library.Flags.*) igual que en la lib real.</div>
-                </div>
-              </div>
+        <div class="page" id="page-visuals">
+          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">ESP</span><span class="gc">▾</span></div><div class="group-b">
+            <div class="toggle" data-toggle="box" data-search="box esp toggle"><div class="tlabel">Box ESP</div><div class="switch"></div></div>
+            <div class="toggle" data-toggle="name" data-search="name esp toggle"><div class="tlabel">Name ESP</div><div class="switch"></div></div>
+            <div class="colorrow" data-search="esp color colorpicker alpha hex"><div class="label">ESP Color (Alpha + HEX)</div><div class="swatch" id="colorSwatch"><div class="checker"></div><div class="inner" id="colorInner"></div></div></div>
+            <div class="cpop" id="cpop">
+              <div class="sv" id="sv"><div class="sv-dot" id="svDot"></div></div>
+              <div class="hue" id="hue"><div class="hue-dot" id="hueDot"></div></div>
+              <div class="alpha" id="alpha"><div class="alpha-dot" id="alphaDot"></div></div>
+              <div class="row" style="margin-top:8px;gap:8px"><input class="textin" id="hexOut" value="#708CFF" style="flex:1" /><button class="btn secondary" id="copyHex" style="width:auto;padding:0 12px">Copy</button></div>
+              <div class="muted" id="alphaOut" style="margin-top:6px">Alpha: 100%</div>
             </div>
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">World</div></div>
-                <div class="gbody">
-                  <div class="row">
-                    <div class="slider-wrap">
-                      <div class="slider-top"><span class="name">Brightness</span><span class="val" id="valBright">1</span></div>
-                      <div class="track" data-min="0" data-max="3" data-value="1" data-step="0.1" data-target="valBright" data-key="Brightness">
-                        <div class="fill"><div class="thumb"></div></div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="toggle" id="togFullbright" data-key="Fullbright">
-                      <div class="switch"><div class="knob"></div></div>
-                      <span class="row-label">Fullbright</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          </div></div></div>
+          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">World</span><span class="gc">▾</span></div><div class="group-b">
+            <div class="toggle" data-toggle="fullbright" data-search="fullbright toggle"><div class="tlabel">Fullbright</div><div class="switch"></div></div>
+            <div class="slider" data-slider="fov" data-min="70" data-max="120" data-value="90" data-suffix="" data-search="field of view fov slider"><div class="shead"><div class="sname">Field of View</div><div class="sval">90</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
+            <div class="slider" data-slider="bright" data-min="0" data-max="5" data-value="1" data-suffix="" data-step="0.1" data-search="brightness slider"><div class="shead"><div class="sname">Brightness</div><div class="sval">1.0</div></div><div class="track"><div class="fill"></div><div class="knob"></div></div></div>
+            <div class="para"><div class="pt">Note</div><div class="pd">This is a web preview of the Roblox library's look & feel. The real UI runs inside Roblox (executor/CoreGui).</div></div>
+          </div></div></div>
         </div>
 
-        <!-- SETTINGS TAB -->
-        <div class="page" id="tab-settings">
-          <div class="cols">
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">UI</div></div>
-                <div class="gbody">
-                  <div class="row">
-                    <div class="keybind">
-                      <span class="kname">Toggle UI Key</span>
-                      <button class="kbtn" id="kbToggle">RightShift</button>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div style="width:100%">
-                      <div class="dd-label">Theme</div>
-                      <div class="dd" id="ddTheme">
-                        <div class="dd-head"><span class="sel">Dark</span><span class="arrow">v</span></div>
-                        <div class="dd-list">
-                          <div class="dd-item active" data-val="Dark">Dark</div>
-                          <div class="dd-item" data-val="Ocean">Ocean</div>
-                          <div class="dd-item" data-val="Rose">Rose</div>
-                          <div class="dd-item" data-val="Mint">Mint</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="row" style="margin-top:4px">
-                    <button class="btn full risky" id="btnUnload">Unload UI</button>
-                  </div>
-                  <div class="note">“Unload UI” destruye la ventana (como <code>Library:Unload()</code>). El botón de abajo la restaura para seguir probando el demo.</div>
-                  <div class="row">
-                    <button class="btn full" id="btnRestore" style="background:var(--surface2);border-color:var(--outline);color:var(--text)">Restaurar demo</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="col">
-              <div class="gbox">
-                <div class="ghead"><div class="gtitle">Feedback</div></div>
-                <div class="gbody">
-                  <div class="row"><button class="btn full" id="btnNotify">Probar notificación</button></div>
-                  <div class="row"><button class="btn full" id="btnNotify2" style="background:var(--surface2);border-color:var(--outline);color:var(--text)">Notificación larga</button></div>
-                  <div class="divider"></div>
-                  <div class="row">
-                    <div style="width:100%">
-                      <div class="tb-label">Texto de prueba</div>
-                      <input class="tb-input" id="inpTest" placeholder="Escribí algo..." />
-                    </div>
-                  </div>
-                  <div class="note" id="mirrorText">Espejo: (vacío)</div>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div class="page" id="page-settings">
+          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Interface</span><span class="gc">▾</span></div><div class="group-b">
+            <div class="block" data-search="theme selector dark"><div class="label" style="margin-bottom:6px">Theme</div><div class="dd" id="themeDD"><button class="dd-btn" type="button"><span class="dd-val">Default Dark</span><span style="color:var(--muted)">▾</span></button><div class="dd-list">
+              <div class="dd-item sel" data-val="Default Dark">Default Dark</div><div class="dd-item" data-val="Midnight">Midnight</div><div class="dd-item" data-val="Obsidian">Obsidian</div><div class="dd-item" data-val="Amoled">Amoled</div><div class="dd-item" data-val="Ocean">Ocean</div>
+            </div></div></div>
+            <div class="block" data-search="font selector ui font"><div class="label" style="margin-bottom:6px">Font</div><div class="dd" id="fontDD"><button class="dd-btn" type="button"><span class="dd-val">Gotham (default)</span><span style="color:var(--muted)">▾</span></button><div class="dd-list">
+              <div class="dd-item sel" data-val="Gotham">Gotham (default)</div><div class="dd-item" data-val="System">System UI</div><div class="dd-item" data-val="Mono">Monospace</div><div class="dd-item" data-val="Serif">Serif</div>
+            </div></div></div>
+            <div class="block" data-search="accent color"><div class="label" style="margin-bottom:6px">Accent override (HEX)</div><input class="textin" id="accentIn" value="#708CFF" /></div>
+            <div class="toggle on" data-toggle="onboard" data-search="onboarding tip"><div class="tlabel">Show onboarding tip</div><div class="switch"></div></div>
+            <div class="para"><div class="pt">Aero v2.2.0</div><div class="pd">Dark, executor-friendly, English-only. Themes, fonts, search, configs, safe callbacks, stacked notifications.</div></div>
+          </div></div></div>
+          <div class="col"><div class="group" data-group><div class="group-h"><span class="gd"></span><span class="gt">Configuration</span><span class="gc">▾</span></div><div class="group-b">
+            <div class="para"><div class="pt">Config system</div><div class="pd">Save / Load / Auto-save / Export &amp; Import / versioned payload (demo preview).</div></div>
+            <div class="block" data-search="config name"><div class="label" style="margin-bottom:6px">Config name</div><input class="textin" id="cfgName" value="default" /></div>
+            <div class="btnrow"><button class="btn secondary" id="saveBtn">Save</button><button class="btn secondary" id="loadBtn">Load</button></div>
+            <div class="btnrow"><button class="btn ghost" id="exportBtn">Export</button><button class="btn ghost" id="importBtn">Import</button></div>
+            <button class="btn danger" id="unloadBtn">Unload UI (double click)</button>
+            <div class="muted" id="cfgStatus">No config action yet.</div>
+          </div></div></div>
         </div>
-      </main>
+      </div>
     </div>
+    <div class="onboard" id="onboard"><div class="ot">Quick tip</div><div class="od">Press <b>RightShift</b> to toggle the UI. Use the search box to filter options. Groups are collapsible.</div><button class="ok" id="onboardOk">Got it</button></div>
+    <div class="resize" id="resize" title="Resize"></div>
   </div>
-
-  <div class="hint">Tip: hacé click en los tabs, toggles, sliders, dropdowns, color picker y keybind. RightShift oculta/muestra la ventana (como en la lib).</div>
-
+  <div class="notifs" id="notifs"></div>
+  <div class="hint">Interactive demo: <kbd>RightShift</kbd> toggles UI · drag top bar · resize corner · try themes, font, search, alpha color, stacked notifications.</div>
 <script>
-  // --- utilities ---
+(() => {
   const $ = (s, r=document) => r.querySelector(s);
   const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
-  const notifs = $('#notifs');
-  function notify(title, desc, time=3){
-    const n = document.createElement('div');
-    n.className = 'notif';
-    n.innerHTML = '<div class="bar"></div><div class="nt"></div><div class="nd"></div>';
-    n.querySelector('.nt').textContent = title;
-    n.querySelector('.nd').textContent = desc;
-    notifs.appendChild(n);
-    setTimeout(()=>{ n.classList.add('hide'); n.addEventListener('animationend', ()=>n.remove(), {once:true}); }, time*1000);
+  const win = $('#win'), notifs = $('#notifs');
+  const state = { accent: '#708CFF', hue: 225, sv: {s:0.56, v:1}, alpha:1, aimKey:'E', uiKey:'RightShift', listening:null };
+  function notify(title, desc, type='info') {
+    const n = document.createElement('div'); n.className='notif';
+    const color = type==='success'? 'var(--success)' : type==='warn'? 'var(--warn)' : type==='error'? 'var(--danger)' : 'var(--accent)';
+    n.innerHTML = `<div class="bar" style="background:${color}"></div><div class="t"></div><div class="d"></div>`;
+    n.querySelector('.t').textContent = title; n.querySelector('.d').textContent = desc;
+    notifs.appendChild(n); setTimeout(()=>{ n.style.opacity='0'; n.style.transform='translateY(8px)'; setTimeout(()=>n.remove(),220); }, 2600);
+    while (notifs.children.length > 4) notifs.firstChild.remove();
   }
+  function log(msg){ const c=$('#console'); c.textContent += "\n"+msg; c.scrollTop=c.scrollHeight; }
+  // tabs
+  $$('.tabbtn').forEach(btn => btn.addEventListener('click', () => { $$('.tabbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const t=btn.dataset.tab; $$('.page').forEach(p=>p.classList.toggle('active', p.id==='page-'+t)); }));
+  // collapsible groups
+  $$('.group-h').forEach(h => h.addEventListener('click', () => { const g=h.parentElement; g.classList.toggle('collapsed'); h.querySelector('.gc').textContent = g.classList.contains('collapsed') ? '▸' : '▾'; }));
+  // toggles
+  $$('.toggle').forEach(t => t.addEventListener('click', () => { t.classList.toggle('on'); const name=t.dataset.toggle; if(name==='walk') setSliderEnabled('walk', t.classList.contains('on')); if(name==='fullbright') document.body.style.filter = t.classList.contains('on') ? 'brightness(1.15) saturate(1.05)' : ''; if(name==='onboard') $('#onboard').style.display = t.classList.contains('on') ? '' : 'none'; log('[Toggle] '+name+' = '+t.classList.contains('on')); }));
+  // sliders
+  function fmtVal(v, step, suffix){ const n = (step && step < 1) ? (Math.round(v*10)/10).toFixed(1) : String(Math.round(v)); return n + (suffix||''); }
+  function setSlider(sl, v){ const min=+sl.dataset.min,max=+sl.dataset.max,step=parseFloat(sl.dataset.step||'1'),suffix=sl.dataset.suffix||''; v=Math.min(max,Math.max(min,v)); v = (step && step<1)? Math.round(v/step)*step : Math.round(v/step)*step; if(step>=1) v=Math.round(v); sl.dataset.value=v; const pct=((v-min)/(max-min))*100; sl.querySelector('.fill').style.width=pct+'%'; sl.querySelector('.knob').style.left=pct+'%'; sl.querySelector('.sval').textContent=fmtVal(v,step,suffix); }
+  function setSliderEnabled(name,on){ const sl=document.querySelector(`.slider[data-slider="${name}"]`); if(!sl) return; sl.style.opacity=on?'1':'0.45'; sl.style.pointerEvents=on?'auto':'none'; }
+  $$('.slider').forEach(sl => { setSlider(sl,+sl.dataset.value); let dragging=false; const track=sl.querySelector('.track'); const setFrom=(cx)=>{ const r=track.getBoundingClientRect(); const t=Math.min(1,Math.max(0,(cx-r.left)/r.width)); const min=+sl.dataset.min,max=+sl.dataset.max; setSlider(sl, min+(max-min)*t); }; track.addEventListener('mousedown',e=>{dragging=true; setFrom(e.clientX);}); window.addEventListener('mousemove',e=>{if(dragging) setFrom(e.clientX);}); window.addEventListener('mouseup',()=>dragging=false); });
+  setSliderEnabled('walk', true);
+  // dropdowns
+  $$('.dd').forEach(dd => { const btn=dd.querySelector('.dd-btn'); const valEl=dd.querySelector('.dd-val'); btn.addEventListener('click',(e)=>{ e.stopPropagation(); const was=dd.classList.contains('open'); $$('.dd').forEach(d=>d.classList.remove('open')); if(!was) dd.classList.add('open'); }); dd.querySelectorAll('.dd-item').forEach(it=> it.addEventListener('click',(e)=>{ e.stopPropagation(); dd.querySelectorAll('.dd-item').forEach(x=>x.classList.remove('sel')); it.classList.add('sel'); valEl.textContent=it.dataset.val; dd.classList.remove('open'); if(dd.id==='themeDD') applyTheme(it.dataset.val); if(dd.id==='fontDD') applyFont(it.dataset.val); log('[Dropdown] '+(dd.id||'dd')+' = '+it.dataset.val); })); });
+  document.addEventListener('click', ()=> $$('.dd').forEach(d=>d.classList.remove('open')));
+  // themes + fonts
+  const themes = { 'Default Dark':{bg:'#0E0F14',surface:'#16181F',surface2:'#1E212A',section:'#1A1C24',element:'#14161D',outline:'#303442',text:'#F0F2F8',muted:'#9198AA',accent:'#708CFF',accentDark:'#566EDC'}, 'Midnight':{bg:'#0A0D14',surface:'#111522',surface2:'#171D2E',section:'#141A28',element:'#0F1420',outline:'#2A3350',text:'#EDF1FF',muted:'#8E9ABB',accent:'#7B93FF',accentDark:'#5E74E6'}, 'Obsidian':{bg:'#101010',surface:'#171717',surface2:'#202020',section:'#1A1A1A',element:'#141414',outline:'#333333',text:'#F2F2F2',muted:'#A0A0A0',accent:'#8FA2FF',accentDark:'#7085E6'}, 'Amoled':{bg:'#000000',surface:'#0A0A0A',surface2:'#121212',section:'#0D0D0D',element:'#080808',outline:'#242424',text:'#F5F5F5',muted:'#9A9A9A',accent:'#7F95FF',accentDark:'#667CE0'}, 'Ocean':{bg:'#0B1117',surface:'#121B24',surface2:'#182432',section:'#15202B',element:'#101922',outline:'#2B3B4E',text:'#ECF4FF',muted:'#93A7BD',accent:'#59A8FF',accentDark:'#3E86D6'} };
+  function applyTheme(name){ const t=themes[name]||themes['Default Dark']; const r=document.documentElement.style; r.setProperty('--bg',t.bg); r.setProperty('--surface',t.surface); r.setProperty('--surface2',t.surface2); r.setProperty('--section',t.section); r.setProperty('--element',t.element); r.setProperty('--outline',t.outline); r.setProperty('--text',t.text); r.setProperty('--muted',t.muted); r.setProperty('--accent',t.accent); r.setProperty('--accentDark',t.accentDark); state.accent=t.accent; $('#accentIn').value=t.accent; $('#hexOut').value=t.accent; $('#colorInner').style.background=t.accent; document.querySelector('.title .pill:nth-child(2)').textContent=name; log('[Theme] '+name); notify('Theme','Applied '+name,'info'); renderColor(true); }
+  function applyFont(name){ const map={Gotham:"ui-sans-serif,-apple-system,Segoe UI,Roboto,Arial,sans-serif", System:"ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif", Mono:"ui-monospace,SFMono-Regular,Consolas,monospace", Serif:"Georgia,Cambria,'Times New Roman',serif"}; document.documentElement.style.setProperty('--font', map[name]||map.Gotham); log('[Font] '+name); notify('Font','Applied '+name,'info'); }
+  $('#accentIn').addEventListener('input',(e)=>{ const v=e.target.value.trim(); if(/^#([0-9a-fA-F]{6})$/.test(v)){ document.documentElement.style.setProperty('--accent',v); $('#colorInner').style.background=v; $('#hexOut').value=v; state.accent=v; renderColor(true); } });
+  // keybinds
+  function setListening(which,on){ state.listening=on?which:null; $('#aimKey').classList.toggle('listening',state.listening==='aim'); $('#uiKey').classList.toggle('listening',state.listening==='ui'); if(on)(which==='aim'?$('#aimKey'):$('#uiKey')).textContent='...'; else { $('#aimKey').textContent=state.aimKey; $('#uiKey').textContent=state.uiKey; } }
+  $('#aimKey').addEventListener('click',(e)=>{e.stopPropagation(); setListening('aim', state.listening!=='aim');}); $('#uiKey').addEventListener('click',(e)=>{e.stopPropagation(); setListening('ui', state.listening!=='ui');});
+  window.addEventListener('keydown',(e)=>{ if(state.listening){ e.preventDefault(); const k=e.code==='Escape'?'None':(e.key===' '?'Space':(e.code.startsWith('Shift')?e.code:e.key)); if(state.listening==='aim') state.aimKey=k; else state.uiKey=k; setListening(null,false); log('[Keybind] set to '+k); return; } if(e.code===state.uiKey || (state.uiKey==='RightShift' && e.code==='ShiftRight')){ toggleWindow(); } });
+  // actions
+  $('#notifyBtn').addEventListener('click',()=>notify('Aero','This is a stacked notification.','success'));
+  $('#warnBtn').addEventListener('click',()=>notify('Warning','Something needs attention.','warn'));
+  $('#errBtn').addEventListener('click',()=>notify('Error','Example error notification.','error'));
+  $('#resetBtn').addEventListener('click',()=>{ notify('Player','Character reset (demo).','info'); log('[Action] Reset character'); });
+  $('#pingBtn').addEventListener('click',()=>{ notify('Info','Pong! UI is responsive.','info'); log('[Action] Ping'); });
+  $('#saveBtn').addEventListener('click',()=>{ const n=$('#cfgName').value||'default'; $('#cfgStatus').textContent="Saved '"+n+"' (demo)."; notify('Config',"Saved '"+n+"'",'success'); log('[Config] Saved '+n); });
+  $('#loadBtn').addEventListener('click',()=>{ const n=$('#cfgName').value||'default'; $('#cfgStatus').textContent="Loaded '"+n+"' (demo)."; notify('Config',"Loaded '"+n+"'",'info'); log('[Config] Loaded '+n); });
+  $('#exportBtn').addEventListener('click',()=>{ navigator.clipboard?.writeText(JSON.stringify({theme:'Default Dark',accent:state.accent,alpha:state.alpha},null,2)); notify('Config','Exported to clipboard (demo).','success'); $('#cfgStatus').textContent='Exported config JSON to clipboard.'; });
+  $('#importBtn').addEventListener('click',()=>{ notify('Config','Import expects JSON (demo).','info'); $('#cfgStatus').textContent='Import: paste JSON in a real build.'; });
+  let unloadArmed=false; $('#unloadBtn').addEventListener('click',()=>{ if(!unloadArmed){ unloadArmed=true; $('#unloadBtn').textContent='Click again to confirm'; setTimeout(()=>{unloadArmed=false; $('#unloadBtn').textContent='Unload UI (double click)';},1500); return; } win.classList.add('hidden'); $('#watermark').style.display='none'; notify('Aero','UI unloaded (demo). Refresh page to restore.','warn'); });
+  $('#webhook').addEventListener('input', e=> $('#webhookMirror').textContent = e.target.value ? ('Value: '+e.target.value) : '');
+  function toggleWindow(){ win.classList.toggle('hidden'); log('[UI] toggled'); }
+  $('#minBtn').addEventListener('click', ()=>{ const collapsed = win.style.height === '54px'; win.style.height = collapsed ? '' : '54px'; win.style.overflow = collapsed ? '' : 'hidden'; });
+  $('#closeBtn').addEventListener('click', ()=> win.classList.add('hidden'));
+  // drag
+  (function drag(){ const handle=$('#dragHandle'); let d=false,sx=0,sy=0,sl=0,st=0; handle.addEventListener('mousedown', e=>{ if(e.target.closest('.tb-btn')) return; d=true; const r=win.getBoundingClientRect(); sl=r.left; st=r.top; sx=e.clientX; sy=e.clientY; win.style.transform='none'; win.style.left=sl+'px'; win.style.top=st+'px'; handle.style.cursor='grabbing'; }); window.addEventListener('mousemove', e=>{ if(!d) return; let nl=sl+(e.clientX-sx), nt=st+(e.clientY-sy); const pad=10; nl=Math.max(pad, Math.min(window.innerWidth - win.offsetWidth - pad, nl)); nt=Math.max(pad, Math.min(window.innerHeight - 60, nt)); win.style.left=nl+'px'; win.style.top=nt+'px'; }); window.addEventListener('mouseup', ()=> {d=false; handle.style.cursor='grab';}); })();
+  // resize
+  (function resize(){ const h=$('#resize'); let r=false,sx=0,sy=0,sw=0,sh=0; h.addEventListener('mousedown', e=>{ r=true; sx=e.clientX; sy=e.clientY; sw=win.offsetWidth; sh=win.offsetHeight; e.preventDefault(); }); window.addEventListener('mousemove', e=>{ if(!r) return; win.style.width=Math.max(640, sw+(e.clientX-sx))+'px'; win.style.height=Math.max(400, sh+(e.clientY-sy))+'px'; }); window.addEventListener('mouseup', ()=> r=false); })();
+  // onboarding
+  $('#onboardOk').addEventListener('click', ()=> $('#onboard').style.display='none'); setTimeout(()=>{ const o=$('#onboard'); if(o && o.style.display!=='none') { o.style.opacity='0'; o.style.transition='.25s'; setTimeout(()=>o.style.display='none',260);} }, 9000);
+  // search
+  $('#search').addEventListener('input', (e)=>{ const q=e.target.value.toLowerCase().trim(); $$('.group').forEach(g=>{ let any=false; g.querySelectorAll('[data-search], .para, .btn, .badge, .console, .muted').forEach(el=>{ const text=(el.dataset.search || el.textContent).toLowerCase(); const match=!q || text.includes(q); if(el.matches('[data-search], .para')) el.style.display = match ? '' : 'none'; if(match) any=true; }); g.style.display = (!q || any) ? '' : 'none'; }); });
+  // color picker (HSV + alpha)
+  const sv=$('#sv'), svDot=$('#svDot'), hue=$('#hue'), hueDot=$('#hueDot'), alphaEl=$('#alpha'), alphaDot=$('#alphaDot');
+  function hsvToRgb(h,s,v){ const f=(n,k=(n+h/60)%6)=>v-v*s*Math.max(Math.min(k,4-k,1),0); return [Math.round(f(5)*255),Math.round(f(3)*255),Math.round(f(1)*255)]; }
+  function rgbToHex(r,g,b){ const to=x=>x.toString(16).padStart(2,'0'); return ('#'+to(r)+to(g)+to(b)).toUpperCase(); }
+  function renderColor(fromTheme){ const [r,g,b]=hsvToRgb(state.hue,state.sv.s,state.sv.v); const hex=rgbToHex(r,g,b); state.accent=hex; if(!fromTheme){ document.documentElement.style.setProperty('--accent',hex); $('#accentIn').value=hex; } $('#colorInner').style.background=`rgba(${r},${g},${b},${state.alpha})`; $('#hexOut').value=hex; sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${state.hue},100%,50%))`; svDot.style.left=(state.sv.s*100)+'%'; svDot.style.top=((1-state.sv.v)*100)+'%'; hueDot.style.left=((state.hue/360)*100)+'%'; alphaEl.style.background=`linear-gradient(90deg, rgba(${r},${g},${b},0), rgba(${r},${g},${b},1))`; alphaDot.style.left=(state.alpha*100)+'%'; $('#alphaOut').textContent='Alpha: '+Math.round(state.alpha*100)+'%'; }
+  $('#colorSwatch').addEventListener('click', ()=> $('#cpop').classList.toggle('open'));
+  function bindDrag(el, fn){ el.addEventListener('mousedown', e=>{ const mv=(ev)=>fn(ev); fn(e); const up=()=>{window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up);}; window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up); }); }
+  bindDrag(sv, ev=>{ const r=sv.getBoundingClientRect(); state.sv.s=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)); state.sv.v=1-Math.min(1,Math.max(0,(ev.clientY-r.top)/r.height)); renderColor(); });
+  bindDrag(hue, ev=>{ const r=hue.getBoundingClientRect(); state.hue=Math.min(360,Math.max(0,((ev.clientX-r.left)/r.width)*360)); renderColor(); });
+  bindDrag(alphaEl, ev=>{ const r=alphaEl.getBoundingClientRect(); state.alpha=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)); renderColor(); });
+  $('#copyHex').addEventListener('click', ()=>{ navigator.clipboard?.writeText($('#hexOut').value); notify('Color','Copied '+$('#hexOut').value,'success'); });
+  $('#hexOut').addEventListener('input', e=>{ const v=e.target.value.trim(); if(/^#([0-9a-fA-F]{6})$/.test(v)){ $('#colorInner').style.background=v; document.documentElement.style.setProperty('--accent',v); state.accent=v; $('#accentIn').value=v; } });
 
-  // --- tabs ---
-  $$('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      $$('.tab-btn').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      const id = btn.dataset.tab;
-      $$('.page').forEach(p=>p.classList.toggle('active', p.id === 'tab-' + id));
-    });
-  });
-
-  // --- window controls ---
-  const win = $('#win');
-  let minimized = false;
-  $('#btnClose').addEventListener('click', () => { win.classList.add('hidden'); $('#statusText').textContent = 'Closed'; notify('Window','Ventana cerrada (demo).',2); });
-  $('#btnMin').addEventListener('click', () => {
-    minimized = !minimized;
-    $('.body').style.display = minimized ? 'none' : 'flex';
-    win.style.height = minimized ? '76px' : '520px';
-    $('#statusText').textContent = minimized ? 'Minimized' : 'Ready';
-  });
-  // toggle key (RightShift) like the lib
-  let toggleKey = 'ShiftRight';
-  document.addEventListener('keydown', (e) => {
-    if(e.code === toggleKey){
-      const hidden = win.classList.toggle('hidden');
-      $('#statusText').textContent = hidden ? 'Hidden' : 'Ready';
-      e.preventDefault();
-    }
-    // keybind capture
-    if(listeningKeybind){
-      e.preventDefault();
-      const name = e.code === 'Escape' ? 'None' : e.code.replace('Key','').replace('Digit','');
-      listeningKeybind.textContent = name;
-      listeningKeybind.classList.remove('listening');
-      if(e.code === 'Escape') toggleKey = '';
-      else toggleKey = e.code;
-      listeningKeybind = null;
-      notify('Keybind', 'Toggle key: ' + (name||'None'), 2);
-    }
-  });
-
-  // --- toggles ---
-  $$('.toggle').forEach(t => {
-    t.addEventListener('click', () => {
-      if(t.classList.contains('disabled')) return;
-      t.classList.toggle('on');
-      const key = t.dataset.key;
-      const on = t.classList.contains('on');
-      if(key === 'WalkSpeedEnabled'){
-        $('#rowSpeed').style.opacity = on ? '1' : '.45';
-        $('#rowSpeed').style.pointerEvents = on ? 'auto' : 'none';
-        notify('Toggle', 'WalkSpeed ' + (on? 'activado':'desactivado'), 1.6);
-      }
-      if(key === 'Aimbot') notify('Aimbot', on ? 'ON' : 'OFF', 1.4);
-      if(key === 'ESP') notify('ESP', on ? 'ESP activado' : 'ESP desactivado', 1.4);
-    });
-  });
-  // initial dependency state (WalkSpeed depends on WalkSpeedEnabled=false)
-  $('#rowSpeed').style.opacity = '.45';
-  $('#rowSpeed').style.pointerEvents = 'none';
-
-  // --- sliders ---
-  $$('.track').forEach(track => {
-    const fill = track.querySelector('.fill');
-    const min = parseFloat(track.dataset.min), max = parseFloat(track.dataset.max), step = parseFloat(track.dataset.step);
-    let value = parseFloat(track.dataset.value);
-    const target = $('#' + track.dataset.target);
-    const render = () => {
-      const pct = ((value - min) / (max - min)) * 100;
-      fill.style.width = pct + '%';
-      target.textContent = (Math.round(value * 100) / 100).toString();
-    };
-    const setFromX = (clientX) => {
-      const r = track.getBoundingClientRect();
-      let t = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-      let v = min + t * (max - min);
-      v = Math.round(v / step) * step;
-      value = Math.min(max, Math.max(min, v));
-      render();
-    };
-    render();
-    let dragging = false;
-    track.addEventListener('mousedown', (e)=>{ dragging=true; setFromX(e.clientX); });
-    window.addEventListener('mousemove', (e)=>{ if(dragging) setFromX(e.clientX); });
-    window.addEventListener('mouseup', ()=> dragging=false);
-    track.addEventListener('click', (e)=> setFromX(e.clientX));
-  });
-
-  // --- dropdowns ---
-  $$('.dd').forEach(dd => {
-    const head = dd.querySelector('.dd-head');
-    const sel = dd.querySelector('.sel');
-    head.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const was = dd.classList.contains('open');
-      $$('.dd').forEach(d=>d.classList.remove('open'));
-      if(!was) dd.classList.add('open');
-    });
-    dd.querySelectorAll('.dd-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dd.querySelectorAll('.dd-item').forEach(i=>i.classList.remove('active'));
-        item.classList.add('active');
-        sel.textContent = item.dataset.val;
-        dd.classList.remove('open');
-        if(dd.id === 'ddAim') notify('Aim Part', 'Seleccionado: ' + item.dataset.val, 1.5);
-        if(dd.id === 'ddTheme') applyTheme(item.dataset.val);
-      });
-    });
-  });
-  document.addEventListener('click', () => $$('.dd').forEach(d=>d.classList.remove('open')));
-
-  // --- buttons ---
-  $('#btnReset').addEventListener('click', () => notify('Action','Personaje reseteado (demo).',2));
-  const unloadBtn = $('#btnUnload');
-  let confirmUnload = false;
-  unloadBtn.addEventListener('click', () => {
-    if(!confirmUnload){
-      confirmUnload = true;
-      unloadBtn.textContent = 'Confirm?';
-      unloadBtn.classList.add('confirm');
-      setTimeout(()=>{ confirmUnload=false; unloadBtn.textContent='Unload UI'; unloadBtn.classList.remove('confirm'); }, 1500);
-      return;
-    }
-    confirmUnload = false;
-    win.classList.add('hidden');
-    notify('Unload','UI destruida (demo). Usá "Restaurar demo".', 3);
-  });
-  $('#btnRestore').addEventListener('click', () => {
-    win.classList.remove('hidden'); $('.body').style.display='flex'; win.style.height='520px'; minimized=false;
-    $('#statusText').textContent='Ready';
-    notify('Aero','Demo restaurada.', 1.8);
-  });
-
-  // --- notifications demo / textbox ---
-  $('#btnNotify').addEventListener('click', () => notify('Hola','Esto es una notificación de Aero UI.', 3));
-  $('#btnNotify2').addEventListener('click', () => notify('Config', 'Se guardó la configuración "default" correctamente. (demo de notificación más larga)', 4));
-  $('#inpTarget').addEventListener('input', (e) => { /* just interactive */ });
-  $('#inpTest').addEventListener('input', (e) => { $('#mirrorText').textContent = 'Espejo: ' + (e.target.value || '(vacío)'); });
-
-  // --- keybind ---
-  let listeningKeybind = null;
-  const kbBtn = $('#kbToggle');
-  kbBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    listeningKeybind = kbBtn;
-    kbBtn.textContent = '...';
-    kbBtn.classList.add('listening');
-  });
-
-  // --- color picker ---
-  const swatch = $('#swatch'), panel = $('#cpPanel'), sv = $('#cpSv'), hue = $('#cpHue');
-  const pick = $('#cpPick'), hpick = $('#cpHpick'), hexEl = $('#cpHex');
-  let H=0, S=0.6, V=0.9;
-  function hsvToRgb(h,s,v){
-    let f=(n,k=(n+h/60)%6)=>v - v*s*Math.max(Math.min(k,4-k,1),0);
-    return [Math.round(f(5)*255),Math.round(f(3)*255),Math.round(f(1)*255)];
-  }
-  function rgbToHex(r,g,b){ return '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(); }
-  function applyColor(){
-    const [r,g,b]=hsvToRgb(H,S,V);
-    const hex = rgbToHex(r,g,b);
-    swatch.style.background = hex;
-    sv.style.background = `hsl(${H},100%,50%)`;
-    pick.style.left = (S*100)+'%'; pick.style.top = ((1-V)*100)+'%';
-    hpick.style.left = ((H/360)*100)+'%';
-    hexEl.textContent = hex;
-  }
-  swatch.addEventListener('click', ()=> panel.classList.toggle('open'));
-  function setSV(e){ const r=sv.getBoundingClientRect(); S=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)); V=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)); applyColor(); }
-  function setHue(e){ const r=hue.getBoundingClientRect(); H=Math.min(360,Math.max(0,((e.clientX-r.left)/r.width)*360)); applyColor(); }
-  let dragSV=false, dragH=false;
-  sv.addEventListener('mousedown', e=>{dragSV=true; setSV(e);});
-  hue.addEventListener('mousedown', e=>{dragH=true; setHue(e);});
-  window.addEventListener('mousemove', e=>{ if(dragSV) setSV(e); if(dragH) setHue(e); });
-  window.addEventListener('mouseup', ()=>{dragSV=false; dragH=false;});
-  // init from default red-ish #FF6464
-  H=0; S=0.61; V=1; applyColor();
-
-  // --- theme preview (simple accent swap to show interactivity) ---
-  const themes = {
-    Dark:   {accent:'#708CFF', accentDark:'#566EDC', bg:'#0E0F14', surface:'#16181F', surface2:'#1E212A', section:'#1A1C24', outline:'#303442'},
-    Ocean:  {accent:'#50AAFF', accentDark:'#3D8FE0', bg:'#0E1218', surface:'#141C24', surface2:'#1C2834', section:'#18222E', outline:'#2C3E52'},
-    Rose:   {accent:'#FF78A8', accentDark:'#E05E8E', bg:'#140E12', surface:'#20161C', surface2:'#2A1E26', section:'#24181E', outline:'#4A3040'},
-    Mint:   {accent:'#5CD6A0', accentDark:'#40B882', bg:'#0E1412', surface:'#16201C', surface2:'#1E2A24', section:'#18221C', outline:'#2E4840'}
-  };
-  function applyTheme(name){
-    const t = themes[name] || themes.Dark;
-    const r = document.documentElement.style;
-    r.setProperty('--accent', t.accent);
-    r.setProperty('--accentDark', t.accentDark);
-    r.setProperty('--bg', t.bg);
-    r.setProperty('--surface', t.surface);
-    r.setProperty('--surface2', t.surface2);
-    r.setProperty('--section', t.section);
-    r.setProperty('--outline', t.outline);
-    $('.win-accent').style.background = `linear-gradient(90deg, ${t.accent}, ${t.accent}88 50%, transparent)`;
-    notify('Theme', 'Tema: ' + name, 1.6);
-  }
-
-  // welcome
-  notify('Aero', 'UI cargada. RightShift para ocultar/mostrar.', 4);
+  // init
+  renderColor(); applyTheme('Default Dark');
+  notify('Aero','UI loaded. Press RightShift to toggle.','success');
+  log('[Aero] Notifications stacked (max 4).');
+})();
 </script>
 </body>
 </html>
