@@ -1,4 +1,4 @@
-﻿-- Aero UI Library (v2) - single-file, executor-friendly, Linoria/Obsidian-style API
+-- Aero UI Library (v2) - single-file, executor-friendly, Linoria/Obsidian-style API
 -- Author: Aero | Polished, easy-to-use UI library for Roblox
 
 local Library = {
