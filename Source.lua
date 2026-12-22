@@ -445,6 +445,21 @@ local function createButton(parent, opts)
     end
     function opt:SetText(t) if opt.Button then opt.Button.Text=t end end
     function opt:SetLoading(v) if opt.Button then opt.Button.Text = v and (opts.LoadingText or "Loading...") or (opts.Text or opts.Name or "Button") end end
+    local function styleBtn(btn, variant, risky)
+        if not btn then return end
+        local bg = Library.Theme.Accent; local fg = contrastColor(bg)
+        if risky or variant=="danger" then bg=Library.Theme.Surface2; fg=Library.Theme.Danger
+        elseif variant=="secondary" then bg=Library.Theme.Surface2; fg=Library.Theme.Text
+        elseif variant=="ghost" then bg=Library.Theme.Element; fg=Library.Theme.Text end
+        btn.BackgroundColor3 = bg; btn.TextColor3 = fg
+        local st = btn:FindFirstChildOfClass("UIStroke"); if st then st.Color = (risky or variant=="danger") and Library.Theme.Danger or Library.Theme.Outline end
+    end
+    opt._refreshVisual = function(theme)
+        if opt.Button then styleBtn(opt.Button, opts.Variant, opts.Risky or opts.DoubleClick) end
+        if opt.Button1 then local b1=opts.Buttons and opts.Buttons[1] or {}; styleBtn(opt.Button1, b1.Variant, b1.Risky) end
+        if opt.Button2 then local b2=opts.Buttons and opts.Buttons[2] or {}; styleBtn(opt.Button2, b2.Variant, b2.Risky) end
+    end
+    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
     return opt,row
 end
 
@@ -768,6 +783,18 @@ local function createColorPicker(parent, opts)
     connect(copyBtn.MouseButton1Click,function() if setclipboard then pcall(setclipboard, hexBox.Text); Library:Notify({Title="Color",Description="Copied "..hexBox.Text,Time=1.5,Type="success"}) end end)
     opt:SetValue(opts.Default or Color3.new(1,1,1), false); if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
     opt._searchText=opts.Text
+    opt._refreshVisual = function(theme)
+        row.BackgroundColor3 = theme.Element
+        local st=row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+        label.TextColor3 = theme.Text
+        panel.BackgroundColor3 = theme.Surface2
+        local pst=panel:FindFirstChildOfClass("UIStroke"); if pst then pst.Color = theme.Outline end
+        hexBox.BackgroundColor3 = theme.Surface; hexBox.TextColor3 = theme.Text
+        local hst=hexBox:FindFirstChildOfClass("UIStroke"); if hst then hst.Color = theme.Outline end
+        copyBtn.BackgroundColor3 = theme.Surface; copyBtn.TextColor3 = theme.Muted
+        local cst=copyBtn:FindFirstChildOfClass("UIStroke"); if cst then cst.Color = theme.Outline end
+    end
+    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
     return opt,row
 end
 
@@ -804,6 +831,11 @@ local function createImage(parent, opts)
     local opt=makeOptionBase("Image",{Text=opts.Text or "Image", Save=false}); opt._row=row
     function opt:SetImage(id) img.Image=id end
     opt._searchText=opts.Text or "image"
+    opt._refreshVisual = function(theme)
+        row.BackgroundColor3 = theme.Element
+        local st=row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+    end
+    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
     return opt,row
 end
 
@@ -820,6 +852,13 @@ local function createConsole(parent, opts)
     end
     function opt:Clear() for _,c in ipairs(scroll:GetChildren()) do if c:IsA("TextLabel") then c:Destroy() end end end
     opt._searchText=opts.Text or "console"
+    opt._refreshVisual = function(theme)
+        row.BackgroundColor3 = theme.Element
+        local st=row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+        scroll.ScrollBarImageColor3 = theme.Accent
+        for _,c in ipairs(scroll:GetChildren()) do if c:IsA("TextLabel") and c.TextColor3 == Library.Theme.Muted then c.TextColor3 = theme.Muted end end
+    end
+    table.insert(Library._refreshers, function() pcall(opt._refreshVisual) end)
     return opt,row
 end
 
