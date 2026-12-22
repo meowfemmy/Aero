@@ -34,12 +34,13 @@ PlayerGroup:AddParagraph({
 })
 PlayerGroup:AddLabel("Player utilities")
 
-local WalkToggle = PlayerGroup:AddToggle("EnableWalkSpeed", {
+local _WalkToggle = PlayerGroup:AddToggle("EnableWalkSpeed", {
 	Text = "Enable WalkSpeed",
 	Default = false,
 	Tooltip = "Overrides your Humanoid WalkSpeed while enabled.",
 	Callback = function(enabled)
-		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		local char = game.Players.LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then hum.WalkSpeed = enabled and (Library.Flags.WalkSpeed or 16) or 16 end
 	end
 })
@@ -49,7 +50,8 @@ local WalkSlider = PlayerGroup:AddSlider("WalkSpeed", {
 	Min = 16, Max = 200, Default = 16, Rounding = 0, Suffix = " ws",
 	Callback = function(v)
 		if Library.Flags.EnableWalkSpeed then
-			local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+			local char = game.Players.LocalPlayer.Character
+			local hum = char and char:FindFirstChildOfClass("Humanoid")
 			if hum then hum.WalkSpeed = v end
 		end
 	end
@@ -60,7 +62,8 @@ PlayerGroup:AddSlider("JumpPower", {
 	Text = "JumpPower",
 	Min = 50, Max = 300, Default = 50, Rounding = 0,
 	Callback = function(v)
-		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		local char = game.Players.LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then hum.UseJumpPower = true; hum.JumpPower = v end
 	end
 })
@@ -70,7 +73,8 @@ PlayerGroup:AddButton({
 	Text = "Reset character",
 	Variant = "secondary",
 	Func = function()
-		local hum = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+		local char = game.Players.LocalPlayer.Character
+		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum then hum.Health = 0 end
 	end
 })
