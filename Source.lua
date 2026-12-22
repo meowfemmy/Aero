@@ -1097,9 +1097,11 @@ function Library:CreateWindow(opts)
             if not window._savedRestoreSize then window._savedRestoreSize = savedSize end
             window._savedRestoreSize = savedSize
             body.Visible=false
+            resize.Visible=false
             win.Size = UDim2.fromOffset(win.AbsoluteSize.X, 48)
         else
             body.Visible=true
+            resize.Visible=true
             win.Size = savedSize or UDim2.fromOffset(winW, winH)
         end
         minBtn.Text = minimized and "+" or "-"
