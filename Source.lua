@@ -33,6 +33,7 @@ local Library = {
     _autoSaveDelay = 1,
     _autoSavePending = false,
     _safeMode = false,
+    _refreshers = {},
     Gradient = { Accent = false, Window = false, Angle = 45 },
 }
 
@@ -487,6 +488,16 @@ local function createToggle(parent, opts, gui)
     if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
     opt._searchText = (opts.Text or "").." "..(opts.Desc or opts.Description or "")
     opt._setters.Disabled = function(dis) row.BackgroundTransparency = dis and 0.35 or 0 end
+    table.insert(Library._refreshers, function(theme)
+        pcall(function()
+            label.TextColor3 = (risky and opt.Value) and theme.Danger or theme.Text
+            if desc then desc.TextColor3 = theme.Muted end
+            knob.BackgroundColor3 = opt.Value and theme.Accent or theme.Surface2
+            dot.BackgroundColor3 = opt.Value and (theme.Check or Color3.new(1,1,1)) or theme.Muted
+            if sideBtn then sideBtn.BackgroundColor3 = theme.Surface2; sideBtn.TextColor3 = theme.Muted end
+            local st = knob:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+        end)
+    end)
     return opt, row
 end
 
@@ -525,6 +536,16 @@ local function createSlider(parent, opts, gui)
     connect(valueBox.FocusLost,function() local n=tonumber((valueBox.Text:gsub("[^%d%.-]",""))); if n then setValue(n,true) else valueBox.Text=fmt(opt.Value or minV) end end)
     setValue(opts.Default or minV, false)
     if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
+    table.insert(Library._refreshers, function(theme)
+        pcall(function()
+            label.TextColor3 = theme.Text
+            valueBox.BackgroundColor3 = theme.Surface2; valueBox.TextColor3 = theme.Accent
+            bar.BackgroundColor3 = theme.Element
+            fill.BackgroundColor3 = theme.Accent
+            local st = bar:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+            local st2 = valueBox:FindFirstChildOfClass("UIStroke"); if st2 then st2.Color = theme.Outline end
+        end)
+    end)
     return opt,row
 end
 
@@ -546,6 +567,13 @@ local function createTextBox(parent, opts)
     setValue(opts.Default or (opts.Numeric and 0 or ""), false)
     if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
     opt._searchText = opts.Text
+    table.insert(Library._refreshers, function(theme)
+        pcall(function()
+            label.TextColor3 = theme.Text
+            box.BackgroundColor3 = theme.Surface2; box.TextColor3 = theme.Text; box.PlaceholderColor3 = theme.Muted
+            local st = box:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+        end)
+    end)
     return opt,row
 end
 
@@ -603,6 +631,13 @@ local function createKeybind(parent, opts)
     end)
     opt:SetValue(opts.Default, false); if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt:GetState()) end
     opt._searchText=opts.Text
+    table.insert(Library._refreshers, function(theme)
+        pcall(function()
+            label.TextColor3 = theme.Text
+            btn.BackgroundColor3 = theme.Surface2; btn.TextColor3 = theme.Muted
+            local st = btn:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+        end)
+    end)
     return opt,row
 end
 
@@ -672,6 +707,17 @@ local function createDropdown(parent, opts)
     if multi then local def={}; if type(opts.Default)=="table" then for k,v in pairs(opts.Default) do if type(k)=="number" then def[tostring(v)]=true else def[tostring(k)]=v and true or false end end end opt.Value=def else opt.Value=opts.Default end
     Library.Flags[opt.Flag]=opt.Value; display(); rebuild(); if opts.Callback and opts.FireOnInit then safe(opts.Callback,opt.Value) end
     opt._searchText=opts.Text
+    table.insert(Library._refreshers, function(theme)
+        pcall(function()
+            row.BackgroundColor3 = theme.Element
+            local st = row:FindFirstChildOfClass("UIStroke"); if st then st.Color = theme.Outline end
+            label.TextColor3 = theme.Text
+            btn.BackgroundColor3 = theme.Surface2; btn.TextColor3 = theme.Text
+            local bst = btn:FindFirstChildOfClass("UIStroke"); if bst then bst.Color = theme.Outline end
+            listHolder.BackgroundColor3 = theme.Surface2
+            local lst = listHolder:FindFirstChildOfClass("UIStroke"); if lst then lst.Color = theme.Outline end
+        end)
+    end)
     return opt,row
 end
 
@@ -1111,67 +1157,76 @@ function Library:ApplyTheme(nameOrTable, notify)
     self.Flags.ThemeSelect = name
 
     local w = self._window
-    if not w then return end
-    local g = w.Gui
-    pcall(function()
-        w.Main.BackgroundColor3 = theme.Background
-        w._accentBar.BackgroundColor3 = theme.Accent
-        w._glow.ImageColor3 = theme.Accent
-        w._brandIcon.ImageColor3 = theme.Accent
-        w._pageTitle.TextColor3 = theme.Text
-        if w._sidebar then w._sidebar.BackgroundColor3 = theme.Surface end
-        if w._topbar then w._topbar.BackgroundColor3 = theme.Background end
-        if w._searchBox then w._searchBox.BackgroundColor3 = theme.Surface2; w._searchBox.TextColor3 = theme.Text end
-        if w._status then w._status.TextColor3 = theme.Muted end
-        if w._title then w._title.TextColor3 = theme.Text end
-        if w._subtitle then w._subtitle.TextColor3 = theme.Muted end
-        if w._minBtn then w._minBtn.BackgroundColor3 = theme.Surface2; w._minBtn.TextColor3 = theme.Muted end
-        if w._closeBtn then w._closeBtn.BackgroundColor3 = theme.Surface2 end
-        -- gradient on accent bar
-        local grad = w._accentBar:FindFirstChildOfClass("UIGradient")
-        if self.Gradient and self.Gradient.Enabled and theme.Accent2 then
-            if not grad then grad = Instance.new("UIGradient"); grad.Parent = w._accentBar end
-            grad.Enabled = true
-            grad.Color = ColorSequence.new(theme.Accent, theme.Accent2)
-            grad.Rotation = self.Gradient.Angle or 45
-        elseif grad then
-            grad.Enabled = false
-        end
-        -- refresh tab buttons
-        for _,tab in ipairs(w.Tabs) do
-            local active = (w.CurrentTab == tab)
-            tab.Button.BackgroundColor3 = active and theme.Element or theme.Surface
-            tab.Button.TextColor3 = active and theme.Text or theme.Muted
-            if tab._indicator then tab._indicator.BackgroundColor3 = theme.Accent; tab._indicator.Visible = active end
-            if tab._iconLbl then tab._iconLbl.TextColor3 = active and theme.Accent or theme.Muted end
-            if tab._noResults then tab._noResults.TextColor3 = theme.Muted end
-        end
-        -- best-effort descendant repaint
-        for _,d in ipairs(g:GetDescendants()) do
+    local function repaintGui(guiRoot)
+        if not guiRoot then return end
+        for _,d in ipairs(guiRoot:GetDescendants()) do
             if d:IsA("UIStroke") then
                 local c = d.Color
                 local isRed = (c.R > 0.6 and c.G < 0.4 and c.B < 0.4)
-                if not isRed then d.Color = theme.Outline end
+                if not isRed and d.Thickness <= 1.5 then d.Color = theme.Outline end
+            elseif d:IsA("TextBox") then
+                d.TextColor3 = theme.Text
+                if d.BackgroundTransparency < 1 then d.BackgroundColor3 = theme.Surface2 end
+                d.PlaceholderColor3 = theme.Muted
             elseif d:IsA("ScrollingFrame") then
                 d.ScrollBarImageColor3 = theme.Accent
-            elseif d:IsA("Frame") then
-                -- repaint common surfaces by matching old-ish roles
-                local bg = d.BackgroundColor3
-                if d.Name == "" and d.BackgroundTransparency < 1 then
-                    -- groupboxes/sections often Section; leave mostly as-is to avoid breaking colored badges
+            elseif d:IsA("TextLabel") then
+                if d.Name == "Desc" or d.Name == "Sub" then d.TextColor3 = theme.Muted
+                elseif d.Name == "Title" then d.TextColor3 = theme.Text end
+            end
+        end
+    end
+
+    if w then
+        pcall(function()
+            local g = w.Gui
+            w.Main.BackgroundColor3 = theme.Background
+            w._accentBar.BackgroundColor3 = theme.Accent
+            w._glow.ImageColor3 = theme.Accent
+            if w._brandIcon then w._brandIcon.ImageColor3 = theme.Accent end
+            if w._pageTitle then w._pageTitle.TextColor3 = theme.Text end
+            if w._sidebar then w._sidebar.BackgroundColor3 = theme.Surface end
+            if w._topbar then w._topbar.BackgroundColor3 = theme.Background end
+            if w._searchBox then w._searchBox.BackgroundColor3 = theme.Surface2; w._searchBox.TextColor3 = theme.Text; w._searchBox.PlaceholderColor3 = theme.Muted end
+            if w._status then w._status.TextColor3 = theme.Muted end
+            if w._title then w._title.TextColor3 = theme.Text end
+            if w._subtitle then w._subtitle.TextColor3 = theme.Muted end
+            if w._minBtn then w._minBtn.BackgroundColor3 = theme.Surface2; w._minBtn.TextColor3 = theme.Muted end
+            if w._closeBtn then w._closeBtn.BackgroundColor3 = theme.Surface2 end
+            local grad = w._accentBar and w._accentBar:FindFirstChildOfClass("UIGradient")
+            if self.Gradient and self.Gradient.Enabled and theme.Accent2 then
+                if not grad then grad = Instance.new("UIGradient"); grad.Parent = w._accentBar end
+                grad.Enabled = true
+                grad.Color = ColorSequence.new(theme.Accent, theme.Accent2)
+                grad.Rotation = self.Gradient.Angle or 45
+            elseif grad then
+                grad.Enabled = false
+            end
+            if w._content then w._content.BackgroundColor3 = theme.Background end
+            if w._contentScroll then w._contentScroll.BackgroundColor3 = theme.Background; w._contentScroll.ScrollBarImageColor3 = theme.Accent end
+            for _,tab in ipairs(w.Tabs or {}) do
+                local active = (w.CurrentTab == tab)
+                if tab.Button then tab.Button.BackgroundColor3 = active and theme.Element or theme.Surface; tab.Button.TextColor3 = active and theme.Text or theme.Muted end
+                if tab._indicator then tab._indicator.BackgroundColor3 = theme.Accent; tab._indicator.Visible = active end
+                if tab._iconLbl then tab._iconLbl.TextColor3 = active and theme.Accent or theme.Muted end
+                if tab._noResults then tab._noResults.TextColor3 = theme.Muted end
+                for _,grp in ipairs(tab._groups or {}) do
+                    if grp.Holder then grp.Holder.BackgroundColor3 = theme.Section end
+                    if grp._title then grp._title.TextColor3 = theme.Text end
                 end
             end
-        end
-        -- repaint groupbox holders and their accents
-        for _,tab in ipairs(w.Tabs) do
-            for _,grp in ipairs(tab._groups or {}) do
-                if grp.Holder then grp.Holder.BackgroundColor3 = theme.Section end
-            end
-        end
-    end)
+            repaintGui(g)
+        end)
+    end
+
+    -- component refreshers (live theme switch)
+    for _,fn in ipairs(self._refreshers or {}) do
+        pcall(fn, theme)
+    end
+
     self._lastOutline = theme.Outline
-    if notify ~= false then
-        -- soft notify only when explicit; avoid spam on init
+    if notify == true then
+        pcall(function() self:Notify({Title="Theme", Description="Applied "..tostring(name), Type="info", Time=2}) end)
     end
 end
 
