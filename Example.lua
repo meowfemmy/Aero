@@ -1,19 +1,20 @@
--- Example.lua (v2)
--- Uso completo de la librería con las features nuevas
+-- Example.lua - Aero UI
+-- Ejemplo completo de la librería Aero
+-- Repo: https://github.com/meowfemmy/Aero
 
-local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/tuusuario/tu-repo/main/Source.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua"))()
 
-Library:SetConfigFolder("MiScriptHub")
+Library:SetConfigFolder("AeroConfig")
 
 local Window = Library:CreateWindow({
-    Title = "Mi Hub",
+    Title = "Aero",
     SubTitle = "v2.0.0",
     Size = UDim2.fromOffset(700, 500),
     ToggleKey = Enum.KeyCode.RightShift,
     Theme = "Dark", -- Dark / Ocean / Light
 })
 
-Library:SetWatermark("Mi Hub | v2 | " .. os.date("%H:%M"))
+Library:SetWatermark("Aero | v2 | " .. os.date("%H:%M"))
 
 -- Tabs
 local MainTab = Window:AddTab("Main")
@@ -171,8 +172,8 @@ Library:BuildConfigSection(SettingsTab)
 
 -- Notificación
 Library:Notify({
-    Title = "Loaded",
-    Description = "UI v2 cargada. RightShift para ocultar.",
+    Title = "Aero",
+    Description = "UI cargada. RightShift para ocultar/mostrar.",
     Time = 4
 })
 

@@ -1,6 +1,8 @@
-# Roblox UI Lib (v2 - estilo Linoria/Obsidian)
+# Aero UI (v2 - estilo Linoria/Obsidian)
 
-Librería UI completa para scripts de Roblox, en **un solo archivo** (`Source.lua`), con API simple y fácil de integrar.
+**Aero** es una librería UI completa para scripts de Roblox, en **un solo archivo** (`Source.lua`), con API simple y fácil de integrar.
+
+Repo: https://github.com/meowfemmy/Aero
 
 ## Archivos
 
@@ -11,10 +13,10 @@ Librería UI completa para scripts de Roblox, en **un solo archivo** (`Source.lu
 ## Instalación (uso rápido)
 
 ```lua
-local Library = loadstring(game:HttpGet("URL_A_TU_SOURCE.lua"))()
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/meowfemmy/Aero/main/Source.lua"))()
 
 local Window = Library:CreateWindow({
-    Title = "Mi Hub",
+    Title = "Aero",
     SubTitle = "v2",
     Size = UDim2.fromOffset(700, 500),
     ToggleKey = Enum.KeyCode.RightShift,
@@ -205,7 +207,7 @@ Library:Notify({
 ### Configs (save/load)
 
 ```lua
-Library:SetConfigFolder("MiScriptHub")
+Library:SetConfigFolder("AeroConfig")
 Library:SaveConfig("default")
 Library:LoadConfig("default")
 Library:DeleteConfig("default")
@@ -232,7 +234,7 @@ También podés ajustar el acento en vivo con `Library:BuildThemeSection(tab)`.
 ### Watermark / Unload
 
 ```lua
-Library:SetWatermark("Mi Hub | v2")
+Library:SetWatermark("Aero | v2")
 Library:OnUnload(function()
     -- limpiar conexiones, loops, etc.
 end)

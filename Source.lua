@@ -847,7 +847,7 @@ function Library:CreateWindow(opts)
     local self = Library
     self:_applyTheme(opts.Theme or self.ThemeName)
 
-    local gui = new("ScreenGui",{Name="RbxUILib",ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,IgnoreGuiInset=true})
+    local gui = new("ScreenGui",{Name="AeroUI",ResetOnSpawn=false,ZIndexBehavior=Enum.ZIndexBehavior.Sibling,IgnoreGuiInset=true})
     self._gui = gui
     local ok = pcall(function() if gethui then gui.Parent = gethui() else gui.Parent = CoreGui end end)
     if not ok then gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
@@ -860,9 +860,9 @@ function Library:CreateWindow(opts)
     local top = new("Frame",{BackgroundColor3=self.Theme.Surface,Size=UDim2.new(1,0,0,44),Parent=main})
     corner(top,10)
     new("Frame",{BackgroundColor3=self.Theme.Surface,BorderSizePixel=0,Size=UDim2.new(1,0,0,10),Position=UDim2.new(0,0,1,-10),Parent=top})
-    local title = mkLabel(top, opts.Title or "UI Library", 15, true, self.Theme.Text)
+    local title = mkLabel(top, opts.Title or "Aero", 15, true, self.Theme.Text)
     title.Position=UDim2.new(0,14,0,4); title.Size=UDim2.new(1,-140,0,20)
-    local sub = mkLabel(top, opts.SubTitle or "", 12, false, self.Theme.Muted)
+    local sub = mkLabel(top, opts.SubTitle or "UI Library", 12, false, self.Theme.Muted)
     sub.Position=UDim2.new(0,14,0,24); sub.Size=UDim2.new(1,-140,0,14); sub.Visible = (sub.Text ~= "")
 
     local closeBtn = new("TextButton",{AutoButtonColor=false,BackgroundColor3=self.Theme.Section,Size=UDim2.fromOffset(28,28),Position=UDim2.new(1,-38,0.5,-14),Font=Enum.Font.GothamBold,TextSize=14,Text="X",TextColor3=self.Theme.Text,Parent=top})
@@ -1041,7 +1041,7 @@ function Library:CreateWindow(opts)
     function self:SetConfigFolder(name) self.ConfigFolder = name; ensureFolder(name) end
     function self:SaveConfig(name)
         name = name or "default"
-        local folder = self.ConfigFolder or "RbxUILib"
+        local folder = self.ConfigFolder or "Aero"
         ensureFolder(folder)
         local payload = {Flags={}, Meta={SavedAt=os.time(), Game=game.PlaceId, Version=self.Version}}
         for k,v in pairs(self.Flags) do payload.Flags[k]=serializeValue(v) end
@@ -1050,7 +1050,7 @@ function Library:CreateWindow(opts)
     end
     function self:LoadConfig(name)
         name = name or "default"
-        local folder = self.ConfigFolder or "RbxUILib"
+        local folder = self.ConfigFolder or "Aero"
         local path = folder.."/"..name..".json"
         if not (isfile and isfile(path)) then return false, "not found" end
         local ok, data = pcall(function() return HttpService:JSONDecode(readfile(path)) end)
@@ -1070,12 +1070,12 @@ function Library:CreateWindow(opts)
         return true
     end
     function self:DeleteConfig(name)
-        name = name or "default"; local folder=self.ConfigFolder or "RbxUILib"; local path=folder.."/"..name..".json"
+        name = name or "default"; local folder=self.ConfigFolder or "Aero"; local path=folder.."/"..name..".json"
         if delfile and isfile and isfile(path) then delfile(path); self:Notify({Title="Config",Description="Deleted '"..name.."'",Time=2}); return true end
         return false, "not found"
     end
     function self:GetConfigList()
-        local folder=self.ConfigFolder or "RbxUILib"; local out={}
+        local folder=self.ConfigFolder or "Aero"; local out={}
         if listfiles and isfolder and isfolder(folder) then
             for _,f in ipairs(listfiles(folder)) do local n=f:match("([^/\\]+)%.json$"); if n then table.insert(out,n) end end
         end
@@ -1090,7 +1090,7 @@ function Library:CreateWindow(opts)
         group:AddButton("Save", {Func=function() local n=Library.Flags.ConfigName or "default"; self:SaveConfig(n); list:SetValues(self:GetConfigList()) end})
         group:AddButton("Load", {Func=function() local n=Library.Flags.ConfigList or Library.Flags.ConfigName or "default"; self:LoadConfig(n) end})
         group:AddButton("Delete", {Func=function() local n=Library.Flags.ConfigList or Library.Flags.ConfigName or "default"; self:DeleteConfig(n); list:SetValues(self:GetConfigList()) end})
-        group:AddLabel("Folder: "..(self.ConfigFolder or "RbxUILib"), true)
+        group:AddLabel("Folder: "..(self.ConfigFolder or "Aero"), true)
         return group
     end
 
