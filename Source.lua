@@ -389,13 +389,15 @@ local function createLabel(parent, opts)
     local lbl = mkLabel(row, opts.Text or "Label", 13, false, Library.Theme.Text); lbl.Size=UDim2.new(1,0,1,0); lbl.TextYAlignment=Enum.TextYAlignment.Center
     function opt:SetText(t) lbl.Text=t end
     opt._searchText = opts.Text
+    opt.RefreshTheme = function() lbl.TextColor3 = Library.Theme.Text end
+    table.insert(Library._refreshers, opt.RefreshTheme)
     return opt,row
 end
 
 local function createParagraph(parent, opts)
     opts = opts or {}
     local row = new("Frame",{BackgroundColor3=Library.Theme.Surface2,Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,Parent=parent})
-    corner(row,6); stroke(row,Library.Theme.Outline); pad(row,8,10,8,10)
+    corner(row,6); local st = stroke(row,Library.Theme.Outline); pad(row,8,10,8,10)
     local lay=vlist(row,4)
     local title = mkLabel(row, opts.Title or "Paragraph", 14, true, Library.Theme.Text); title.LayoutOrder=1
     local desc = mkLabel(row, opts.Desc or opts.Description or "", 12, false, Library.Theme.Muted); desc.LayoutOrder=2; desc.AutomaticSize=Enum.AutomaticSize.Y; desc.Size=UDim2.new(1,0,0,0); desc.TextWrapped=true
@@ -403,12 +405,23 @@ local function createParagraph(parent, opts)
     function opt:SetTitle(t) title.Text=t end
     function opt:SetDesc(t) desc.Text=t end
     opt._searchText = (opts.Title or "").." "..(opts.Desc or opts.Description or "")
+    opt.RefreshTheme = function()
+        local t = Library.Theme
+        row.BackgroundColor3 = t.Surface2
+        st.Color = t.Outline
+        title.TextColor3 = t.Text
+        desc.TextColor3 = t.Muted
+    end
+    table.insert(Library._refreshers, opt.RefreshTheme)
     return opt, row
 end
 
 local function createDivider(parent)
     local f = new("Frame",{BackgroundColor3=Library.Theme.Outline,Size=UDim2.new(1,0,0,1),Parent=parent})
-    local opt = makeOptionBase("Divider",{Save=false}); opt._row=f; opt._searchText=""; return opt,f
+    local opt = makeOptionBase("Divider",{Save=false}); opt._row=f; opt._searchText=""
+    opt.RefreshTheme = function() f.BackgroundColor3 = Library.Theme.Outline end
+    table.insert(Library._refreshers, opt.RefreshTheme)
+    return opt,f
 end
 
 local function createButton(parent, opts)
@@ -826,9 +839,18 @@ local function createBadge(parent, opts)
     local row=makeRow(parent,30); opt._row=row
     local label=mkLabel(row, opts.Text or "Badge", 13, false, Library.Theme.Text); label.Size=UDim2.new(0.6,0,1,0)
     local badge=new("TextLabel",{BackgroundColor3=Library.Theme.Accent,Size=UDim2.new(0,0,0,20),AutomaticSize=Enum.AutomaticSize.X,Position=UDim2.new(1,0,0.5,-10),AnchorPoint=Vector2.new(1,0),Font=fontBold(),TextSize=11,TextColor3=Color3.new(1,1,1),Text=" "..(opts.Value or "NEW").." ",Parent=row}); corner(badge,100)
+    local customColor = nil
     function opt:SetValue(t) badge.Text=" "..tostring(t).." " end
-    function opt:SetColor(c) badge.BackgroundColor3=c end
-    opt._searchText=opts.Text; return opt,row
+    function opt:SetColor(c) customColor=c; badge.BackgroundColor3=c end
+    opt._searchText=opts.Text
+    opt.RefreshTheme = function()
+        local t = Library.Theme
+        label.TextColor3 = t.Text
+        badge.BackgroundColor3 = customColor or t.Accent
+        badge.TextColor3 = contrastColor(badge.BackgroundColor3)
+    end
+    table.insert(Library._refreshers, opt.RefreshTheme)
+    return opt,row
 end
 
 local function createImage(parent, opts)
@@ -1326,8 +1348,9 @@ function Library:BuildThemeSection(tab, opts)
     group:AddDropdown("ThemeSelect",{Text="Theme", Values=names, Default=self.ThemeName or "Mono", Callback=function(v) self:ApplyTheme(v) end})
     group:AddDropdown("FontSelect",{Text="Font", Values={"Gotham","GothamMedium","Arial","Ubuntu","SourceSans"}, Default="Gotham", Callback=function(v) self:SetFont(v) end})
     group:AddSlider("UIScale",{Text="UI Scale", Min=70, Max=140, Default=math.floor((self._scale or 1)*100), Rounding=0, Suffix="%", Callback=function(v) local s=v/100; self._scale=s; if self._window then self._window:SetScale(s) end end})
-    group:AddToggle("GradientAccent",{Text="Gradient accent", Default=false, Callback=function(v) self.Gradient.Enabled = v; self:ApplyTheme(self.ThemeName) end})
-    group:AddSlider("GradientAngle",{Text="Gradient angle", Min=0, Max=360, Default=45, Rounding=0, Suffix="°", Callback=function(v) self.Gradient.Angle=v; if self.Gradient.Enabled then self:ApplyTheme(self.ThemeName) end end})
+    group:AddToggle("GradientAccent",{Text="Gradient accent", Default=false, Callback=function(v) self:SetGradient({Enabled = v}) end})
+    group:AddSlider("GradientAngle",{Text="Gradient angle", Min=0, Max=360, Default=45, Rounding=0, Suffix="°", Callback=function(v) self:SetGradient({Angle = v}) end})
+    group:AddButton({Text="Apply gradient", Variant="secondary", Func=function() self:SetGradient({Enabled = self.Gradient.Enabled, Angle = self.Gradient.Angle}) end})
     group:AddColorPicker("AccentColor",{Text="Accent color", Default=self.Theme.Accent, Callback=function(c) self:SetAccent(c) end})
     group:AddButton({Text="Copy theme (clipboard)", Variant="secondary", Func=function()
         local t=self.Theme
