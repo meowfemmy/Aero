@@ -29,7 +29,7 @@ local Toggles = {}
 local Options = {}
 local Tooltips = {}
 
-local BaseURL = "https://raw.githubusercontent.com/deividcomsono/Obsidian/refs/heads/main/" -- fuente de assets (repo original)
+local BaseURL = "https://raw.githubusercontent.com/meowfemmy/Aero/refs/heads/main/"
 local CustomImageManager = {}
 local CustomImageManagerAssets = {
     TransparencyTexture = {
@@ -478,7 +478,7 @@ local Templates = {
         FooterButtons = {}
     },
     Loading = {
-        Title = "mspaint",
+        Title = "Aero",
         Icon = 95816097006870,
         IconSize = UDim2.fromOffset(30, 30),
 
