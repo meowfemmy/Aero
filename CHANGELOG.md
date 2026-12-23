@@ -409,7 +409,7 @@
 + Fixed dropdown context menu not matching button size on the X axis
 
 [optimizations]
-+ Obsidian Library table will now get properly garbage collected after calling Library:Unload()
++ Aero Library table will now get properly garbage collected after calling Library:Unload()
 ```
 
 ## 21.04.2026
@@ -425,7 +425,7 @@
 [features]
 + Library.Scheme.DestructiveColor
 + Library:CreateLoading(LoadingInfo)
-~ Read documentation at http://docs.mspaint.cc/obsidian/core/library/loading
+~ Read documentation at http://docs.mspaint.cc/Aero/core/library/loading
 ```
 
 ## 03.04.2026
@@ -517,13 +517,13 @@
 ## 09.11.2025
 
 ```diff
-+ Added Library.ImageManager (https://docs.mspaint.cc/obsidian/core/library/utility#custom-asset-icons)
++ Added Library.ImageManager (https://docs.mspaint.cc/Aero/core/library/utility#custom-asset-icons)
 ```
 
 ## 02.11.2025
 
 ```diff
-+ Warning Box now follows the UI style of Obsidian (rounded corners with outlines)
++ Warning Box now follows the UI style of Aero (rounded corners with outlines)
 + Watermark now correctly resizes itself with new line characters
 ```
 
@@ -618,7 +618,7 @@
 ### 15.06.2025
 
 ```diff
-+ Fixed Obsidian's `Library:Validate()` function to ignore arrays (setting modes option on AddKeyPicker would fail previously)
++ Fixed Aero's `Library:Validate()` function to ignore arrays (setting modes option on AddKeyPicker would fail previously)
 ```
 
 ### 04.06.2025

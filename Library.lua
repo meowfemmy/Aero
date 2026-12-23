@@ -280,10 +280,10 @@ local Library = {
     Scheme = {
         BackgroundColor = Color3.fromRGB(15, 15, 15),
         MainColor = Color3.fromRGB(25, 25, 25),
-        AccentColor = Color3.fromRGB(125, 85, 255),
+        AccentColor = Color3.fromRGB(255, 255, 255),
         OutlineColor = Color3.fromRGB(40, 40, 40),
         FontColor = Color3.new(1, 1, 1),
-        Font = Font.fromEnum(Enum.Font.Code),
+        Font = Font.fromEnum(Enum.Font.BuilderSans),
 
         RedColor = Color3.fromRGB(255, 50, 50),
         DestructiveColor = Color3.fromRGB(220, 38, 38),
@@ -399,7 +399,7 @@ local Templates = {
         NotifySide = "Right",
         ShowCustomCursor = true,
 
-        Font = Enum.Font.Code,
+        Font = Enum.Font.BuilderSans,
         ToggleKeybind = Enum.KeyCode.RightControl,
 
         ShowMobileButtons = true,
@@ -2722,13 +2722,7 @@ function Library:AddOutline(Frame: GuiObject)
         ZIndex = 2,
         Parent = Frame,
     })
-    local ShadowStroke = New("UIStroke", {
-        Color = "DarkColor",
-        Thickness = 1.5,
-        ZIndex = 1,
-        Parent = Frame,
-    })
-    return OutlineStroke, ShadowStroke
+    return OutlineStroke, nil
 end
 
 function Library:AddBlank(Frame: GuiObject, Size: UDim2)
@@ -13173,7 +13167,6 @@ function Library:CreateWindow(WindowInfo)
 
         local WarningBox
         local WarningBoxOutline
-        local WarningBoxShadowOutline
         local WarningBoxScrollingFrame
         local WarningTitle
         local WarningStroke
@@ -13197,15 +13190,10 @@ function Library:CreateWindow(WindowInfo)
                     Parent = WarningBox,
                 })
             )
-            WarningBoxOutline, WarningBoxShadowOutline = Library:AddOutline(WarningBox)
+            WarningBoxOutline = Library:AddOutline(WarningBox)
             Library:AddToRegistry(WarningBoxOutline, {
                 Color = function()
                     return Tab.WarningBox.IsNormal == true and Library.Scheme.OutlineColor or Color3.fromRGB(255, 50, 50)
-                end
-            })
-            Library:AddToRegistry(WarningBoxShadowOutline, {
-                Color = function()
-                    return Tab.WarningBox.IsNormal == true and Library.Scheme.DarkColor or Color3.fromRGB(85, 0, 0)
                 end
             })
 
@@ -13301,7 +13289,6 @@ function Library:CreateWindow(WindowInfo)
             Tab:Resize(true)
 
             WarningBox.BackgroundColor3 = Library.Registry[WarningBox].BackgroundColor3()
-            WarningBoxShadowOutline.Color = Library.Registry[WarningBoxShadowOutline].Color()
             WarningBoxOutline.Color = Library.Registry[WarningBoxOutline].Color()
             WarningTitle.TextColor3 = Library.Registry[WarningTitle].TextColor3()
             WarningStroke.Color = Library.Registry[WarningStroke].Color()
