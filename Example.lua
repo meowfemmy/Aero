@@ -45,7 +45,7 @@ local Tabs = {
 	Main = MainCategory:AddTab({ Name = "Main", Icon = "user" }),
 	Visuals = MainCategory:AddTab({ Name = "Visuals", Icon = "eye" }),
 	Combat = MainCategory:AddTab({ Name = "Combat", Icon = "sword" }),
-	Key = Window:AddKeyTab("Key System"),
+	Key = Window:AddKeyTab({ Name = "Key System", Category = "Main" }),
 	["UI Settings"] = MiscCategory:AddTab({ Name = "UI Settings", Icon = "settings" }),
 	Config = MiscCategory:AddTab({ Name = "Config", Icon = "folder" }),
 }

@@ -12479,6 +12479,7 @@ function Library:CreateWindow(WindowInfo)
         })
         New("UIListLayout", {
             Padding = UDim.new(0, TabButtonsStyle.Gap),
+            SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = Tabs,
         })
         New("UIPadding", {
@@ -12968,6 +12969,11 @@ function Library:CreateWindow(WindowInfo)
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            elseif not ParentTab then
+                Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
+                if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
+                    TabButton.LayoutOrder = 500000 + Window.LooseTabOrder
+                end
             end
             TabLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
@@ -14626,6 +14632,7 @@ function Library:CreateWindow(WindowInfo)
         local Description = nil
         local Tooltip = nil
         local Order = nil
+        local CategoryName = nil
 
         if select("#", ...) == 1 and typeof(...) == "table" then
             local Info = select(1, ...)
@@ -14634,6 +14641,7 @@ function Library:CreateWindow(WindowInfo)
             Description = Info.Description
             Tooltip = Info.Tooltip
             Order = Info.Order
+            CategoryName = Info.Category
         else
             Name = select(1, ...) or "Tab"
             Icon = select(2, ...)
@@ -14642,7 +14650,7 @@ function Library:CreateWindow(WindowInfo)
         end
 
         if not tonumber(Order) then
-            Order = #Tabs:GetChildren()
+            Order = nil
         end
 
         Icon = Icon or "key"
@@ -14704,6 +14712,11 @@ function Library:CreateWindow(WindowInfo)
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            elseif not ParentTab then
+                Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
+                if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
+                    TabButton.LayoutOrder = 500000 + Window.LooseTabOrder
+                end
             end
 
             TabLabel = New("TextLabel", {
@@ -15045,7 +15058,7 @@ function Library:CreateWindow(WindowInfo)
         end
 
         if not tonumber(Order) then
-            Order = #Tabs:GetChildren()
+            Order = nil
         end
 
         local TabButton: TextButton
@@ -15105,6 +15118,11 @@ function Library:CreateWindow(WindowInfo)
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            elseif not ParentTab then
+                Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
+                if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
+                    TabButton.LayoutOrder = 500000 + Window.LooseTabOrder
+                end
             end
 
             TabLabel = New("TextLabel", {
