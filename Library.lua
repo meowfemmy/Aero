@@ -8107,24 +8107,26 @@ do
                 Ball.AnchorPoint = Vector2.new(Offset, 0)
                 Ball.Position = UDim2.fromScale(Offset, 0)
 
-                Ball.BackgroundColor3 = Library:GetDarkerColor(Library.Scheme.FontColor)
+                local BallColorKey = Toggle.Value and "BackgroundColor" or "FontColor"
+                Ball.BackgroundColor3 = Library:GetDarkerColor(Library.Scheme[BallColorKey])
                 Library.Registry[Ball].BackgroundColor3 = function()
-                    return Library:GetDarkerColor(Library.Scheme.FontColor)
+                    return Library:GetDarkerColor(Library.Scheme[BallColorKey])
                 end
 
                 return
             end
 
+            local BallColorKey = Toggle.Value and "BackgroundColor" or "FontColor"
             TweenService:Create(Label, Library.TweenInfo, {
                 TextTransparency = Toggle.Value and 0 or 0.4,
             }):Play()
             TweenService:Create(Ball, Library.TweenInfo, {
                 AnchorPoint = Vector2.new(Offset, 0),
                 Position = UDim2.fromScale(Offset, 0),
+                BackgroundColor3 = Library.Scheme[BallColorKey],
             }):Play()
 
-            Ball.BackgroundColor3 = Library.Scheme.FontColor
-            Library.Registry[Ball].BackgroundColor3 = "FontColor"
+            Library.Registry[Ball].BackgroundColor3 = BallColorKey
         end
 
         function Toggle:OnChanged(Func)
@@ -14575,10 +14577,10 @@ function Library:CreateWindow(WindowInfo)
         local function Refresh()
             local rot = Category.Open and 180 or 0
             if Library.Animations and Library.Animations.Groupbox then
-                TweenService:Create(Arrow, Library.TweenInfo, { Rotation = rot, ImageTransparency = 0.35 }):Play()
+                TweenService:Create(Arrow, Library.TweenInfo, IconProperties(Arrow.ClassName, { Rotation = rot, ImageTransparency = 0.35 })):Play()
             else
                 Arrow.Rotation = rot
-                Arrow.ImageTransparency = 0.35
+                SetIconProperties(Arrow, { ImageTransparency = 0.35 })
             end
             for _, btn in Category.Buttons do
                 if btn and btn.Parent then
