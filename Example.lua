@@ -38,12 +38,31 @@ local Window = Library:CreateWindow({
 
 -- You do not have to set your tabs & groups up this way, just a prefrence.
 -- You can find more icons in https://lucide.dev/
+local MainCategory = Window:AddTabCategory({ Name = "Main", DefaultOpen = true })
+local MiscCategory = Window:AddTabCategory({ Name = "Misc", DefaultOpen = true })
+
 local Tabs = {
-	-- Creates a new tab titled Main
-	Main = Window:AddTab("Main", "user"),
+	Main = MainCategory:AddTab({ Name = "Main", Icon = "user" }),
+	Visuals = MainCategory:AddTab({ Name = "Visuals", Icon = "eye" }),
+	Combat = MainCategory:AddTab({ Name = "Combat", Icon = "sword" }),
 	Key = Window:AddKeyTab("Key System"),
-	["UI Settings"] = Window:AddTab("UI Settings", "settings"),
+	["UI Settings"] = MiscCategory:AddTab({ Name = "UI Settings", Icon = "settings" }),
+	Config = MiscCategory:AddTab({ Name = "Config", Icon = "folder" }),
 }
+
+-- Quick demo content for the extra tabs
+do
+	local VisualsLeft = Tabs.Visuals:AddLeftGroupbox("Visuals", "eye")
+	VisualsLeft:AddToggle("ESPEnabled", { Text = "Enable ESP", Default = false })
+	VisualsLeft:AddSlider("ESPRadius", { Text = "ESP Radius", Default = 150, Min = 50, Max = 500, Rounding = 0 })
+
+	local CombatRight = Tabs.Combat:AddRightGroupbox("Combat", "sword")
+	CombatRight:AddToggle("Aimbot", { Text = "Aimbot", Default = false, Tooltip = "Demo toggle" })
+	CombatRight:AddDropdown("TargetPart", { Values = { "Head", "Torso", "Random" }, Default = 1, Multi = false, Text = "Target Part" })
+
+	local ConfigLeft = Tabs.Config:AddLeftGroupbox("Config", "folder")
+	ConfigLeft:AddLabel("Usa la pestaña UI Settings para temas/configs.")
+end
 
 
 --[[

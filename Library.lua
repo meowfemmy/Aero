@@ -441,9 +441,9 @@ local Templates = {
             Gap = 0,
             Padding = 0,
             CornerRadius = 0,
-            Indicator = false,
-            IndicatorWidth = 2,
-            IndicatorHeight = 20,
+            Indicator = true,
+            IndicatorWidth = 3,
+            IndicatorHeight = 18,
         },
     },
     Groupbox = {
@@ -12381,16 +12381,7 @@ function Library:CreateWindow(WindowInfo)
             })
         end
 
-        if MoveIcon then
-            Library:CreateIcon(MoveIcon, {
-                AnchorPoint = Vector2.new(1, 0.5),
-                ImageColor3 = "OutlineColor",
-                Position = UDim2.new(1, -10, 0.5, 0),
-                Size = UDim2.fromOffset(28, 28),
-                SizeConstraint = Enum.SizeConstraint.RelativeYY,
-                Parent = TopBar,
-            })
-        end
+        -- (move icon removed)
 
         --// Bottom Bar \\--
         local BottomClip = New("Frame", {
@@ -12827,6 +12818,7 @@ function Library:CreateWindow(WindowInfo)
         local Tooltip = nil
         local Order = nil
         local HasSubTabs = false
+        local CategoryName = nil
 
         if select("#", ...) == 1 and typeof(...) == "table" then
             local Info = select(1, ...)
@@ -12836,6 +12828,7 @@ function Library:CreateWindow(WindowInfo)
             Tooltip = Info.Tooltip
             Order = Info.Order
             HasSubTabs = Info.SubTabs == true and ParentTab == nil
+            CategoryName = Info.Category
         else
             Name = select(1, ...)
             Icon = select(2, ...)
@@ -12940,10 +12933,10 @@ function Library:CreateWindow(WindowInfo)
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
+                    AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(0, -2, 0.5, 0),
+                    Position = UDim2.new(0, 6, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     Parent = TabButton,
                 })
@@ -12952,6 +12945,12 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+            end
+
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local CategoryObj = Window.TabCategories[CategoryName]
+                table.insert(CategoryObj.Buttons, TabButton)
+                TabButton.Visible = CategoryObj.Open
             end
 
             local ButtonHolder = New("Frame", {
@@ -14510,6 +14509,85 @@ function Library:CreateWindow(WindowInfo)
         return Tab
     end
 
+    Window.TabCategories = {}
+
+    function Window:AddTabCategory(info)
+        local Name = info
+        local DefaultOpen = true
+        local Order = nil
+        if typeof(info) == "table" then
+            Name = info.Name or "Category"
+            if info.DefaultOpen ~= nil then
+                DefaultOpen = info.DefaultOpen
+            end
+            Order = info.Order
+        end
+
+        if Window.TabCategories[Name] then
+            return Window.TabCategories[Name]
+        end
+
+        local Header = New("TextButton", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 28),
+            Text = "",
+            LayoutOrder = Order or (#Tabs:GetChildren()),
+            Parent = Tabs,
+        })
+
+        local Arrow = New("TextLabel", {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(6, 0),
+            Size = UDim2.new(1, -12, 1, 0),
+            FontFace = Library.Scheme.Font,
+            Text = (DefaultOpen and "v " or "> ") .. tostring(Name),
+            TextColor3 = "FontColor",
+            TextTransparency = 0.35,
+            TextSize = 13,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = Header,
+        })
+        Library:AddToRegistry(Arrow, { TextColor3 = "FontColor" })
+
+        local Category = {
+            Name = Name,
+            Open = DefaultOpen,
+            Header = Header,
+            Arrow = Arrow,
+            Buttons = {},
+        }
+        Window.TabCategories[Name] = Category
+
+        local function Refresh()
+            Arrow.Text = (Category.Open and "v " or "> ") .. tostring(Category.Name)
+            for _, btn in Category.Buttons do
+                if btn and btn.Parent then
+                    btn.Visible = Category.Open
+                end
+            end
+        end
+
+        Header.MouseButton1Click:Connect(function()
+            Category.Open = not Category.Open
+            Refresh()
+        end)
+
+        Category.Refresh = Refresh
+        Category.AddTab = function(_, ...)
+            local a = { ... }
+            if #a == 1 and typeof(a[1]) == "table" then
+                local t = table.clone(a[1])
+                t.Category = Name
+                return CreateTab(nil, t)
+            end
+            -- legacy args: Name, Icon, Description, Order -> convert to table
+            return CreateTab(nil, { Name = a[1], Icon = a[2], Description = a[3], Order = a[4], Category = Name })
+        end
+
+        Refresh()
+        return Category
+    end
+
     function Window:AddTab(...)
         return CreateTab(nil, ...)
     end
@@ -14565,10 +14643,10 @@ function Library:CreateWindow(WindowInfo)
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
+                    AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(0, -2, 0.5, 0),
+                    Position = UDim2.new(0, 6, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     Parent = TabButton,
                 })
@@ -14577,6 +14655,12 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+            end
+
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local CategoryObj = Window.TabCategories[CategoryName]
+                table.insert(CategoryObj.Buttons, TabButton)
+                TabButton.Visible = CategoryObj.Open
             end
 
             local ButtonHolder = New("Frame", {
@@ -14958,10 +15042,10 @@ function Library:CreateWindow(WindowInfo)
 
             if TabButtonsStyle.Indicator then
                 TabIndicator = New("Frame", {
-                    AnchorPoint = Vector2.new(1, 0.5),
+                    AnchorPoint = Vector2.new(0, 0.5),
                     BackgroundColor3 = "AccentColor",
                     BackgroundTransparency = 1,
-                    Position = UDim2.new(0, -2, 0.5, 0),
+                    Position = UDim2.new(0, 6, 0.5, 0),
                     Size = UDim2.fromOffset(TabButtonsStyle.IndicatorWidth, TabButtonsStyle.IndicatorHeight),
                     Parent = TabButton,
                 })
@@ -14970,6 +15054,12 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+            end
+
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local CategoryObj = Window.TabCategories[CategoryName]
+                table.insert(CategoryObj.Buttons, TabButton)
+                TabButton.Visible = CategoryObj.Open
             end
 
             local ButtonHolder = New("Frame", {
