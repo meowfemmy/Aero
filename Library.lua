@@ -426,12 +426,12 @@ local Templates = {
 
         --// Animations \\--
         Animations = {
-            ToggleWindow = false,
-            TabSwitch = false,
-            Groupbox = false,
-            Dropdown = false,
-            KeyPicker = false,
-            ColorPicker = false,
+            ToggleWindow = true,
+            TabSwitch = true,
+            Groupbox = true,
+            Dropdown = true,
+            KeyPicker = true,
+            ColorPicker = true,
         },
 
         TabTransitionTime = 0.22,
@@ -12965,6 +12965,9 @@ function Library:CreateWindow(WindowInfo)
                 PaddingTop = UDim.new(0, IsCompact and 6 or 11),
                 Parent = ButtonHolder,
             })
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            end
             TabLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
                 Position = UDim2.fromOffset(30, 0),
@@ -14529,37 +14532,54 @@ function Library:CreateWindow(WindowInfo)
 
         local Header = New("TextButton", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 28),
+            Size = UDim2.new(1, 0, 0, 26),
             Text = "",
             LayoutOrder = Order or (#Tabs:GetChildren()),
             Parent = Tabs,
         })
 
-        local Arrow = New("TextLabel", {
+        local Label = New("TextLabel", {
             BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(6, 0),
-            Size = UDim2.new(1, -12, 1, 0),
+            Position = UDim2.fromOffset(8, 0),
+            Size = UDim2.new(1, -36, 1, 0),
             FontFace = Library.Scheme.Font,
-            Text = (DefaultOpen and "v " or "> ") .. tostring(Name),
+            Text = tostring(Name),
             TextColor3 = "FontColor",
             TextTransparency = 0.35,
             TextSize = 13,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = Header,
         })
-        Library:AddToRegistry(Arrow, { TextColor3 = "FontColor" })
+        Library:AddToRegistry(Label, { TextColor3 = "FontColor" })
+
+        local Arrow = Library:CreateIcon(ArrowIcon, {
+            AnchorPoint = Vector2.new(1, 0.5),
+            ImageColor3 = "FontColor",
+            ImageTransparency = 0.35,
+            Position = UDim2.new(1, -8, 0.5, 0),
+            Rotation = DefaultOpen and 180 or 0,
+            Size = UDim2.fromOffset(16, 16),
+            Parent = Header,
+        }, true)
 
         local Category = {
             Name = Name,
             Open = DefaultOpen,
             Header = Header,
             Arrow = Arrow,
+            Label = Label,
             Buttons = {},
         }
         Window.TabCategories[Name] = Category
 
         local function Refresh()
-            Arrow.Text = (Category.Open and "v " or "> ") .. tostring(Category.Name)
+            local rot = Category.Open and 180 or 0
+            if Library.Animations and Library.Animations.Groupbox then
+                TweenService:Create(Arrow, Library.TweenInfo, { Rotation = rot, ImageTransparency = 0.35 }):Play()
+            else
+                Arrow.Rotation = rot
+                Arrow.ImageTransparency = 0.35
+            end
             for _, btn in Category.Buttons do
                 if btn and btn.Parent then
                     btn.Visible = Category.Open
@@ -14580,7 +14600,6 @@ function Library:CreateWindow(WindowInfo)
                 t.Category = Name
                 return CreateTab(nil, t)
             end
-            -- legacy args: Name, Icon, Description, Order -> convert to table
             return CreateTab(nil, { Name = a[1], Icon = a[2], Description = a[3], Order = a[4], Category = Name })
         end
 
@@ -14675,6 +14694,9 @@ function Library:CreateWindow(WindowInfo)
                 PaddingTop = UDim.new(0, IsCompact and 6 or 11),
                 Parent = ButtonHolder,
             })
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            end
 
             TabLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
@@ -15074,6 +15096,9 @@ function Library:CreateWindow(WindowInfo)
                 PaddingTop = UDim.new(0, IsCompact and 6 or 11),
                 Parent = ButtonHolder,
             })
+            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+            end
 
             TabLabel = New("TextLabel", {
                 BackgroundTransparency = 1,
