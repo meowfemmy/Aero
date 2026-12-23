@@ -12949,12 +12949,6 @@ function Library:CreateWindow(WindowInfo)
                 })
             end
 
-            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
-                local CategoryObj = Window.TabCategories[CategoryName]
-                table.insert(CategoryObj.Buttons, TabButton)
-                TabButton.Visible = CategoryObj.Open
-            end
-
             local ButtonHolder = New("Frame", {
                 BackgroundTransparency = 1,
                 Size = UDim2.fromScale(1, 1),
@@ -12968,6 +12962,11 @@ function Library:CreateWindow(WindowInfo)
                 Parent = ButtonHolder,
             })
             if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local cat = Window.TabCategories[CategoryName]
+                table.insert(cat.Buttons, TabButton)
+                TabButton.Visible = cat.Open
+                TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
+                cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
             end
             TabLabel = New("TextLabel", {
@@ -14532,11 +14531,17 @@ function Library:CreateWindow(WindowInfo)
             return Window.TabCategories[Name]
         end
 
+        Window.TabOrderCounter = Window.TabOrderCounter or 0
+        local BaseOrder = Order or Window.TabOrderCounter
+        if not Order then
+            Window.TabOrderCounter = Window.TabOrderCounter + 1000
+        end
+
         local Header = New("TextButton", {
             BackgroundTransparency = 1,
             Size = UDim2.new(1, 0, 0, 26),
             Text = "",
-            LayoutOrder = Order or (#Tabs:GetChildren()),
+            LayoutOrder = BaseOrder,
             Parent = Tabs,
         })
 
@@ -14571,6 +14576,8 @@ function Library:CreateWindow(WindowInfo)
             Arrow = Arrow,
             Label = Label,
             Buttons = {},
+            BaseOrder = BaseOrder,
+            NextSlot = 1,
         }
         Window.TabCategories[Name] = Category
 
@@ -14678,12 +14685,6 @@ function Library:CreateWindow(WindowInfo)
                 })
             end
 
-            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
-                local CategoryObj = Window.TabCategories[CategoryName]
-                table.insert(CategoryObj.Buttons, TabButton)
-                TabButton.Visible = CategoryObj.Open
-            end
-
             local ButtonHolder = New("Frame", {
                 BackgroundTransparency = 1,
                 Size = UDim2.fromScale(1, 1),
@@ -14697,6 +14698,11 @@ function Library:CreateWindow(WindowInfo)
                 Parent = ButtonHolder,
             })
             if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local cat = Window.TabCategories[CategoryName]
+                table.insert(cat.Buttons, TabButton)
+                TabButton.Visible = cat.Open
+                TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
+                cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
             end
 
@@ -15080,12 +15086,6 @@ function Library:CreateWindow(WindowInfo)
                 })
             end
 
-            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
-                local CategoryObj = Window.TabCategories[CategoryName]
-                table.insert(CategoryObj.Buttons, TabButton)
-                TabButton.Visible = CategoryObj.Open
-            end
-
             local ButtonHolder = New("Frame", {
                 BackgroundTransparency = 1,
                 Size = UDim2.fromScale(1, 1),
@@ -15099,6 +15099,11 @@ function Library:CreateWindow(WindowInfo)
                 Parent = ButtonHolder,
             })
             if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
+                local cat = Window.TabCategories[CategoryName]
+                table.insert(cat.Buttons, TabButton)
+                TabButton.Visible = cat.Open
+                TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
+                cat.NextSlot = cat.NextSlot + 1
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
             end
 
