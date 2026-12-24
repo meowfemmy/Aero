@@ -34,8 +34,10 @@ export type Icon = {
 }
 
 export type IconModule = {
-    Icons: { string },
+    Icons: { string }?,
     GetAsset: (Name: string) -> Icon?,
+    SetProvider: ((Id: string) -> ())?,
+    PreloadAsync: ((Names: { string }?, Provider: string?) -> number)?,
 }
 
 export type ImageManager = {

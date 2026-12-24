@@ -2101,29 +2101,75 @@ function Library:SetIconModule(module: IconModule)
     PopOutIcon = Library:GetIcon("square-arrow-down-left")
     CloseIcon = Library:GetIcon("x")
     SettingsIcon = Library:GetIcon("settings")
-end
 
-local OnlineFetchIcons, OnlineIcons = pcall(function()
-    return (loadstring(
-        game:HttpGet("https://raw.githubusercontent.com/notpoiu/Molto/refs/heads/main/source.lua")
-    ) :: () -> IconModule)()
-end)
-do
-    if OnlineFetchIcons and OnlineIcons then
-        OnlineIcons.SetProvider("lucide")
-        Library:SetIconModule(OnlineIcons)
-    else
-        OnlineFetchIcons, OnlineIcons = pcall(function()
-            return (loadstring(
-                game:HttpGet("https://raw.githubusercontent.com/notpoiu/lucide-roblox-direct/refs/heads/main/source.lua")
-            ) :: () -> IconModule)()
-        end)
+    --// Fill in tab icons requested before the async provider finished loading \\--
+    for _, Entry in Library.TabButtons do
+        if Entry.RequestedIcon and Entry.Icon then
+            local Resolved = Library:GetCustomIcon(Entry.RequestedIcon)
+            if Resolved then
+                Entry.Icon = Library:ApplyIcon(Entry.Icon, Resolved)
+                Entry.RequestedIcon = nil
+            end
+        end
+    end
 
-        if OnlineFetchIcons and OnlineIcons then
-            Library:SetIconModule(OnlineIcons)
+    if Library.Window and Library.Window.TabCategories then
+        for _, Category in Library.Window.TabCategories do
+            if Category.Arrow and ArrowIcon then
+                Category.Arrow = Library:ApplyIcon(Category.Arrow, ArrowIcon)
+            end
         end
     end
 end
+
+--// Icons: load Aero's native Molto Lucide provider in the background so startup never blocks \\--
+local CoreIconNames = {
+    "check",
+    "chevron-up",
+    "move-diagonal-2",
+    "key",
+    "square-arrow-down-left",
+    "x",
+    "settings",
+    "boxes",
+    "search",
+    "wrench",
+    "eye",
+    "sword",
+    "user",
+    "folder",
+}
+
+local function LoadIconProvider(Url: string, ProviderName: string?): boolean
+    local Success, Provider = pcall(function()
+        return (loadstring(game:HttpGet(Url)) :: () -> IconModule)()
+    end)
+    if not (Success and typeof(Provider) == "table" and type(Provider.GetAsset) == "function") then
+        return false
+    end
+
+    if ProviderName and type(Provider.SetProvider) == "function" then
+        if not pcall(Provider.SetProvider, ProviderName) then
+            return false
+        end
+    end
+
+    if type(Provider.PreloadAsync) == "function" then
+        pcall(Provider.PreloadAsync, CoreIconNames)
+    end
+
+    Library:SetIconModule(Provider :: IconModule)
+    return true
+end
+
+task.spawn(function()
+    --// Molto moved off GitHub; the old URL is only a forwarder, so hit Pages directly \\--
+    if LoadIconProvider("https://molto.pages.dev/source.lua", "lucide") then
+        return
+    end
+
+    LoadIconProvider("https://raw.githubusercontent.com/notpoiu/lucide-roblox-direct/refs/heads/main/source.lua")
+end)
 
 --// Lib Functions \\--
 Library.Cursor = {}
@@ -12875,6 +12921,7 @@ function Library:CreateWindow(WindowInfo)
         local SubTabBar
         local SubTabHolder
 
+        local RequestedIcon = Icon
         Icon = Library:GetCustomIcon(Icon)
         if ParentTab then
             TabButton = New("TextButton", {
@@ -13026,6 +13073,7 @@ function Library:CreateWindow(WindowInfo)
                 Padding = ButtonPadding,
                 Icon = TabIcon,
                 Indent = CategoryIndent,
+                RequestedIcon = RequestedIcon,
             })
         end
 
@@ -14688,6 +14736,7 @@ function Library:CreateWindow(WindowInfo)
 
         local TabContainer
 
+        local RequestedIcon = Icon
         Icon = if Icon == "key" then KeyIcon else Library:GetCustomIcon(Icon)
         do
             TabButton = New("TextButton", {
@@ -14788,6 +14837,7 @@ function Library:CreateWindow(WindowInfo)
                 Padding = ButtonPadding,
                 Icon = TabIcon,
                 Indent = CategoryIndent,
+                RequestedIcon = RequestedIcon,
             })
 
             --// Tab Container \\--
@@ -15114,6 +15164,7 @@ function Library:CreateWindow(WindowInfo)
 
         local TabContainer
 
+        local RequestedIcon = Icon
         Icon = Library:GetCustomIcon(Icon)
         do
             TabButton = New("TextButton", {
@@ -15214,6 +15265,7 @@ function Library:CreateWindow(WindowInfo)
                 Padding = ButtonPadding,
                 Icon = TabIcon,
                 Indent = CategoryIndent,
+                RequestedIcon = RequestedIcon,
             })
 
             --// Tab Container \\--

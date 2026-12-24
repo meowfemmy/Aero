@@ -5,6 +5,7 @@
 + Default font is now Roboto (Medium weight), matching Zero UI
 + ThemeManager font selector defaults to Roboto and resolves the Roboto family consistently
 + Cleaner tab rows: 36px height, 16px icons, 14px Roboto labels, accent indicator aligned to the sidebar edge, category indentation preserved, and centered icons in compact mode
++ Icon provider now loads asynchronously from Molto Pages directly (skipping the dead GitHub forwarder), preloading only the 14 core icon names via PreloadAsync and refreshing tab icons once ready
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
