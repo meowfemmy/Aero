@@ -161,7 +161,8 @@ do
 end
 
 --// Default font matches Zero UI: Roboto family (Medium body weight)
-local DefaultFont = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
+local DefaultFontFamily = "rbxasset://fonts/families/Roboto.json"
+local DefaultFont = Font.new(DefaultFontFamily, Enum.FontWeight.Medium)
 
 local Library = {
     LocalPlayer = LocalPlayer,
@@ -218,6 +219,104 @@ local Library = {
     --// Corners \\--
     Corners = {},
     SpecificCorners = {},
+    CornerScales = {},
+    CategoryHeaders = {},
+    GroupboxIcons = {},
+
+    --// Glows \\--
+    Glow = { Window = false, Element = true },
+    Glows = {},
+
+    --// Style Presets \\--
+    Style = "Clean",
+    StylePresets = {
+        Clean = {
+            CornerRadius = 8,
+            TabButtonsStyle = {
+                Gap = 2,
+                Padding = 6,
+                CornerRadius = 8,
+                Height = 36,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 18,
+            },
+            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+        },
+        Classic = {
+            CornerRadius = 4,
+            TabButtonsStyle = {
+                Gap = 0,
+                Padding = 0,
+                CornerRadius = 0,
+                Height = 36,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 18,
+            },
+            CategoryHeader = { Height = 26, TextSize = 13, Uppercase = false, Transparency = 0.35, Divider = false },
+        },
+        Compact = {
+            CornerRadius = 6,
+            TabButtonsStyle = {
+                Gap = 1,
+                Padding = 3,
+                CornerRadius = 5,
+                Height = 32,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 16,
+            },
+            CategoryHeader = { Height = 22, TextSize = 10, Uppercase = true, Transparency = 0.5, Divider = true },
+        },
+        Soft = {
+            CornerRadius = 12,
+            TabButtonsStyle = {
+                Gap = 3,
+                Padding = 8,
+                CornerRadius = 10,
+                Height = 38,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 20,
+            },
+            CategoryHeader = { Height = 26, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+        },
+        Sharp = {
+            CornerRadius = 0,
+            TabButtonsStyle = {
+                Gap = 0,
+                Padding = 4,
+                CornerRadius = 0,
+                Height = 36,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 20,
+            },
+            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+        },
+        Spacious = {
+            CornerRadius = 10,
+            TabButtonsStyle = {
+                Gap = 4,
+                Padding = 10,
+                CornerRadius = 8,
+                Height = 42,
+                Indicator = true,
+                IndicatorWidth = 3,
+                IndicatorHeight = 22,
+            },
+            CategoryHeader = { Height = 28, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+        },
+    },
+    StylePresetNames = { "Clean", "Classic", "Compact", "Soft", "Sharp", "Spacious" },
+    FontFamilies = {
+        Roboto = DefaultFontFamily,
+        BuilderSans = "rbxasset://fonts/families/BuilderSans.json",
+        Gotham = "rbxasset://fonts/families/GothamSSm.json",
+        Montserrat = "rbxasset://fonts/families/Montserrat.json",
+        Ubuntu = "rbxasset://fonts/families/Ubuntu.json",
+    },
 
     --// Animations \\--
     TweenInfo = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
@@ -287,6 +386,10 @@ local Library = {
         OutlineColor = Color3.fromRGB(40, 40, 40),
         FontColor = Color3.new(1, 1, 1),
         Font = DefaultFont,
+        FontRegular = Font.new(DefaultFontFamily, Enum.FontWeight.Regular),
+        FontMedium = DefaultFont,
+        FontSemiBold = Font.new(DefaultFontFamily, Enum.FontWeight.SemiBold),
+        FontBold = Font.new(DefaultFontFamily, Enum.FontWeight.Bold),
 
         RedColor = Color3.fromRGB(255, 50, 50),
         DestructiveColor = Color3.fromRGB(220, 38, 38),
@@ -395,10 +498,11 @@ local Templates = {
         SnapMargin = 8,
         SnapAvoidCoreGui = true,
 
+        Style = "Clean",
         SearchbarSize = UDim2.fromScale(1, 1),
         GlobalSearch = false,
 
-        CornerRadius = 4,
+        CornerRadius = 8,
         NotifySide = "Right",
         ShowCustomCursor = true,
 
@@ -441,9 +545,10 @@ local Templates = {
         TabSwipeOffset = 26,
         TabSwipeFrom = "bottom",
         TabButtonsStyle = {
-            Gap = 0,
-            Padding = 0,
-            CornerRadius = 0,
+            Gap = 2,
+            Padding = 6,
+            CornerRadius = 8,
+            Height = 36,
             Indicator = true,
             IndicatorWidth = 3,
             IndicatorHeight = 18,
@@ -1281,8 +1386,15 @@ local function ApplySearchToTab(Tab, Search)
     local BestScore = 0
 
     --// If the Tab itself matches Search (by name/description), don't filter out its contents -- pull everything in the Tab along with it \\--
-    local TabMatches = TryFuzzyMatch(Tab.Name, Search) or TryFuzzyMatch(Tab.Description, Search)
-    BestScore = math.max(BestScore, FuzzyMatchScore(Tab.Name, Search), FuzzyMatchScore(Tab.Description, Search))
+    local TabMatches = TryFuzzyMatch(Tab.Name, Search)
+        or TryFuzzyMatch(Tab.Description, Search)
+        or TryFuzzyMatch(Tab.CategoryName, Search)
+    BestScore = math.max(
+        BestScore,
+        FuzzyMatchScore(Tab.Name, Search),
+        FuzzyMatchScore(Tab.Description, Search),
+        FuzzyMatchScore(Tab.CategoryName, Search)
+    )
 
     for _, Groupbox in Tab.Groupboxes do
         if Groupbox.Visible == false then
@@ -1511,6 +1623,32 @@ local function ResetTab(Tab)
     end
 end
 
+local function ApplyCategorySearchFilter(SearchActive: boolean, Matched: { [string]: boolean }?)
+    if Library.NoResultsLabel and Library.NoResultsLabel.Parent then
+        Library.NoResultsLabel.Visible = SearchActive and Matched == nil
+    end
+    if Library.Window and Library.Window.SearchBox then
+        Library.Window.SearchBox.PlaceholderText = if SearchActive and Matched == nil then "No results" else "Search"
+    end
+
+    local Window = Library.Window
+    if not (Window and Window.TabCategories) then
+        return
+    end
+
+    for Name, Category in Window.TabCategories do
+        local Show = not SearchActive or (Matched and Matched[Name] == true) or false
+        if Category.Header and Category.Header.Parent then
+            Category.Header.Visible = Show
+        end
+        for _, Button in Category.Buttons do
+            if Button and Button.Parent then
+                Button.Visible = Show and Category.Open
+            end
+        end
+    end
+end
+
 function Library:UpdateSearch(SearchText)
     Library.SearchText = SearchText
 
@@ -1529,11 +1667,13 @@ function Library:UpdateSearch(SearchText)
     if Trim(Search) == "" then
         Library.Searching = false
         Library.LastSearchTab = nil
+        ApplyCategorySearchFilter(false)
         return
     end
     if not Library.GlobalSearch and Library.ActiveTab and Library.ActiveTab.IsKeyTab then
         Library.Searching = false
         Library.LastSearchTab = nil
+        ApplyCategorySearchFilter(false)
         return
     end
 
@@ -1543,6 +1683,7 @@ function Library:UpdateSearch(SearchText)
     local BestScore = -1
     local ActiveScore = -1
     local ActiveHasVisible = false
+    local MatchedCategories = {}
     local CurrentTab = Library.ActiveTab and (Library.ActiveTab.ActiveSubTab or Library.ActiveTab)
 
     for _, Tab in TabsToSearch do
@@ -1551,6 +1692,9 @@ function Library:UpdateSearch(SearchText)
             continue
         end
 
+        if Tab.CategoryName then
+            MatchedCategories[Tab.CategoryName] = true
+        end
         if Tab == CurrentTab then
             ActiveHasVisible = true
             ActiveScore = Score
@@ -1588,6 +1732,7 @@ function Library:UpdateSearch(SearchText)
         end)
     end
 
+    ApplyCategorySearchFilter(true, next(MatchedCategories) ~= nil and MatchedCategories or nil)
     Library.LastSearchTab = nil
 end
 
@@ -1609,6 +1754,8 @@ function Library:UpdateColorsUsingRegistry()
             end
         end
     end
+
+    Library:ApplyGlow()
 end
 
 function Library:SetDPIScale(DPIScale: number)
@@ -1778,7 +1925,77 @@ local function New(ClassName: string, Properties: { [string]: any }): any
     end
 
     FillInstance(Properties, Instance)
+
+    if ClassName == "UICorner" and Instance.CornerRadius.Scale == 0 then
+        local Base = Library.CornerRadius ~= 0 and Library.CornerRadius or 4
+        Library.CornerScales[Instance] = Instance.CornerRadius.Offset / Base
+    end
+
     return Instance
+end
+
+--// Glows (UIShadow, Zero UI style, toggled from UI Settings) \\--
+local HasShadow = pcall(function()
+    local Shadow = Instance.new("UIShadow")
+    Shadow:Destroy()
+end)
+
+function Library:AddGlow(Target: GuiObject?, Strength: number?): UIShadow?
+    if not HasShadow or not Target then
+        return nil
+    end
+
+    local Alpha = Strength or 0.5
+    local Shadow = New("UIShadow", {
+        Color = "AccentColor",
+        Transparency = Alpha,
+        Spread = UDim2.fromOffset(1, 1),
+        Offset = UDim2.new(),
+        ZIndex = -1,
+        Enabled = false,
+        Parent = Target,
+    })
+    pcall(function()
+        Shadow.BlurRadius = UDim.new(0, 8)
+    end)
+
+    Library.Glows[Shadow] = { Strength = Alpha, Lit = false }
+    return Shadow
+end
+
+function Library:SetGlow(Shadow: UIShadow?, Lit: boolean?)
+    local Info = Shadow and Library.Glows[Shadow]
+    if not Info then
+        return
+    end
+
+    Info.Lit = Lit == true
+    Shadow.Color = Library.Scheme.AccentColor
+    Shadow.Enabled = Info.Lit and Library.Glow.Element
+end
+
+function Library:ApplyGlow()
+    for Shadow, Info in Library.Glows do
+        if Shadow.Parent then
+            Shadow.Color = Library.Scheme.AccentColor
+            Shadow.Enabled = Info.Lit and Library.Glow.Element
+        else
+            Library.Glows[Shadow] = nil
+        end
+    end
+
+    if Library.Window and Library.Window.Glow then
+        Library.Window.Glow.Enabled = Library.Glow.Window
+    end
+end
+
+function Library:SetGlowMode(Mode: "Window" | "Element", Enabled: boolean?)
+    if Library.Glow[Mode] == nil then
+        return
+    end
+
+    Library.Glow[Mode] = Enabled == true
+    Library:ApplyGlow()
 end
 
 --// Icon Instances \\--
@@ -2117,6 +2334,33 @@ function Library:SetIconModule(module: IconModule)
         for _, Category in Library.Window.TabCategories do
             if Category.Arrow and ArrowIcon then
                 Category.Arrow = Library:ApplyIcon(Category.Arrow, ArrowIcon)
+            end
+        end
+    end
+
+    --// Fill in groupbox icons requested before the async provider finished loading \\--
+    for _, Entry in Library.GroupboxIcons do
+        if Entry.RequestedIcon and Entry.GroupboxTop and Entry.GroupboxTop.Parent then
+            local Resolved = Library:GetCustomIcon(Entry.RequestedIcon)
+            if Resolved then
+                if Entry.Instance and Entry.Instance.Parent then
+                    Entry.Instance = Library:ApplyIcon(Entry.Instance, Resolved)
+                else
+                    Entry.Instance = Library:CreateIcon(Resolved, {
+                        AnchorPoint = Vector2.new(0, 0.5),
+                        ImageColor3 = Resolved.Custom and "WhiteColor" or "AccentColor",
+                        Position = UDim2.fromScale(0, 0.5),
+                        Size = UDim2.fromOffset(22, 22),
+                        Parent = Entry.GroupboxTop,
+                    })
+                end
+
+                if Entry.TextsFrame and Entry.TextsFrame.Parent then
+                    Entry.TextsFrame.Position = UDim2.fromOffset(24, 0)
+                    Entry.TextsFrame.Size = UDim2.new(1, -Entry.RightInset - 24, 0, 0)
+                end
+
+                Entry.RequestedIcon = nil
             end
         end
     end
@@ -7320,6 +7564,7 @@ do
 
             Base = nil,
             Stroke = nil,
+            Glow = nil,
             Content = nil,
             Label = nil,
             IconImage = nil,
@@ -7385,6 +7630,7 @@ do
                 Transparency = Button.Disabled and 0.5 or 0,
                 Parent = Base,
             })
+            Button.Glow = Library:AddGlow(Base, 0.35)
 
             table.insert(
                 Library.Corners,
@@ -7448,6 +7694,7 @@ do
                     TextTransparency = 0,
                 })
                 Button.Tween:Play()
+                Library:SetGlow(Button.Glow, true)
 
                 if Button.IconImage and Button.IconImage.Visible then
                     TweenIcon(Button.IconImage, { ImageTransparency = 0 })
@@ -7462,6 +7709,7 @@ do
                     TextTransparency = 0.4,
                 })
                 Button.Tween:Play()
+                Library:SetGlow(Button.Glow, false)
 
                 if Button.IconImage and Button.IconImage.Visible then
                     TweenIcon(Button.IconImage, { ImageTransparency = 0.4 })
@@ -7865,6 +8113,7 @@ do
             Color = "OutlineColor",
             Parent = Checkbox,
         })
+        local CheckboxGlow = Library:AddGlow(Checkbox, 0.4)
 
         local CheckImage = Library:CreateIcon(CheckIcon, {
             ImageColor3 = "FontColor",
@@ -7888,6 +8137,7 @@ do
             if Toggle.Disabled then
                 Label.TextTransparency = 0.8
                 SetIconProperties(CheckImage, { ImageTransparency = Toggle.Value and 0.8 or 1 })
+                Library:SetGlow(CheckboxGlow, false)
 
                 Checkbox.BackgroundColor3 = Library.Scheme.BackgroundColor
                 Library.Registry[Checkbox].BackgroundColor3 = "BackgroundColor"
@@ -7899,6 +8149,7 @@ do
                 TextTransparency = Toggle.Value and 0 or 0.4,
             }):Play()
             TweenIcon(CheckImage, { ImageTransparency = Toggle.Value and 0 or 1 })
+            Library:SetGlow(CheckboxGlow, Toggle.Value)
 
             Checkbox.BackgroundColor3 = Library.Scheme.MainColor
             Library.Registry[Checkbox].BackgroundColor3 = "MainColor"
@@ -8724,6 +8975,8 @@ do
                 Parent = Fill,
             })
         )
+        local FillGlow = Library:AddGlow(Fill, 0.35)
+        Library:SetGlow(FillGlow, true)
 
         function Slider:UpdateColors()
             if Library.Unloaded then
@@ -11367,9 +11620,55 @@ do
     end
 end
 
+function Library:BuildFonts(FontFamily: string?)
+    local Path = Library.FontFamilies[FontFamily or ""] or FontFamily or DefaultFontFamily
+
+    Library.Scheme.FontRegular = Font.new(Path, Enum.FontWeight.Regular)
+    Library.Scheme.FontMedium = Font.new(Path, Enum.FontWeight.Medium)
+    Library.Scheme.Font = Library.Scheme.FontMedium
+    Library.Scheme.FontSemiBold = Font.new(Path, Enum.FontWeight.SemiBold)
+    Library.Scheme.FontBold = Font.new(Path, Enum.FontWeight.Bold)
+
+    Library:UpdateColorsUsingRegistry()
+
+    for _, Entry in Library.TabButtons do
+        if Entry.Label and Entry.Label.Parent then
+            local Active = Library.ActiveTab and Library.ActiveTab.Button == Entry.Button
+            Entry.Label.FontFace = Active and Library.Scheme.FontSemiBold or Library.Scheme.FontMedium
+        end
+    end
+
+    for _, Label in Labels do
+        if Label.DoesWrap then
+            Label:Display()
+            Label.Parent:Resize()
+        end
+    end
+
+    if Library.Window and Library.Window.RefreshTitleSize then
+        Library.Window:RefreshTitleSize()
+    end
+end
+
 function Library:SetFont(FontFace)
     if typeof(FontFace) == "EnumItem" then
         FontFace = Font.fromEnum(FontFace :: any)
+    end
+
+    if typeof(FontFace) == "Font" then
+        Library:BuildFonts(FontFace.Family)
+        return
+    end
+
+    if typeof(FontFace) == "string" then
+        if Library.FontFamilies[FontFace] then
+            Library:BuildFonts(FontFace)
+            return
+        end
+        if Enum.Font[FontFace] then
+            Library:BuildFonts(Font.fromEnum(Enum.Font[FontFace] :: any).Family)
+            return
+        end
     end
 
     Library.Scheme.Font = FontFace
@@ -11385,6 +11684,72 @@ function Library:SetFont(FontFace)
     if Library.Window and Library.Window.RefreshTitleSize then
         Library.Window:RefreshTitleSize()
     end
+end
+
+function Library:ApplyStylePreset(Name: string): boolean
+    local Preset = Library.StylePresets[Name]
+    if not Preset then
+        return false
+    end
+
+    Library.Style = Name
+    Library.CornerRadius = Preset.CornerRadius
+    Templates.Window.CornerRadius = Preset.CornerRadius
+    Templates.Window.TabButtonsStyle = table.clone(Preset.TabButtonsStyle)
+
+    for Corner, Ratio in Library.CornerScales do
+        if Corner.Parent then
+            Corner.CornerRadius = UDim.new(0, Ratio * Library.CornerRadius)
+        else
+            Library.CornerScales[Corner] = nil
+        end
+    end
+
+    local Window = Library.Window
+    if Window then
+        local Style = Preset.TabButtonsStyle
+        if Window.TabsList then
+            Window.TabsList.Padding = UDim.new(0, Style.Gap)
+        end
+        if Window.TabsPadding then
+            Window.TabsPadding.PaddingBottom = UDim.new(0, Style.Padding)
+            Window.TabsPadding.PaddingLeft = UDim.new(0, Style.Padding)
+            Window.TabsPadding.PaddingRight = UDim.new(0, Style.Padding)
+            Window.TabsPadding.PaddingTop = UDim.new(0, Style.Padding)
+        end
+
+        for _, Entry in Library.TabButtons do
+            if Entry.Window == Window and Entry.Button and Entry.Button.Parent then
+                Entry.Button.Size = UDim2.new(1, 0, 0, Style.Height)
+                local Indent = Entry.Indent or 0
+                if Entry.Padding then
+                    Entry.Padding.PaddingLeft = UDim.new(0, Style.Padding + Indent)
+                    Entry.Padding.PaddingRight = UDim.new(0, Style.Padding)
+                end
+                if Entry.Indicator then
+                    Entry.Indicator.Size = UDim2.fromOffset(Style.IndicatorWidth, Style.IndicatorHeight)
+                end
+            end
+        end
+
+        local HeaderStyle = Preset.CategoryHeader
+        local Compact = Window.IsSidebarCompacted and Window:IsSidebarCompacted()
+        for _, Category in Library.CategoryHeaders do
+            if Category.Header and Category.Header.Parent then
+                Category.Header.Size = UDim2.new(1, 0, 0, HeaderStyle.Height)
+                Category.Label.TextSize = HeaderStyle.TextSize
+                Category.Label.Text = HeaderStyle.Uppercase and string.upper(Category.Name) or Category.Name
+                Category.Label.TextTransparency = HeaderStyle.Transparency
+                Category.Label.Visible = not Compact
+                if Category.Divider then
+                    Category.Divider.Visible = HeaderStyle.Divider and not Compact
+                    Category.Divider.Position = UDim2.fromOffset(8, HeaderStyle.Height - 1)
+                end
+            end
+        end
+    end
+
+    return true
 end
 
 function Library:SetBackgroundImage(Image: string | number)
@@ -11514,6 +11879,8 @@ function Library:Notify(...)
         })
     )
     Library:AddOutline(Holder)
+    local NotifyGlow = Library:AddGlow(Holder, 0.3)
+    Library:SetGlow(NotifyGlow, true)
 
     local ContentHolder = New("Frame", {
         AutomaticSize = Enum.AutomaticSize.Y,
@@ -11844,6 +12211,10 @@ function Library:Notify(...)
 end
 
 function Library:CreateWindow(WindowInfo)
+    if typeof(WindowInfo) == "table" and WindowInfo.Style and Library.StylePresets[WindowInfo.Style] then
+        Library:ApplyStylePreset(WindowInfo.Style)
+    end
+
     WindowInfo = Library:Validate(WindowInfo, Templates.Window)
     local ViewportSize: Vector2 = workspace.CurrentCamera.ViewportSize
     if RunService:IsStudio() and ViewportSize.X <= 5 and ViewportSize.Y <= 5 then
@@ -11903,12 +12274,17 @@ function Library:CreateWindow(WindowInfo)
 
     local IsDefaultSearchbarSize = WindowInfo.SearchbarSize == UDim2.fromScale(1, 1)
     local MainFrame
+    local WindowGlow
+    local TabsList
+    local TabsPadding
     local DividerLine
     local TitleHolder
     local WindowTitle
     local WindowIcon
     local RightWrapper
     local SearchBox
+    local SearchGlow
+    local NoResultsLabel
     local CurrentTabInfo
     local CurrentTabLabel
     local CurrentTabDescription
@@ -12190,6 +12566,14 @@ function Library:CreateWindow(WindowInfo)
             })
         )
         Library:AddOutline(MainFrame)
+        WindowGlow = Library:AddGlow(MainFrame, 0.35)
+        if WindowGlow then
+            pcall(function()
+                WindowGlow.BlurRadius = UDim.new(0, 14)
+                WindowGlow.Spread = UDim2.fromOffset(2, 2)
+            end)
+            WindowGlow.Enabled = Library.Glow.Window
+        end
         Library:MakeLine(MainFrame, {
             Position = UDim2.fromOffset(0, 48),
             Size = UDim2.new(1, 0, 0, 1),
@@ -12292,6 +12676,7 @@ function Library:CreateWindow(WindowInfo)
 
         WindowTitle = New("TextLabel", {
             BackgroundTransparency = 1,
+            FontFace = "FontSemiBold",
             Size = UDim2.fromOffset(0, 0),
             Text = WindowInfo.Title,
             TextSize = 20,
@@ -12308,7 +12693,7 @@ function Library:CreateWindow(WindowInfo)
             end
 
             local MaxWidth = math.max(0, (TitleHolder.AbsoluteSize.X / Library.DPIScale) - IconWidth - 12)
-            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, Library.Scheme.Font, WindowTitle.TextSize)
+            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, WindowTitle.FontFace, WindowTitle.TextSize)
             WindowTitle.Size = UDim2.new(0, math.min(NaturalWidth, MaxWidth), 1, 0)
         end
         RefreshWindowTitleSize()
@@ -12410,11 +12795,14 @@ function Library:CreateWindow(WindowInfo)
             Parent = SearchBox,
         })
 
+        SearchGlow = Library:AddGlow(SearchBox, 0.35)
+
         Library:GiveSignal(SearchBox.Focused:Connect(function()
             Library.Registry[SearchBoxStroke].Color = "AccentColor"
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
                 Color = Library.Scheme.AccentColor,
             }):Play()
+            Library:SetGlow(SearchGlow, true)
         end))
 
         Library:GiveSignal(SearchBox.FocusLost:Connect(function()
@@ -12422,6 +12810,7 @@ function Library:CreateWindow(WindowInfo)
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
                 Color = Library.Scheme.OutlineColor,
             }):Play()
+            Library:SetGlow(SearchGlow, false)
         end))
 
         local SearchIcon = Library:GetIcon("search")
@@ -12529,12 +12918,12 @@ function Library:CreateWindow(WindowInfo)
             Size = UDim2.new(0, InitialLeftWidth, 1, -70),
             Parent = MainFrame,
         })
-        New("UIListLayout", {
+        TabsList = New("UIListLayout", {
             Padding = UDim.new(0, TabButtonsStyle.Gap),
             SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = Tabs,
         })
-        New("UIPadding", {
+        TabsPadding = New("UIPadding", {
             PaddingBottom = UDim.new(0, TabButtonsStyle.Padding),
             PaddingLeft = UDim.new(0, TabButtonsStyle.Padding),
             PaddingRight = UDim.new(0, TabButtonsStyle.Padding),
@@ -12563,6 +12952,22 @@ function Library:CreateWindow(WindowInfo)
         })
 
         Library.WindowContainer = Container
+
+        NoResultsLabel = New("TextLabel", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundTransparency = 1,
+            FontFace = "FontMedium",
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(1, -24, 0, 24),
+            Text = "No results",
+            TextColor3 = "FontColor",
+            TextTransparency = 0.5,
+            TextSize = 16,
+            Visible = false,
+            ZIndex = 5,
+            Parent = Container,
+        })
+        Library.NoResultsLabel = NoResultsLabel
     end
 
     --// Window Table \\--
@@ -12802,20 +13207,22 @@ function Library:CreateWindow(WindowInfo)
             WindowIcon.Visible = IsCompact
         end
 
+        local Style = Library.StylePresets[Library.Style].TabButtonsStyle
         for _, Button in Library.TabButtons do
             if Button.Window and Button.Window ~= Window then
                 continue
             end
 
             local Indent = Button.Indent or 0
+            local Pad = IsCompact and 6 or Style.Padding
 
             if Button.Label then
                 Button.Label.Visible = not IsCompact
             end
             if Button.Padding then
                 Button.Padding.PaddingBottom = UDim.new(0, IsCompact and 6 or 11)
-                Button.Padding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + Indent)
-                Button.Padding.PaddingRight = UDim.new(0, IsCompact and 6 or 12)
+                Button.Padding.PaddingLeft = UDim.new(0, Pad + Indent)
+                Button.Padding.PaddingRight = UDim.new(0, Pad)
                 Button.Padding.PaddingTop = UDim.new(0, IsCompact and 6 or 11)
             end
             if Button.Icon then
@@ -12823,6 +13230,19 @@ function Library:CreateWindow(WindowInfo)
                 Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 13 + Indent, 0.5, 0)
                 Button.Icon.Size = UDim2.fromOffset(16, 16)
                 Button.Icon.SizeConstraint = Enum.SizeConstraint.RelativeXY
+            end
+        end
+
+        for _, Category in Library.CategoryHeaders do
+            if Category.Label then
+                Category.Label.Visible = not IsCompact
+            end
+            if Category.Divider then
+                Category.Divider.Visible = not IsCompact and Library.StylePresets[Library.Style].CategoryHeader.Divider
+            end
+            if Category.Arrow then
+                Category.Arrow.AnchorPoint = if IsCompact then Vector2.new(0.5, 0.5) else Vector2.new(1, 0.5)
+                Category.Arrow.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(1, -8, 0.5, 0)
             end
         end
     end
@@ -12910,6 +13330,7 @@ function Library:CreateWindow(WindowInfo)
 
         local TabButton: TextButton
         local TabIndicator
+        local TabGlow
         local TabStroke
         local TabLabel
         local TabIcon
@@ -12988,7 +13409,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "MainColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 36),
+                Size = UDim2.new(1, 0, 0, TabButtonsStyle.Height),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -13012,6 +13433,7 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+                TabGlow = Library:AddGlow(TabIndicator, 0.4)
             end
 
             local ButtonHolder = New("Frame", {
@@ -13044,6 +13466,7 @@ function Library:CreateWindow(WindowInfo)
             TabLabel = New("TextLabel", {
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
+                FontFace = "FontMedium",
                 Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
                 Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
                 Text = Name,
@@ -13072,6 +13495,8 @@ function Library:CreateWindow(WindowInfo)
                 Label = TabLabel,
                 Padding = ButtonPadding,
                 Icon = TabIcon,
+                Indicator = TabIndicator,
+                Glow = TabGlow,
                 Indent = CategoryIndent,
                 RequestedIcon = RequestedIcon,
             })
@@ -13197,6 +13622,7 @@ function Library:CreateWindow(WindowInfo)
         local Tab = {
             Name = Name,
             Description = Description,
+            CategoryName = CategoryName,
 
             Tooltip = Tooltip,
             TooltipTable = nil,
@@ -13843,7 +14269,51 @@ function Library:CreateWindow(WindowInfo)
             return Tab:AddTabbox({ Side = 2, Name = Name })
         end
 
-        function Tab:AddGroupbox(Info)
+        local GroupboxIconHints = {
+    { "movement", "move" },
+    { "visual", "eye" },
+    { "combat", "sword" },
+    { "aimbot", "crosshair" },
+    { "player", "user" },
+    { "account", "key" },
+    { "key", "key" },
+    { "config", "folder" },
+    { "theme", "palette" },
+    { "appearance", "palette" },
+    { "ui", "sliders-horizontal" },
+    { "menu", "sliders-horizontal" },
+    { "setting", "settings" },
+    { "notification", "bell" },
+    { "webhook", "bell" },
+    { "status", "activity" },
+    { "stat", "chart-bar" },
+    { "quick", "zap" },
+    { "auto", "zap" },
+    { "shop", "store" },
+    { "trade", "coins" },
+    { "inventory", "package" },
+    { "info", "info" },
+    { "help", "circle-help" },
+    { "misc", "layers" },
+    { "main", "layout-dashboard" },
+    { "log", "file-text" },
+    { "debug", "terminal" },
+    { "safety", "shield-check" },
+    { "defense", "shield" },
+}
+
+local function ResolveGroupboxIcon(Name: string?): string
+    local Lower = string.lower(tostring(Name or ""))
+    for _, Hint in GroupboxIconHints do
+        if string.find(Lower, Hint[1], 1, true) then
+            return Hint[2]
+        end
+    end
+
+    return "layout-dashboard"
+end
+
+function Tab:AddGroupbox(Info)
             if HasSubTabs then
                 error(string.format("Tab '%s' uses SubTabs, add groupboxes to a subtab instead", Name))
             end
@@ -13886,6 +14356,7 @@ function Library:CreateWindow(WindowInfo)
 
             local GroupboxCollapseArrow
             local GroupboxLine
+            local BoxIcon
 
             do
                 GroupboxHolder = New("Frame", {
@@ -13919,11 +14390,12 @@ function Library:CreateWindow(WindowInfo)
                     Parent = GroupboxTop,
                 })
 
-                local BoxIcon = Library:GetCustomIcon(Info.IconName)
-                if BoxIcon then
-                    Library:CreateIcon(BoxIcon, {
+                local RequestedIcon = Info.IconName or ResolveGroupboxIcon(Info.Name)
+                local ParsedIcon = Library:GetCustomIcon(RequestedIcon)
+                if ParsedIcon then
+                    BoxIcon = Library:CreateIcon(ParsedIcon, {
                         AnchorPoint = Vector2.new(0, 0.5),
-                        ImageColor3 = BoxIcon.Custom and "WhiteColor" or "AccentColor",
+                        ImageColor3 = ParsedIcon.Custom and "WhiteColor" or "AccentColor",
                         Position = UDim2.fromScale(0, 0.5),
                         Size = UDim2.fromOffset(22, 22),
                         Parent = GroupboxTop,
@@ -13937,6 +14409,13 @@ function Library:CreateWindow(WindowInfo)
                     Position = UDim2.fromOffset(BoxIcon and 24 or 0, 0),
                     Size = UDim2.new(1, -RightInset - (BoxIcon and 24 or 0), 0, 0),
                     Parent = GroupboxTop,
+                })
+                table.insert(Library.GroupboxIcons, {
+                    RequestedIcon = if BoxIcon then nil else RequestedIcon,
+                    Instance = BoxIcon,
+                    GroupboxTop = GroupboxTop,
+                    TextsFrame = TextsFrame,
+                    RightInset = RightInset,
                 })
                 New("UIListLayout", {
                     Parent = TextsFrame,
@@ -13952,6 +14431,7 @@ function Library:CreateWindow(WindowInfo)
                 GroupboxLabel = New("TextLabel", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
+                    FontFace = "FontSemiBold",
                     Size = UDim2.fromScale(1, 0),
                     Text = Info.Name,
                     TextSize = 15,
@@ -13967,6 +14447,7 @@ function Library:CreateWindow(WindowInfo)
                 GroupboxDescription = New("TextLabel", {
                     AutomaticSize = Enum.AutomaticSize.Y,
                     BackgroundTransparency = 1,
+                    FontFace = "FontRegular",
                     Size = UDim2.fromScale(1, 0),
                     Text = Info.Description or "",
                     TextSize = 14,
@@ -14126,8 +14607,8 @@ function Library:CreateWindow(WindowInfo)
 
                 GroupboxContainer.Visible = not Collapsed
                 if Library.Animations and Library.Animations.Groupbox then
-                    local TweenInfo = Library.GroupboxTweenInfo or TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-                    local Tween = TweenService:Create(GroupboxCollapseArrow, TweenInfo, { Rotation = TargetRotation })
+                    local ArrowTweenInfo = Library.RotatingChevronTweenInfo or TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+                    local Tween = TweenService:Create(GroupboxCollapseArrow, ArrowTweenInfo, { Rotation = TargetRotation })
                     CollapseArrowTween = Tween
 
                     Tween.Completed:Once(function()
@@ -14250,6 +14731,13 @@ function Library:CreateWindow(WindowInfo)
             end
 
             if Info.DisableCollapsing ~= true then
+                local ArrowGlow = Library:AddGlow(GroupboxCollapseArrow, 0.35)
+                GroupboxCollapseArrow.MouseEnter:Connect(function()
+                    Library:SetGlow(ArrowGlow, true)
+                end)
+                GroupboxCollapseArrow.MouseLeave:Connect(function()
+                    Library:SetGlow(ArrowGlow, false)
+                end)
                 GroupboxCollapseArrow.MouseButton1Click:Connect(function()
                     Groupbox:ToggleCollapsed()
                 end)
@@ -14340,7 +14828,9 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
                     BackgroundTransparency = Active and 0 or 1,
                 }):Play()
+                Library:SetGlow(TabGlow, Active)
             end
+            TabLabel.FontFace = Active and Library.Scheme.FontSemiBold or Library.Scheme.FontMedium
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = Active and 0 or 0.5,
             }):Play()
@@ -14616,9 +15106,12 @@ function Library:CreateWindow(WindowInfo)
             Window.TabOrderCounter = Window.TabOrderCounter + 1000
         end
 
+        local HeaderStyle = Library.StylePresets[Library.Style].CategoryHeader
+        local HeaderText = HeaderStyle.Uppercase and string.upper(tostring(Name)) or tostring(Name)
+
         local Header = New("TextButton", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 26),
+            Size = UDim2.new(1, 0, 0, HeaderStyle.Height),
             Text = "",
             LayoutOrder = BaseOrder,
             Parent = Tabs,
@@ -14628,20 +15121,30 @@ function Library:CreateWindow(WindowInfo)
             BackgroundTransparency = 1,
             Position = UDim2.fromOffset(8, 0),
             Size = UDim2.new(1, -36, 1, 0),
-            FontFace = Library.Scheme.Font,
-            Text = tostring(Name),
+            FontFace = "FontSemiBold",
+            Text = HeaderText,
             TextColor3 = "FontColor",
-            TextTransparency = 0.35,
-            TextSize = 13,
+            TextTransparency = HeaderStyle.Transparency,
+            TextSize = HeaderStyle.TextSize,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = Header,
         })
-        Library:AddToRegistry(Label, { TextColor3 = "FontColor" })
+
+        local Divider = New("Frame", {
+            AnchorPoint = Vector2.new(0, 1),
+            BackgroundColor3 = "OutlineColor",
+            BackgroundTransparency = 0.55,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(8, HeaderStyle.Height - 1),
+            Size = UDim2.new(1, -16, 0, 1),
+            Visible = HeaderStyle.Divider,
+            Parent = Header,
+        })
 
         local Arrow = Library:CreateIcon(ArrowIcon, {
             AnchorPoint = Vector2.new(1, 0.5),
             ImageColor3 = "FontColor",
-            ImageTransparency = 0.35,
+            ImageTransparency = HeaderStyle.Transparency,
             Position = UDim2.new(1, -8, 0.5, 0),
             Rotation = DefaultOpen and 180 or 0,
             Size = UDim2.fromOffset(16, 16),
@@ -14654,19 +15157,26 @@ function Library:CreateWindow(WindowInfo)
             Header = Header,
             Arrow = Arrow,
             Label = Label,
+            Divider = Divider,
             Buttons = {},
             BaseOrder = BaseOrder,
             NextSlot = 1,
         }
         Window.TabCategories[Name] = Category
+        table.insert(Library.CategoryHeaders, Category)
 
         local function Refresh()
             local rot = Category.Open and 180 or 0
+            local Alpha = Library.StylePresets[Library.Style].CategoryHeader.Transparency
+            local CurrentArrow = Category.Arrow
+            if not (CurrentArrow and CurrentArrow.Parent) then
+                return
+            end
             if Library.Animations and Library.Animations.Groupbox then
-                TweenService:Create(Arrow, Library.TweenInfo, IconProperties(Arrow.ClassName, { Rotation = rot, ImageTransparency = 0.35 })):Play()
+                TweenService:Create(CurrentArrow, Library.TweenInfo, IconProperties(CurrentArrow.ClassName, { Rotation = rot, ImageTransparency = Alpha })):Play()
             else
-                Arrow.Rotation = rot
-                SetIconProperties(Arrow, { ImageTransparency = 0.35 })
+                CurrentArrow.Rotation = rot
+                SetIconProperties(CurrentArrow, { ImageTransparency = Alpha })
             end
             for _, btn in Category.Buttons do
                 if btn and btn.Parent then
@@ -14731,6 +15241,7 @@ function Library:CreateWindow(WindowInfo)
 
         local TabButton: TextButton
         local TabIndicator
+        local TabGlow
         local TabLabel
         local TabIcon
 
@@ -14742,7 +15253,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "MainColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 36),
+                Size = UDim2.new(1, 0, 0, TabButtonsStyle.Height),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -14766,6 +15277,7 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+                TabGlow = Library:AddGlow(TabIndicator, 0.4)
             end
 
             local ButtonHolder = New("Frame", {
@@ -14808,6 +15320,7 @@ function Library:CreateWindow(WindowInfo)
             TabLabel = New("TextLabel", {
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
+                FontFace = "FontMedium",
                 Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
                 Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
                 Text = Name,
@@ -14836,6 +15349,8 @@ function Library:CreateWindow(WindowInfo)
                 Label = TabLabel,
                 Padding = ButtonPadding,
                 Icon = TabIcon,
+                Indicator = TabIndicator,
+                Glow = TabGlow,
                 Indent = CategoryIndent,
                 RequestedIcon = RequestedIcon,
             })
@@ -14867,6 +15382,7 @@ function Library:CreateWindow(WindowInfo)
         --// Tab Table \\--
         local Tab = {
             Description = Description,
+            CategoryName = CategoryName,
             IsKeyTab = true,
 
             Tooltip = Tooltip,
@@ -15032,8 +15548,10 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
                     BackgroundTransparency = 0,
                 }):Play()
+                Library:SetGlow(TabGlow, true)
             end
 
+            TabLabel.FontFace = Library.Scheme.FontSemiBold
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = 0,
             }):Play()
@@ -15066,8 +15584,10 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
                     BackgroundTransparency = 1,
                 }):Play()
+                Library:SetGlow(TabGlow, false)
             end
 
+            TabLabel.FontFace = Library.Scheme.FontMedium
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = 0.5,
             }):Play()
@@ -15159,6 +15679,7 @@ function Library:CreateWindow(WindowInfo)
 
         local TabButton: TextButton
         local TabIndicator
+        local TabGlow
         local TabLabel
         local TabIcon
 
@@ -15170,7 +15691,7 @@ function Library:CreateWindow(WindowInfo)
             TabButton = New("TextButton", {
                 BackgroundColor3 = "MainColor",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, 0, 0, 36),
+                Size = UDim2.new(1, 0, 0, TabButtonsStyle.Height),
                 Text = "",
                 LayoutOrder = Order,
                 Parent = Tabs,
@@ -15194,6 +15715,7 @@ function Library:CreateWindow(WindowInfo)
                     CornerRadius = UDim.new(1, 0),
                     Parent = TabIndicator,
                 })
+                TabGlow = Library:AddGlow(TabIndicator, 0.4)
             end
 
             local ButtonHolder = New("Frame", {
@@ -15236,6 +15758,7 @@ function Library:CreateWindow(WindowInfo)
             TabLabel = New("TextLabel", {
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
+                FontFace = "FontMedium",
                 Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
                 Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
                 Text = Name,
@@ -15264,6 +15787,8 @@ function Library:CreateWindow(WindowInfo)
                 Label = TabLabel,
                 Padding = ButtonPadding,
                 Icon = TabIcon,
+                Indicator = TabIndicator,
+                Glow = TabGlow,
                 Indent = CategoryIndent,
                 RequestedIcon = RequestedIcon,
             })
@@ -15282,6 +15807,7 @@ function Library:CreateWindow(WindowInfo)
         local Tab = {
             Name = Name,
             Description = Description,
+            CategoryName = CategoryName,
             IsCustomTab = true,
 
             Tooltip = Tooltip,
@@ -15334,8 +15860,10 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
                     BackgroundTransparency = 0,
                 }):Play()
+                Library:SetGlow(TabGlow, true)
             end
 
+            TabLabel.FontFace = Library.Scheme.FontSemiBold
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = 0,
             }):Play()
@@ -15366,8 +15894,10 @@ function Library:CreateWindow(WindowInfo)
                 TweenService:Create(TabIndicator, Library.TweenInfo, {
                     BackgroundTransparency = 1,
                 }):Play()
+                Library:SetGlow(TabGlow, false)
             end
 
+            TabLabel.FontFace = Library.Scheme.FontMedium
             TweenService:Create(TabLabel, Library.TweenInfo, {
                 TextTransparency = 0.5,
             }):Play()
@@ -16203,6 +16733,11 @@ function Library:CreateWindow(WindowInfo)
     end))
 
     Window.MainFrame = MainFrame
+    Window.Glow = WindowGlow
+    Window.SearchBox = SearchBox
+    Window.SearchGlow = SearchGlow
+    Window.TabsList = TabsList
+    Window.TabsPadding = TabsPadding
     Library.Window = Window
 
     return Window
@@ -16996,7 +17531,12 @@ function Library:Unload()
 
     table.clear(Library.Corners)
     table.clear(Library.SpecificCorners)
+    table.clear(Library.CornerScales)
+    table.clear(Library.CategoryHeaders)
+    table.clear(Library.GroupboxIcons)
+    table.clear(Library.Glows)
     table.clear(Library.ContextMenus)
+    Library.NoResultsLabel = nil
 
     table.clear(Library.Notifications)
     table.clear(Library.Dialogues)
