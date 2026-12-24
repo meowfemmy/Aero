@@ -31,6 +31,56 @@ if isfolder_success == false or typeof(isfolder_error) ~= "boolean" then
     end
 end
 
+--// Auto-migrate legacy "AeroLibSettings" configs into "Aero" \\--
+local function MigrateLegacyConfigFolder()
+    local LegacyFolder = "AeroLibSettings"
+    local CurrentFolder = "Aero"
+    local Success, IsLegacyFolder = pcall(isfolder, LegacyFolder)
+    if not (Success and IsLegacyFolder) then
+        return
+    end
+
+    local SuccessCurrent, IsCurrentFolder = pcall(isfolder, CurrentFolder)
+    if SuccessCurrent and IsCurrentFolder then
+        return
+    end
+
+    if not pcall(makefolder, CurrentFolder) then
+        return
+    end
+
+    local function CopyTree(Source: string, Destination: string)
+        local ListSuccess, Entries = pcall(listfiles, Source)
+        if not (ListSuccess and typeof(Entries) == "table") then
+            return
+        end
+
+        for _, Entry in Entries do
+            local Name = tostring(Entry):gsub("\\", "/"):match("[^/]+$")
+            if not Name then
+                continue
+            end
+
+            local Target = Destination .. "/" .. Name
+            local FolderSuccess, IsDirectory = pcall(isfolder, Entry)
+            if FolderSuccess and IsDirectory then
+                if pcall(makefolder, Target) then
+                    CopyTree(Entry, Target)
+                end
+            else
+                local ReadSuccess, Content = pcall(readfile, Entry)
+                if ReadSuccess and Content ~= nil then
+                    pcall(writefile, Target, Content)
+                end
+            end
+        end
+    end
+
+    pcall(CopyTree, LegacyFolder, CurrentFolder)
+end
+
+pcall(MigrateLegacyConfigFolder)
+
 --// WCAG21 constants (https://www.w3.org/TR/WCAG21/#dfn-relative-luminance)
 local ContrastWarnThreshold = 4.5 --// Accessibility: minimum WCAG AA contrast ratio for normal text
 local SrgbLinearThreshold = 0.03928 --// sRGB channel value below which the linear conversion is a simple divide
@@ -72,7 +122,7 @@ end
 local ThemeManager = {
     Library = nil,
 
-    Folder = "AeroLibSettings",
+    Folder = "Aero",
 
     AppliedToTab = false,
     DefaultThemeName = nil,
@@ -153,6 +203,126 @@ local ThemeManager = {
         ["Material"] = {
             18,
             { FontColor = "eeffff", MainColor = "212121", AccentColor = "82aaff", BackgroundColor = "151515", OutlineColor = "424242", BackgroundImage = "" },
+        },
+        ["Clean Dark"] = {
+            19,
+            { FontColor = "e8e8ea", MainColor = "1c1c20", AccentColor = "7d8cff", BackgroundColor = "101013", OutlineColor = "2c2c33", BackgroundImage = "" },
+        },
+        ["Clean Light"] = {
+            20,
+            { FontColor = "24262b", MainColor = "f4f5f8", AccentColor = "4668e8", BackgroundColor = "ffffff", OutlineColor = "d8dce6", BackgroundImage = "" },
+        },
+        ["Mono"] = {
+            21,
+            { FontColor = "ebebeb", MainColor = "181818", AccentColor = "ebebeb", BackgroundColor = "0a0a0a", OutlineColor = "2a2a2a", BackgroundImage = "" },
+        },
+        ["Aero"] = {
+            22,
+            { FontColor = "f2ece8", MainColor = "1f1917", AccentColor = "ff7a30", BackgroundColor = "0e0b0a", OutlineColor = "332925", BackgroundImage = "" },
+        },
+        ["Blue"] = {
+            23,
+            { FontColor = "ececf0", MainColor = "19191f", AccentColor = "4285ff", BackgroundColor = "0b0b0e", OutlineColor = "282831", BackgroundImage = "" },
+        },
+        ["Blush"] = {
+            24,
+            { FontColor = "f2eef0", MainColor = "222026", AccentColor = "f0a6c4", BackgroundColor = "0a0a0b", OutlineColor = "242428", BackgroundImage = "" },
+        },
+        ["Crimson"] = {
+            25,
+            { FontColor = "f4eaec", MainColor = "1f1619", AccentColor = "e6465f", BackgroundColor = "0e0a0b", OutlineColor = "342532", BackgroundImage = "" },
+        },
+        ["Ember"] = {
+            26,
+            { FontColor = "f0f3ee", MainColor = "1a1e1a", AccentColor = "ff8c00", BackgroundColor = "0c0e0c", OutlineColor = "2c322c", BackgroundImage = "" },
+        },
+        ["Forest"] = {
+            27,
+            { FontColor = "eaf2e8", MainColor = "161e16", AccentColor = "8cd278", BackgroundColor = "0a0d0a", OutlineColor = "263226", BackgroundImage = "" },
+        },
+        ["Lavender"] = {
+            28,
+            { FontColor = "f0ecf6", MainColor = "1b1923", AccentColor = "b296ff", BackgroundColor = "0c0b10", OutlineColor = "2a2736", BackgroundImage = "" },
+        },
+        ["Lemon"] = {
+            29,
+            { FontColor = "f4f2e8", MainColor = "1b1b16", AccentColor = "f5de64", BackgroundColor = "0c0c0a", OutlineColor = "2c2c24", BackgroundImage = "" },
+        },
+        ["Midnight"] = {
+            30,
+            { FontColor = "eaecf8", MainColor = "1c2032", AccentColor = "788cff", BackgroundColor = "080910", OutlineColor = "24283e", BackgroundImage = "" },
+        },
+        ["Mint Dark"] = {
+            31,
+            { FontColor = "e8f0ec", MainColor = "171d1b", AccentColor = "40e0a0", BackgroundColor = "0a0d0c", OutlineColor = "26302d", BackgroundImage = "" },
+        },
+        ["Ocean"] = {
+            32,
+            { FontColor = "e8f0f6", MainColor = "151c23", AccentColor = "48c8e6", BackgroundColor = "090c0f", OutlineColor = "222d38", BackgroundImage = "" },
+        },
+        ["Paper"] = {
+            33,
+            { FontColor = "1a1a1e", MainColor = "e2e2e9", AccentColor = "ec6ea0", BackgroundColor = "f4f4f7", OutlineColor = "d8d8e0", BackgroundImage = "" },
+        },
+        ["Peach"] = {
+            34,
+            { FontColor = "f4eee8", MainColor = "1f1916", AccentColor = "ffb08c", BackgroundColor = "0e0b0a", OutlineColor = "332925", BackgroundImage = "" },
+        },
+        ["Rose"] = {
+            35,
+            { FontColor = "f2e8ee", MainColor = "1f171b", AccentColor = "ff5c92", BackgroundColor = "0e0a0c", OutlineColor = "33262e", BackgroundImage = "" },
+        },
+        ["Sakura"] = {
+            36,
+            { FontColor = "3a2b32", MainColor = "f5e6ec", AccentColor = "d96a96", BackgroundColor = "ffffff", OutlineColor = "e3cbd6", BackgroundImage = "" },
+        },
+        ["Solarized Light"] = {
+            37,
+            { FontColor = "586e75", MainColor = "eee8d5", AccentColor = "268bd2", BackgroundColor = "fdf6e3", OutlineColor = "d3cbb8", BackgroundImage = "" },
+        },
+        ["Gruvbox Light"] = {
+            38,
+            { FontColor = "3c3836", MainColor = "ebdbb2", AccentColor = "af3a03", BackgroundColor = "fbf1c7", OutlineColor = "d5c4a1", BackgroundImage = "" },
+        },
+        ["Arctic"] = {
+            39,
+            { FontColor = "1f2a37", MainColor = "dbe7f3", AccentColor = "2b8cbe", BackgroundColor = "f4f9fd", OutlineColor = "b7cde0", BackgroundImage = "" },
+        },
+        ["Ivory"] = {
+            40,
+            { FontColor = "3a352f", MainColor = "f3ecdf", AccentColor = "b06b3b", BackgroundColor = "fdfaf3", OutlineColor = "dcd2c0", BackgroundImage = "" },
+        },
+        ["Carbon"] = {
+            41,
+            { FontColor = "f0f0f0", MainColor = "202022", AccentColor = "00d4aa", BackgroundColor = "0b0b0c", OutlineColor = "333338", BackgroundImage = "" },
+        },
+        ["Vaporwave"] = {
+            42,
+            { FontColor = "f8eaff", MainColor = "251b33", AccentColor = "ff71ce", BackgroundColor = "130d1c", OutlineColor = "453259", BackgroundImage = "" },
+        },
+        ["Aurora"] = {
+            43,
+            { FontColor = "eafaf5", MainColor = "142521", AccentColor = "42f5b3", BackgroundColor = "0a1412", OutlineColor = "243b34", BackgroundImage = "" },
+        },
+        ["Coffee"] = {
+            44,
+            { FontColor = "f5eadf", MainColor = "251c17", AccentColor = "c68642", BackgroundColor = "130e0b", OutlineColor = "3c2d24", BackgroundImage = "" },
+        },
+        ["Terminal"] = {
+            45,
+            { FontColor = "d4ffb8", MainColor = "0d160d", AccentColor = "5cff8a", BackgroundColor = "050905", OutlineColor = "1c2b1c", BackgroundImage = "" },
+        },
+        ["Noir"] = {
+            46,
+            { FontColor = "f2f2f2", MainColor = "1a1a1a", AccentColor = "d4d4d4", BackgroundColor = "080808", OutlineColor = "333333", BackgroundImage = "" },
+        },
+        ["Rose Gold"] = {
+            47,
+            { FontColor = "f9eeec", MainColor = "261d1c", AccentColor = "e8a598", BackgroundColor = "120e0d", OutlineColor = "3b2d2a", BackgroundImage = "" },
+        },
+        ["Slate"] = {
+            48,
+            { FontColor = "e6edf3", MainColor = "222b36", AccentColor = "58a6ff", BackgroundColor = "0d1117", OutlineColor = "30363d", BackgroundImage = "" },
         }
     }
 }

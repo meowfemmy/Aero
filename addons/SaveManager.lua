@@ -31,11 +31,61 @@ if isfolder_success == false or typeof(isfolder_error) ~= "boolean" then
     end
 end
 
+--// Auto-migrate legacy "AeroLibSettings" configs into "Aero" \\--
+local function MigrateLegacyConfigFolder()
+    local LegacyFolder = "AeroLibSettings"
+    local CurrentFolder = "Aero"
+    local Success, IsLegacyFolder = pcall(isfolder, LegacyFolder)
+    if not (Success and IsLegacyFolder) then
+        return
+    end
+
+    local SuccessCurrent, IsCurrentFolder = pcall(isfolder, CurrentFolder)
+    if SuccessCurrent and IsCurrentFolder then
+        return
+    end
+
+    if not pcall(makefolder, CurrentFolder) then
+        return
+    end
+
+    local function CopyTree(Source: string, Destination: string)
+        local ListSuccess, Entries = pcall(listfiles, Source)
+        if not (ListSuccess and typeof(Entries) == "table") then
+            return
+        end
+
+        for _, Entry in Entries do
+            local Name = tostring(Entry):gsub("\\", "/"):match("[^/]+$")
+            if not Name then
+                continue
+            end
+
+            local Target = Destination .. "/" .. Name
+            local FolderSuccess, IsDirectory = pcall(isfolder, Entry)
+            if FolderSuccess and IsDirectory then
+                if pcall(makefolder, Target) then
+                    CopyTree(Entry, Target)
+                end
+            else
+                local ReadSuccess, Content = pcall(readfile, Entry)
+                if ReadSuccess and Content ~= nil then
+                    pcall(writefile, Target, Content)
+                end
+            end
+        end
+    end
+
+    pcall(CopyTree, LegacyFolder, CurrentFolder)
+end
+
+pcall(MigrateLegacyConfigFolder)
+
 --// Save Manager
 local SaveManager = {
     Library = nil,
 
-    Folder = "AeroLibSettings",
+    Folder = "Aero",
     SubFolder = "",
 
     Ignore = {},
