@@ -160,6 +160,9 @@ do
     end
 end
 
+--// Default font matches Zero UI: Roboto family (Medium body weight)
+local DefaultFont = Font.new("rbxasset://fonts/families/Roboto.json", Enum.FontWeight.Medium)
+
 local Library = {
     LocalPlayer = LocalPlayer,
     IsRobloxFocused = true,
@@ -283,7 +286,7 @@ local Library = {
         AccentColor = Color3.fromRGB(255, 255, 255),
         OutlineColor = Color3.fromRGB(40, 40, 40),
         FontColor = Color3.new(1, 1, 1),
-        Font = Font.fromEnum(Enum.Font.BuilderSans),
+        Font = DefaultFont,
 
         RedColor = Color3.fromRGB(255, 50, 50),
         DestructiveColor = Color3.fromRGB(220, 38, 38),
@@ -399,7 +402,7 @@ local Templates = {
         NotifySide = "Right",
         ShowCustomCursor = true,
 
-        Font = Enum.Font.BuilderSans,
+        Font = DefaultFont,
         ToggleKeybind = Enum.KeyCode.RightControl,
 
         ShowMobileButtons = true,
@@ -2082,7 +2085,7 @@ do
 end
 
 --// Icons \\--
-local CheckIcon, ArrowIcon, ResizeIcon, KeyIcon, MoveIcon, PopOutIcon, CloseIcon, SettingsIcon
+local CheckIcon, ArrowIcon, ResizeIcon, KeyIcon, PopOutIcon, CloseIcon, SettingsIcon
 function Library:SetIconModule(module: IconModule)
     FetchIcons = true
     Icons = module
@@ -2091,7 +2094,6 @@ function Library:SetIconModule(module: IconModule)
     ArrowIcon = Library:GetIcon("chevron-up")
     ResizeIcon = Library:GetIcon("move-diagonal-2")
     KeyIcon = Library:GetIcon("key")
-    MoveIcon = Library:GetIcon("move")
     PopOutIcon = Library:GetIcon("square-arrow-down-left")
     CloseIcon = Library:GetIcon("x")
     SettingsIcon = Library:GetIcon("settings")
@@ -14632,6 +14634,7 @@ function Library:CreateWindow(WindowInfo)
         local Description = nil
         local Tooltip = nil
         local Order = nil
+        local ParentTab = nil
         local CategoryName = nil
 
         if select("#", ...) == 1 and typeof(...) == "table" then
@@ -15042,6 +15045,8 @@ function Library:CreateWindow(WindowInfo)
         local Description = nil
         local Tooltip = nil
         local Order = nil
+        local ParentTab = nil
+        local CategoryName = nil
 
         if select("#", ...) == 1 and typeof(...) == "table" then
             local Info = select(1, ...)
@@ -15050,6 +15055,7 @@ function Library:CreateWindow(WindowInfo)
             Description = Info.Description
             Tooltip = Info.Tooltip
             Order = Info.Order
+            CategoryName = Info.Category
         else
             Name = select(1, ...) or "Tab"
             Icon = select(2, ...)

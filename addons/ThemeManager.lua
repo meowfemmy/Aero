@@ -10,7 +10,9 @@ local HttpService: HttpService = cloneref(game:GetService("HttpService"))
 --// Fix is_____ functions for shitsploits, those functions should never error, only return a boolean. (why is this still a problem in the big 2026)
 local isfolder, isfile, listfiles = isfolder, isfile, listfiles
 local isfolder_copy, isfile_copy, listfiles_copy = clonefunction(isfolder), clonefunction(isfile), clonefunction(listfiles)
-local isfolder_success, isfolder_error = pcall(function() return isfolder_copy("test" .. tostring(math.random(1000000, 9999999))) end)
+local isfolder_success, isfolder_error = pcall(function()
+    return isfolder_copy("test" .. tostring(math.random(1000000, 9999999)))
+end)
 
 if isfolder_success == false or typeof(isfolder_error) ~= "boolean" then
     isfolder = function(folder)
@@ -43,6 +45,29 @@ local ContrastRatioOffset = 0.05 --// Offset added to both luminances when compu
 
 --// Theme Manager
 local SchemeIndexes = { "FontColor", "MainColor", "AccentColor", "BackgroundColor", "OutlineColor" }
+
+--// Default font matches Zero UI: Roboto family (Medium body weight)
+local DefaultFontFamily = "rbxasset://fonts/families/Roboto.json"
+local DefaultFont = Font.new(DefaultFontFamily, Enum.FontWeight.Medium)
+local function ResolveFont(FontFace)
+    if FontFace == "Roboto" or FontFace == Enum.Font.Roboto then
+        return DefaultFont
+    end
+
+    if typeof(FontFace) == "Font" then
+        return FontFace
+    end
+
+    if typeof(FontFace) == "EnumItem" then
+        return Font.fromEnum(FontFace)
+    end
+
+    if typeof(FontFace) == "string" and Enum.Font[FontFace] then
+        return Font.fromEnum(Enum.Font[FontFace])
+    end
+
+    return DefaultFont
+end
 
 local ThemeManager = {
     Library = nil,
@@ -224,7 +249,7 @@ local function GetThemePath(ThemeName: string): false | string
     return if CurrentThemesPath == false then false else string.format("%s/%s.json", CurrentThemesPath, ThemeName)
 end
 
-local function DoesThemeExist(ThemeName: string, IncludeBuiltIn: boolean): boolean
+local function DoesThemeExist(ThemeName: string, _IncludeBuiltIn: boolean): boolean
     if ThemeManager.BuiltInThemes[ThemeName] then
         return true
     end
@@ -453,18 +478,18 @@ function ThemeManager:SetDefaultTheme(Theme: any)
     --// Font
     local FontFace = Theme["FontFace"]
     local FontFaceType = typeof(FontFace)
-    
+
     if FontFaceType == "EnumItem" then
-        LibraryScheme.Font = Font.fromEnum(FontFace)
+        LibraryScheme.Font = ResolveFont(FontFace)
         FinalTheme.FontFace = FontFace.Name
 
     elseif FontFaceType == "string" then
-        LibraryScheme.Font = Font.fromEnum(Enum.Font[FontFace] :: Enum.Font)
+        LibraryScheme.Font = ResolveFont(FontFace)
         FinalTheme.FontFace = FontFace
-    
+
     else
-        LibraryScheme.Font = Font.fromEnum(Enum.Font.Code)
-        FinalTheme.FontFace = "Code"
+        LibraryScheme.Font = DefaultFont
+        FinalTheme.FontFace = "Roboto"
     end
 
     --// Default Scheme Colors
@@ -658,8 +683,9 @@ function ThemeManager:ApplyThemeData(ThemeData: any): (boolean, string?)
         local FinalValue = Value
 
         if Index == "FontFace" then
-            if typeof(Value) ~= "string" or not Enum.Font[Value] then continue end
-            ThemeManager.Library:SetFont(Enum.Font[Value])
+            if typeof(Value) ~= "string" and typeof(Value) ~= "EnumItem" then continue end
+            ThemeManager.Library:SetFont(ResolveFont(Value))
+            FinalValue = if typeof(Value) == "EnumItem" then Value.Name else Value
 
         elseif Index == "BackgroundImage" then
             if typeof(Value) ~= "string" then continue end
@@ -818,7 +844,7 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
 
     Themesbox:AddDropdown("FontFace", {
         Text = "Font Face",
-        Default = "Code",
+        Default = "Roboto",
         
         Values = { "BuilderSans", "Code", "Fantasy", "Gotham", "Jura", "Roboto", "RobotoMono", "SourceSans" },
         AllowNull = false,
@@ -1138,8 +1164,12 @@ function ThemeManager:CreateThemeManager(Themesbox: any)
     AccentColor:OnChanged(UpdateTheme)
     OutlineColor:OnChanged(UpdateTheme)
     FontColor:OnChanged(UpdateTheme)
-    FontFace:OnChanged(function(Value) ThemeManager.Library:SetFont(Enum.Font[Value]) end)
-    BackgroundImage:OnChanged(function(Value) ThemeManager.Library:SetBackgroundImage(Value) end)
+    FontFace:OnChanged(function(Value)
+        ThemeManager.Library:SetFont(ResolveFont(Value))
+    end)
+    BackgroundImage:OnChanged(function(Value)
+        ThemeManager.Library:SetBackgroundImage(Value)
+    end)
 
     --// Load default
     ThemeManager:LoadDefault()

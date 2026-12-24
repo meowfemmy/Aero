@@ -1,3 +1,17 @@
+## 24.12.2026
+
+```diff
+[changes]
++ Default font is now Roboto (Medium weight), matching Zero UI
++ ThemeManager font selector defaults to Roboto and resolves the Roboto family consistently
+
+[fixed]
++ Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
++ Added file globals used by addons to UNC.yml (clonefunction, copyfunction, listfiles, readfile, delfile, appendfile, delfolder, loadfile, dofile)
++ Updated Library.d.luau with tab categories, Category option, notify sides, and removed the nonexistent UpdateDPI declaration
++ Removed unused variables from Example.lua and Library.lua
+```
+
 ## 18.12.2026
 
 ```diff

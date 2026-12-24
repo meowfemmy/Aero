@@ -1,5 +1,5 @@
 --!strict
--- Last updated: 29.10.2026
+-- Last updated: 24.12.2026
 -- Luau type definitions for the Aero UI Library
 
 --// Helper & Configuration Types
@@ -1062,6 +1062,32 @@ export type TabInfo = {
     Tooltip: string?,
     Order: number?,
     SubTabs: boolean?,
+    Category: string?,
+}
+
+export type TabCategoryInfo = {
+    Name: string,
+    DefaultOpen: boolean?,
+    Order: number?,
+}
+
+export type TabCategory = {
+    Name: string,
+    Open: boolean,
+    Header: TextButton,
+    Arrow: GuiObject,
+    Label: TextLabel,
+    Buttons: { TextButton },
+    BaseOrder: number,
+    NextSlot: number,
+    Refresh: (self: TabCategory) -> (),
+    AddTab: (
+        self: TabCategory,
+        Info: TabInfo | string,
+        Icon: string?,
+        Description: string?,
+        Order: number?
+    ) -> Tab,
 }
 
 export type Tab = {
@@ -1308,7 +1334,7 @@ export type WindowInfo = {
     SearchbarSize: UDim2?,
     GlobalSearch: boolean?,
     CornerRadius: number?,
-    NotifySide: ("Left" | "Right")?,
+    NotifySide: ("Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight")?,
     ShowCustomCursor: boolean?,
     AlwaysOnTop: boolean?,
     Font: (Font | Enum.Font)?,
@@ -1344,6 +1370,8 @@ export type Window = {
     AlwaysOnTop: boolean,
     Snapping: boolean?,
     MainFrame: Frame?,
+    TabCategories: { [string]: TabCategory },
+    AddTabCategory: (self: Window, Info: TabCategoryInfo | string) -> TabCategory,
 
     IsSidebarCompacted: (self: Window) -> boolean,
     GetSidebarWidth: (self: Window) -> number,
@@ -1493,7 +1521,6 @@ export type Library = {
     AddToRegistry: (self: Library, Instance: GuiObject, Properties: { [string]: string | Color3 | () -> Color3 }) -> (),
     RemoveFromRegistry: (self: Library, Instance: GuiObject) -> (),
     UpdateColorsUsingRegistry: (self: Library) -> (),
-    UpdateDPI: (self: Library, Instance: GuiObject, Properties: { [string]: any }) -> (),
     SetDPIScale: (self: Library, DPIScale: number) -> (),
     GiveSignal: (self: Library, Connection: RBXScriptConnection | RBXScriptSignal) -> RBXScriptConnection,
     GetIcon: (self: Library, IconName: string) -> Icon?,
@@ -1578,7 +1605,7 @@ export type Library = {
     Unload: (self: Library) -> (),
     SetFont: (self: Library, FontFace: Font | Enum.Font) -> (),
     SetBackgroundImage: (self: Library, Image: string | number) -> (),
-    SetNotifySide: (self: Library, Side: "Left" | "Right" | string) -> (),
+    SetNotifySide: (self: Library, Side: "Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight" | string) -> (),
     UpdateNotificationPositions: (self: Library, Snap: boolean?) -> (),
     Notify: (
         self: Library,

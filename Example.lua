@@ -203,7 +203,7 @@ local MyButton = LeftGroupBox:AddButton({
 	Risky = false, -- Makes the text red (the color can be changed using Library.Scheme.Red) (Default value = false)
 })
 
-local MyButton2 = MyButton:AddButton({
+MyButton:AddButton({
 	Text = "Sub button",
 	Func = function()
 		print("You clicked a sub button!")
@@ -213,7 +213,7 @@ local MyButton2 = MyButton:AddButton({
 	DisabledTooltip = "I am disabled!",
 })
 
-local MyDisabledButton = LeftGroupBox:AddButton({
+LeftGroupBox:AddButton({
 	Text = "Disabled Button",
 	Func = function()
 		print("You somehow clicked a disabled button!")
@@ -306,7 +306,6 @@ LeftGroupBox:AddSlider("MySlider", {
 -- You index Options with the specified index, in this case it is 'MySlider'
 -- To get the value of the slider you do slider.Value
 
-local Number = Options.MySlider.Value
 Options.MySlider:OnChanged(function()
 	print("MySlider was changed! New value:", Options.MySlider.Value)
 end)
@@ -451,7 +450,7 @@ DropdownGroupBox:AddDropdown("MyMultiDropdown", {
 	Text = "A multi dropdown",
 	Tooltip = "This is a tooltip", -- Information shown when you hover over the dropdown
 
-	Callback = function(Value)
+	Callback = function()
 		print("[cb] Multi dropdown got changed:")
 		for key, value in next, Options.MyMultiDropdown.Value do
 			print(key, value) -- should print something like This, true
