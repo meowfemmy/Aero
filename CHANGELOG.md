@@ -4,8 +4,7 @@
 [changes]
 + Default font is now Roboto (Medium weight), matching Zero UI
 + ThemeManager font selector defaults to Roboto and resolves the Roboto family consistently
-+ Vendored 851 Lucide icon IDs from Zero UI so every tab, groupbox and control has an icon offline; online icon providers now load asynchronously as an optional upgrade
-+ Tabs automatically get a matching icon from their name (Zero UI navigation map) and use a cleaner 16px icon + 14px Roboto label layout, aligned with the accent indicator
++ Cleaner tab rows: 36px height, 16px icons, 14px Roboto labels, accent indicator aligned to the sidebar edge, category indentation preserved, and centered icons in compact mode
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
