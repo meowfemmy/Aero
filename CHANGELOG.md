@@ -35,6 +35,9 @@
 + Removed unused variables from Example.lua and Library.lua
 + Removed duplicated tab category insertion blocks in custom/key tabs and made tab labels/icons hug the left edge
 + Search icon now backfills once the async Lucide icon provider finishes loading
++ Removed unnecessary glows from collapsible groupbox arrows, hovered buttons, checkboxes, slider fills and notifications (window, focused search and active tab indicator glows remain)
++ Category header arrows no longer block clicks; the entire header including the arrow area toggles the category (including after async icon replacement)
++ Tab labels are shifted left to align exactly with their category header names
 ```
 
 ## 18.12.2026
