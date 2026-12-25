@@ -241,7 +241,7 @@ local Library = {
                 IndicatorWidth = 3,
                 IndicatorHeight = 18,
             },
-            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = false },
         },
         Classic = {
             CornerRadius = 4,
@@ -267,7 +267,7 @@ local Library = {
                 IndicatorWidth = 3,
                 IndicatorHeight = 16,
             },
-            CategoryHeader = { Height = 22, TextSize = 10, Uppercase = true, Transparency = 0.5, Divider = true },
+            CategoryHeader = { Height = 22, TextSize = 10, Uppercase = true, Transparency = 0.5, Divider = false },
         },
         Soft = {
             CornerRadius = 12,
@@ -280,7 +280,7 @@ local Library = {
                 IndicatorWidth = 3,
                 IndicatorHeight = 20,
             },
-            CategoryHeader = { Height = 26, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+            CategoryHeader = { Height = 26, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = false },
         },
         Sharp = {
             CornerRadius = 0,
@@ -293,7 +293,7 @@ local Library = {
                 IndicatorWidth = 3,
                 IndicatorHeight = 20,
             },
-            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+            CategoryHeader = { Height = 24, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = false },
         },
         Spacious = {
             CornerRadius = 10,
@@ -306,7 +306,7 @@ local Library = {
                 IndicatorWidth = 3,
                 IndicatorHeight = 22,
             },
-            CategoryHeader = { Height = 28, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = true },
+            CategoryHeader = { Height = 28, TextSize = 11, Uppercase = true, Transparency = 0.5, Divider = false },
         },
     },
     StylePresetNames = { "Clean", "Classic", "Compact", "Soft", "Sharp", "Spacious" },
@@ -9398,6 +9398,9 @@ do
         })
 
         local SearchBox
+        if Info.Searchable == nil then
+            Info.Searchable = true
+        end
         if Info.Searchable then
             SearchBox = New("TextBox", {
                 BackgroundTransparency = 1,
@@ -11723,7 +11726,7 @@ function Library:ApplyStylePreset(Name: string): boolean
                 Entry.Button.Size = UDim2.new(1, 0, 0, Style.Height)
                 local Indent = Entry.Indent or 0
                 if Entry.Padding then
-                    Entry.Padding.PaddingLeft = UDim.new(0, Style.Padding + Indent)
+                    Entry.Padding.PaddingLeft = UDim.new(0, math.max(2, Style.Padding - 2) + Indent)
                     Entry.Padding.PaddingRight = UDim.new(0, Style.Padding)
                 end
                 if Entry.Indicator then
@@ -12575,7 +12578,7 @@ function Library:CreateWindow(WindowInfo)
             WindowGlow.Enabled = Library.Glow.Window
         end
         Library:MakeLine(MainFrame, {
-            Position = UDim2.fromOffset(0, 48),
+            Position = UDim2.fromOffset(0, 96),
             Size = UDim2.new(1, 0, 0, 1),
         })
 
@@ -12647,25 +12650,34 @@ function Library:CreateWindow(WindowInfo)
         --// Title \\--
         TitleHolder = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(0, InitialLeftWidth, 1, 0),
+            Position = UDim2.fromOffset(0, 6),
+            Size = UDim2.new(0, InitialLeftWidth, 1, -6),
             Parent = TopBar,
         })
         New("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
+            FillDirection = Enum.FillDirection.Vertical,
             HorizontalAlignment = Enum.HorizontalAlignment.Center,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
-            Padding = UDim.new(0, 6),
+            VerticalAlignment = Enum.VerticalAlignment.Top,
+            Padding = UDim.new(0, 2),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = TitleHolder,
+        })
+        New("UIPadding", {
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 8),
             Parent = TitleHolder,
         })
 
         if WindowInfo.Icon then
             WindowIcon = Library:CreateIcon(Library:GetCustomIcon(WindowInfo.Icon), {
+                LayoutOrder = 1,
                 Size = WindowInfo.IconSize,
                 Parent = TitleHolder,
             })
         else
             WindowIcon = New("TextLabel", {
                 BackgroundTransparency = 1,
+                LayoutOrder = 1,
                 Size = WindowInfo.IconSize,
                 Text = WindowInfo.Title:sub(1, 1),
                 TextScaled = true,
@@ -12677,32 +12689,28 @@ function Library:CreateWindow(WindowInfo)
         WindowTitle = New("TextLabel", {
             BackgroundTransparency = 1,
             FontFace = "FontSemiBold",
-            Size = UDim2.fromOffset(0, 0),
+            LayoutOrder = 2,
+            Size = UDim2.new(1, 0, 0, 20),
             Text = WindowInfo.Title,
-            TextSize = 20,
+            TextSize = 18,
             TextTruncate = Enum.TextTruncate.AtEnd,
-            TextXAlignment = Enum.TextXAlignment.Left,
+            TextXAlignment = Enum.TextXAlignment.Center,
             TextYAlignment = Enum.TextYAlignment.Center,
             Parent = TitleHolder,
         })
 
         RefreshWindowTitleSize = function()
-            local IconWidth = 0
-            if WindowIcon and WindowIcon.Visible then
-                IconWidth = WindowIcon.Size.X.Offset + 6
-            end
-
-            local MaxWidth = math.max(0, (TitleHolder.AbsoluteSize.X / Library.DPIScale) - IconWidth - 12)
-            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, WindowTitle.FontFace, WindowTitle.TextSize)
-            WindowTitle.Size = UDim2.new(0, math.min(NaturalWidth, MaxWidth), 1, 0)
+            local MaxWidth = math.max(0, (TitleHolder.AbsoluteSize.X / Library.DPIScale) - 16)
+            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, WindowTitle.FontFace, 18)
+            WindowTitle.Size = UDim2.new(0, math.min(NaturalWidth, MaxWidth), 0, 20)
         end
         RefreshWindowTitleSize()
 
         --// Top Right Bar \\--
         RightWrapper = New("Frame", {
-            AnchorPoint = Vector2.new(1, 0.5),
+            AnchorPoint = Vector2.new(1, 0),
             BackgroundTransparency = 1,
-            Position = UDim2.new(1, -49, 0.5, 0),
+            Position = UDim2.new(1, -49, 0, 8),
             Size = UDim2.new(1, -InitialLeftWidth - 57 - 1, 1, -16),
             Parent = TopBar,
         })
@@ -12710,13 +12718,13 @@ function Library:CreateWindow(WindowInfo)
         New("UIListLayout", {
             FillDirection = Enum.FillDirection.Horizontal,
             HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
+            VerticalAlignment = Enum.VerticalAlignment.Top,
             Padding = UDim.new(0, 8),
             Parent = RightWrapper,
         })
 
         CurrentTabInfo = New("Frame", {
-            Size = UDim2.fromScale(WindowInfo.DisableSearch and 1 or 0.5, 1),
+            Size = UDim2.fromScale(1, 1),
             Visible = false,
             BackgroundTransparency = 1,
             Parent = RightWrapper,
@@ -12730,24 +12738,25 @@ function Library:CreateWindow(WindowInfo)
         New("UIListLayout", {
             FillDirection = Enum.FillDirection.Vertical,
             HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            VerticalAlignment = Enum.VerticalAlignment.Center,
+            VerticalAlignment = Enum.VerticalAlignment.Top,
             Parent = CurrentTabInfo,
         })
 
         New("UIPadding", {
-            PaddingBottom = UDim.new(0, 8),
+            PaddingBottom = UDim.new(0, 4),
             PaddingLeft = UDim.new(0, 8),
             PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 2),
             Parent = CurrentTabInfo,
         })
 
         CurrentTabLabel = New("TextLabel", {
             BackgroundTransparency = 1,
+            FontFace = "FontSemiBold",
             Size = UDim2.fromScale(1, 0),
             AutomaticSize = Enum.AutomaticSize.Y,
             Text = "",
-            TextSize = 14,
+            TextSize = 15,
             TextXAlignment = Enum.TextXAlignment.Left,
             Parent = CurrentTabInfo,
         })
@@ -12758,7 +12767,7 @@ function Library:CreateWindow(WindowInfo)
             AutomaticSize = Enum.AutomaticSize.Y,
             Text = "",
             TextWrapped = true,
-            TextSize = 14,
+            TextSize = 13,
             TextXAlignment = Enum.TextXAlignment.Left,
             TextTransparency = 0.5,
             Parent = CurrentTabInfo,
@@ -12766,15 +12775,13 @@ function Library:CreateWindow(WindowInfo)
 
         SearchBox = New("TextBox", {
             BackgroundColor3 = "MainColor",
+            LayoutOrder = 3,
             PlaceholderText = "Search",
-            Size = WindowInfo.SearchbarSize,
-            TextScaled = true,
+            Size = UDim2.new(1, -8, 0, 30),
+            TextSize = 14,
+            TextXAlignment = Enum.TextXAlignment.Left,
             Visible = not (WindowInfo.DisableSearch or false),
-            Parent = RightWrapper,
-        })
-        New("UIFlexItem", {
-            FlexMode = Enum.UIFlexMode.Shrink,
-            Parent = SearchBox,
+            Parent = TitleHolder,
         })
         table.insert(
             Library.Corners,
@@ -12784,10 +12791,10 @@ function Library:CreateWindow(WindowInfo)
             })
         )
         New("UIPadding", {
-            PaddingBottom = UDim.new(0, 8),
-            PaddingLeft = UDim.new(0, 8),
+            PaddingBottom = UDim.new(0, 6),
+            PaddingLeft = UDim.new(0, 28),
             PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 6),
             Parent = SearchBox,
         })
         local SearchBoxStroke = New("UIStroke", {
@@ -12816,10 +12823,11 @@ function Library:CreateWindow(WindowInfo)
         local SearchIcon = Library:GetIcon("search")
         if SearchIcon then
             Library:CreateIcon(SearchIcon, {
+                AnchorPoint = Vector2.new(0, 0.5),
                 ImageColor3 = "FontColor",
                 ImageTransparency = 0.5,
-                Size = UDim2.fromScale(1, 1),
-                SizeConstraint = Enum.SizeConstraint.RelativeYY,
+                Position = UDim2.new(0, 8, 0.5, 0),
+                Size = UDim2.fromOffset(14, 14),
                 Parent = SearchBox,
             })
         end
@@ -12912,10 +12920,10 @@ function Library:CreateWindow(WindowInfo)
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             BackgroundColor3 = "BackgroundColor",
             CanvasSize = UDim2.fromScale(0, 0),
-            Position = UDim2.fromOffset(0, 49),
+            Position = UDim2.fromOffset(0, 97),
             ScrollBarImageTransparency = 1,
             ScrollBarThickness = 0,
-            Size = UDim2.new(0, InitialLeftWidth, 1, -70),
+            Size = UDim2.new(0, InitialLeftWidth, 1, -118),
             Parent = MainFrame,
         })
         TabsList = New("UIListLayout", {
@@ -12939,8 +12947,8 @@ function Library:CreateWindow(WindowInfo)
             end,
             ClipsDescendants = true,
             Name = "Container",
-            Position = UDim2.new(1, 0, 0, 49),
-            Size = UDim2.new(1, -InitialLeftWidth - 1, 1, -70),
+            Position = UDim2.new(1, 0, 0, 97),
+            Size = UDim2.new(1, -InitialLeftWidth - 1, 1, -118),
             Parent = MainFrame,
         })
         New("UIPadding", {
@@ -13221,13 +13229,13 @@ function Library:CreateWindow(WindowInfo)
             end
             if Button.Padding then
                 Button.Padding.PaddingBottom = UDim.new(0, IsCompact and 6 or 11)
-                Button.Padding.PaddingLeft = UDim.new(0, Pad + Indent)
+                Button.Padding.PaddingLeft = UDim.new(0, math.max(2, Pad - 2) + Indent)
                 Button.Padding.PaddingRight = UDim.new(0, Pad)
                 Button.Padding.PaddingTop = UDim.new(0, IsCompact and 6 or 11)
             end
             if Button.Icon then
                 Button.Icon.AnchorPoint = if IsCompact then Vector2.new(0.5, 0.5) else Vector2.new(0, 0.5)
-                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 13 + Indent, 0.5, 0)
+                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 9 + Indent, 0.5, 0)
                 Button.Icon.Size = UDim2.fromOffset(16, 16)
                 Button.Icon.SizeConstraint = Enum.SizeConstraint.RelativeXY
             end
@@ -13266,8 +13274,8 @@ function Library:CreateWindow(WindowInfo)
 
         TitleHolder.Size = UDim2.new(0, Width, 1, 0)
         RightWrapper.Size = UDim2.new(1, -Width - 57 - 1, 1, -16)
-        Tabs.Size = UDim2.new(0, Width, 1, -70)
-        Container.Size = UDim2.new(1, -Width - 1, 1, -70)
+        Tabs.Size = UDim2.new(0, Width, 1, -118)
+        Container.Size = UDim2.new(1, -Width - 1, 1, -118)
 
         if WindowInfo.EnableCompacting then
             ApplyCompact()
@@ -13455,8 +13463,8 @@ function Library:CreateWindow(WindowInfo)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 10
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + CategoryIndent)
+                CategoryIndent = 8
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             elseif not ParentTab then
                 Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
                 if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
@@ -13467,8 +13475,8 @@ function Library:CreateWindow(WindowInfo)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15298,7 +15306,7 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + 8)
             elseif not ParentTab then
                 Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
                 if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
@@ -15313,16 +15321,16 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 10
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + CategoryIndent)
+                CategoryIndent = 8
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             end
 
             TabLabel = New("TextLabel", {
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15736,7 +15744,7 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + 10)
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + 8)
             elseif not ParentTab then
                 Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
                 if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
@@ -15751,16 +15759,16 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 10
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or 12) + CategoryIndent)
+                CategoryIndent = 8
+                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             end
 
             TabLabel = New("TextLabel", {
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 37 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(45 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -17560,3 +17568,5 @@ end
 
 getgenv().Library = Library
 return Library
+
+

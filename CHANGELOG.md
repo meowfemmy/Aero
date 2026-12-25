@@ -15,6 +15,9 @@
 + Config folder renamed to `Aero` with automatic recursive migration from legacy `AeroLibSettings` (SaveManager + ThemeManager)
 + Accent glows (Zero UI style, UIShadow) for window, active tab indicator, focused search, hovered buttons, enabled toggles, slider fill and notifications; toggleable via `Library:SetGlowMode("Window"/"Element", bool)`
 + Example UI Settings now includes style preset + window/element glow toggles and uses the migrated `Aero` folder
++ Header now shows the icon above the centered title, with the search box directly below them in the sidebar
++ Removed the divider lines under sidebar category headers and shifted tabs closer to the left edge
++ Dropdowns are searchable by default (type while open to fuzzy-filter values; set `Searchable = false` to opt out)
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
