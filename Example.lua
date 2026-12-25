@@ -806,6 +806,31 @@ MenuGroup:AddSlider("UICornerSlider", {
 	end
 })
 
+MenuGroup:AddDropdown("UIStylePreset", {
+	Values = { "Clean", "Classic", "Compact", "Soft", "Sharp", "Spacious" },
+	Default = Library.Style or "Clean",
+	Text = "Style Preset",
+	Callback = function(Value)
+		Library:ApplyStylePreset(Value)
+	end,
+})
+
+MenuGroup:AddToggle("WindowGlow", {
+	Text = "Window Glow",
+	Default = Library.Glow.Window,
+	Callback = function(Value)
+		Library:SetGlowMode("Window", Value)
+	end,
+})
+
+MenuGroup:AddToggle("ElementGlow", {
+	Text = "Element Glow",
+	Default = Library.Glow.Element,
+	Callback = function(Value)
+		Library:SetGlowMode("Element", Value)
+	end,
+})
+
 MenuGroup:AddDivider()
 MenuGroup:AddLabel("Menu bind")
 	:AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "Menu keybind" })
@@ -835,12 +860,12 @@ SaveManager:SetIgnoreIndexes({ "MenuKeybind" })
 -- use case for doing it this way:
 -- a script hub could have themes in a global folder
 -- and game configs in a separate folder per game
-ThemeManager:SetFolder("MyScriptHub")
-SaveManager:SetFolder("MyScriptHub/specific-game")
+ThemeManager:SetFolder("Aero/MyScriptHub")
+SaveManager:SetFolder("Aero/MyScriptHub/specific-game")
 SaveManager:SetSubFolder("specific-place") -- if the game has multiple places inside of it (for example: DOORS)
 -- you can use this to save configs for those places separately
--- The path in this script would be: MyScriptHub/specific-game/settings/specific-place
--- [ This is optional ]
+-- The path in this script would be: Aero/MyScriptHub/specific-game/settings/specific-place
+-- Existing configs in "AeroLibSettings" are migrated to "Aero" automatically.
 
 -- Builds our config menu on the right side of our tab
 SaveManager:BuildConfigSection(Tabs["UI Settings"])

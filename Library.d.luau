@@ -1307,9 +1307,24 @@ export type TabButtonsStyle = {
     Gap: number?,
     Padding: number?,
     CornerRadius: number?,
+    Height: number?,
     Indicator: boolean?,
     IndicatorWidth: number?,
     IndicatorHeight: number?,
+}
+
+export type CategoryHeaderStyle = {
+    Height: number?,
+    TextSize: number?,
+    Uppercase: boolean?,
+    Transparency: number?,
+    Divider: boolean?,
+}
+
+export type StylePreset = {
+    CornerRadius: number?,
+    TabButtonsStyle: TabButtonsStyle?,
+    CategoryHeader: CategoryHeaderStyle?,
 }
 
 export type WindowAnimations = {
@@ -1362,6 +1377,7 @@ export type WindowInfo = {
     TabSwipeOffset: number?,
     TabSwipeFrom: ("left" | "right" | "top" | "bottom" | "auto" | string)?,
     TabButtonsStyle: TabButtonsStyle?,
+    Style: string?,
 
     -- Legacy/Alias Properties
     Compact: boolean?,
@@ -1505,7 +1521,22 @@ export type Library = {
     DPIScale: number,
     CornerRadius: number,
     IsLightTheme: boolean,
-    Scheme: Scheme,
+    Scheme: Scheme & {
+        FontRegular: Font,
+        FontMedium: Font,
+        FontSemiBold: Font,
+        FontBold: Font,
+    },
+    Glow: { Window: boolean, Element: boolean },
+    Glows: { [UIStroke | any]: any },
+    Style: string,
+    StylePresets: { [string]: StylePreset },
+    StylePresetNames: { string },
+    FontFamilies: { [string]: string },
+    CornerScales: { [UICorner]: number },
+    CategoryHeaders: { [number]: any },
+    GroupboxIcons: { [number]: any },
+    NoResultsLabel: TextLabel?,
     Registry: { [GuiObject]: { [string]: string | Color3 | () -> Color3 } },
     Scales: { [GuiObject]: { [string]: any } },
     ScalesOffset: { [GuiObject]: { [string]: any } },
@@ -1605,7 +1636,13 @@ export type Library = {
     AddTooltip: (self: Library, InfoStr: string?, DisabledInfoStr: string?, HoverInstance: GuiObject) -> Tooltip,
     OnUnload: (self: Library, Callback: () -> ()) -> (),
     Unload: (self: Library) -> (),
-    SetFont: (self: Library, FontFace: Font | Enum.Font) -> (),
+    SetFont: (self: Library, FontFace: Font | Enum.Font | string) -> (),
+    BuildFonts: (self: Library, FontFamily: string?) -> (),
+    ApplyStylePreset: (self: Library, Name: string) -> boolean,
+    AddGlow: (self: Library, Target: GuiObject?, Strength: number?) -> any,
+    SetGlow: (self: Library, Shadow: any, Lit: boolean?) -> (),
+    ApplyGlow: (self: Library) -> (),
+    SetGlowMode: (self: Library, Mode: "Window" | "Element" | string, Enabled: boolean?) -> (),
     SetBackgroundImage: (self: Library, Image: string | number) -> (),
     SetNotifySide: (self: Library, Side: "Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight" | string) -> (),
     UpdateNotificationPositions: (self: Library, Snap: boolean?) -> (),

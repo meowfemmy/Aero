@@ -6,6 +6,15 @@
 + ThemeManager font selector defaults to Roboto and resolves the Roboto family consistently
 + Cleaner tab rows: 36px height, 16px icons, 14px Roboto labels, accent indicator aligned to the sidebar edge, category indentation preserved, and centered icons in compact mode
 + Icon provider now loads asynchronously from Molto Pages directly (skipping the dead GitHub forwarder), preloading only the 14 core icon names via PreloadAsync and refreshing tab icons once ready
++ Roboto typography hierarchy (Regular/Medium/SemiBold/Bold) with `Library:BuildFonts` / improved `Library:SetFont`
++ 6 interface style presets (`Clean`, `Classic`, `Compact`, `Soft`, `Sharp`, `Spacious`) via `Library:ApplyStylePreset` and `WindowInfo.Style`
++ Subtle category headers (smaller uppercase text, divider, compact-mode icon/arrow only) that follow the active style preset
++ Groupboxes now auto-pick a Lucide icon from the name (when no IconName is set), refresh after async icon load, and use an animated collapse arrow with glow feedback
++ Search shows "No results", matches tab category names, and filters sidebar categories while searching
++ 30 new built-in theme presets (48 total) including Clean Dark / Clean Light and light themes
++ Config folder renamed to `Aero` with automatic recursive migration from legacy `AeroLibSettings` (SaveManager + ThemeManager)
++ Accent glows (Zero UI style, UIShadow) for window, active tab indicator, focused search, hovered buttons, enabled toggles, slider fill and notifications; toggleable via `Library:SetGlowMode("Window"/"Element", bool)`
++ Example UI Settings now includes style preset + window/element glow toggles and uses the migrated `Aero` folder
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
