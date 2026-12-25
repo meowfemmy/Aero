@@ -24,8 +24,9 @@
 + Animations are enabled by default with soft timings and a new "Animations" toggle in Example UI Settings via `Library:SetAnimationsEnabled`
 + Search shortcut (`/` or `Ctrl+F`) focuses the sidebar search and `Esc` clears its text; "No tabs found" now appears in the sidebar when no tabs match
 + Compact/mobile sidebar hides the search box and centers the window icon in the left header
-+ Header logo is now Zero UI's Aero icon (`rbxassetid://90846874700488`, alias `Icon = "aero"`) at 44x44 with 8px corners, above the title
-+ Search row moved out of the title/logo block into its own Zero-UI-styled bar directly above the tab categories (`"search..."`, accent stroke on focus, 14x14 search icon)
++ Header logo is now Zero UI's Aero icon (`rbxassetid://90846874700488`, alias `Icon = "aero"`) at 64x64 with 10px corners, above the title (36x36 in compact mode)
++ Search uses the original Aero style inside the sidebar header, stacked below the logo/title and directly above the tab categories (`MainColor`, accent stroke + glow on focus, 14x14 search icon)
++ Content area now starts at the top of the window, removing the leftover top-bar strip above the tab contents
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
@@ -33,6 +34,7 @@
 + Updated Library.d.luau with tab categories, Category option, notify sides, and removed the nonexistent UpdateDPI declaration
 + Removed unused variables from Example.lua and Library.lua
 + Removed duplicated tab category insertion blocks in custom/key tabs and made tab labels/icons hug the left edge
++ Search icon now backfills once the async Lucide icon provider finishes loading
 ```
 
 ## 18.12.2026
