@@ -831,6 +831,14 @@ MenuGroup:AddToggle("ElementGlow", {
 	end,
 })
 
+MenuGroup:AddToggle("UIAnimations", {
+	Text = "Animations",
+	Default = true,
+	Callback = function(Value)
+		Library:SetAnimationsEnabled(Value)
+	end,
+})
+
 MenuGroup:AddDivider()
 MenuGroup:AddLabel("Menu bind")
 	:AddKeyPicker("MenuKeybind", { Default = "RightShift", NoUI = true, Text = "Menu keybind" })

@@ -18,12 +18,19 @@
 + Header now shows the icon above the centered title, with the search box directly below them in the sidebar
 + Removed the divider lines under sidebar category headers and shifted tabs closer to the left edge
 + Dropdowns are searchable by default (type while open to fuzzy-filter values; set `Searchable = false` to opt out)
++ Top bar now exists only above the left sidebar (right-side tab info removed); header line, dragging and width updates track the sidebar
++ Checkboxes now fill with the accent color when checked, with a contrast-aware checkmark and glow
++ Style, window/element glows and animations are persisted in theme data (`Style`, `GlowWindow`, `GlowElement`, `AnimationsEnabled`) and restored on theme load/import
++ Animations are enabled by default with soft timings and a new "Animations" toggle in Example UI Settings via `Library:SetAnimationsEnabled`
++ Search shortcut (`/` or `Ctrl+F`) focuses the sidebar search and `Esc` clears its text; "No tabs found" now appears in the sidebar when no tabs match
++ Compact/mobile sidebar hides the search box and centers the window icon in the left header
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)
 + Added file globals used by addons to UNC.yml (clonefunction, copyfunction, listfiles, readfile, delfile, appendfile, delfolder, loadfile, dofile)
 + Updated Library.d.luau with tab categories, Category option, notify sides, and removed the nonexistent UpdateDPI declaration
 + Removed unused variables from Example.lua and Library.lua
++ Removed duplicated tab category insertion blocks in custom/key tabs and made tab labels/icons hug the left edge
 ```
 
 ## 18.12.2026

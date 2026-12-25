@@ -527,7 +527,11 @@ local function BuildCurrentThemeData(): {[string]: any}
     local Library = ThemeManager.Library
     local ThemeData = {
         FontFace = Library.Options.FontFace.Value,
-        BackgroundImage = Library.Options.BackgroundImage.Value
+        BackgroundImage = Library.Options.BackgroundImage.Value,
+        Style = Library.Style,
+        GlowWindow = Library.Glow.Window,
+        GlowElement = Library.Glow.Element,
+        AnimationsEnabled = Library.Animations and Library.Animations.TabSwitch == true,
     }
 
     for _, SchemeIndex in SchemeIndexes do
@@ -860,6 +864,22 @@ function ThemeManager:ApplyThemeData(ThemeData: any): (boolean, string?)
         elseif Index == "BackgroundImage" then
             if typeof(Value) ~= "string" then continue end
             ThemeManager.Library:SetBackgroundImage(Value)
+
+        elseif Index == "Style" then
+            if typeof(Value) ~= "string" or not Library.StylePresets[Value] then continue end
+            Library:ApplyStylePreset(Value)
+
+        elseif Index == "GlowWindow" then
+            if typeof(Value) ~= "boolean" then continue end
+            Library:SetGlowMode("Window", Value)
+
+        elseif Index == "GlowElement" then
+            if typeof(Value) ~= "boolean" then continue end
+            Library:SetGlowMode("Element", Value)
+
+        elseif Index == "AnimationsEnabled" then
+            if typeof(Value) ~= "boolean" then continue end
+            Library:SetAnimationsEnabled(Value)
 
         elseif table.find(SchemeIndexes, Index) then
             local SuccessColor, Color = pcall(Color3.fromHex, Value)

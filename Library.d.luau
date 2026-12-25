@@ -1643,6 +1643,7 @@ export type Library = {
     SetGlow: (self: Library, Shadow: any, Lit: boolean?) -> (),
     ApplyGlow: (self: Library) -> (),
     SetGlowMode: (self: Library, Mode: "Window" | "Element" | string, Enabled: boolean?) -> (),
+    SetAnimationsEnabled: (self: Library, Enabled: boolean?) -> (),
     SetBackgroundImage: (self: Library, Image: string | number) -> (),
     SetNotifySide: (self: Library, Side: "Left" | "Right" | "TopLeft" | "TopRight" | "BottomLeft" | "BottomRight" | string) -> (),
     UpdateNotificationPositions: (self: Library, Snap: boolean?) -> (),

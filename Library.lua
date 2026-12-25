@@ -334,12 +334,12 @@ local Library = {
     RotatingChevronTweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
 
     Animations = {
-        ToggleWindow = false,
-        TabSwitch = false,
-        Groupbox = false,
-        Dropdown = false,
-        KeyPicker = false,
-        ColorPicker = false,
+        ToggleWindow = true,
+        TabSwitch = true,
+        Groupbox = true,
+        Dropdown = true,
+        KeyPicker = true,
+        ColorPicker = true,
     },
 
     --// States \\--
@@ -1996,6 +1996,18 @@ function Library:SetGlowMode(Mode: "Window" | "Element", Enabled: boolean?)
 
     Library.Glow[Mode] = Enabled == true
     Library:ApplyGlow()
+end
+
+function Library:SetAnimationsEnabled(Enabled: boolean?)
+    local State = Enabled == true
+    for Key in Library.Animations do
+        Library.Animations[Key] = State
+    end
+end
+
+local function GetOnAccentColor(Background: Color3): Color3
+    local Luminance = 0.2126 * Background.R + 0.7152 * Background.G + 0.0722 * Background.B
+    return if Luminance > 0.5 then Color3.fromRGB(15, 15, 15) else Color3.new(1, 1, 1)
 end
 
 --// Icon Instances \\--
@@ -5049,7 +5061,7 @@ do
                     Parent = Checkbox,
                 })
             )
-            New("UIStroke", {
+            local CheckboxStroke = New("UIStroke", {
                 Color = "OutlineColor",
                 Parent = Checkbox,
             })
@@ -5063,14 +5075,20 @@ do
             })
 
             function KeybindsToggle:Display(State)
-                if KeyPicker.Mode == "Press" then
-                    Label.TextTransparency = 0.4
-                    SetIconProperties(CheckImage, { ImageTransparency = 1 })
-                    return
-                end
+                local Checked = State == true and KeyPicker.Mode ~= "Press"
+                local CheckColor = if Checked then "AccentColor" else "MainColor"
 
-                Label.TextTransparency = State and 0 or 0.5
-                SetIconProperties(CheckImage, { ImageTransparency = State and 0 or 1 })
+                Checkbox.BackgroundColor3 = Library.Scheme[CheckColor]
+                Library.Registry[Checkbox].BackgroundColor3 = CheckColor
+                CheckboxStroke.Transparency = Checked and 1 or 0
+
+                Label.TextTransparency = Checked and 0 or 0.4
+                SetIconProperties(CheckImage, {
+                    ImageColor3 = function()
+                        return GetOnAccentColor(Library.Scheme.AccentColor)
+                    end,
+                    ImageTransparency = Checked and 0 or 1,
+                })
             end
 
             function KeybindsToggle:SetText(Text)
@@ -8116,7 +8134,9 @@ do
         local CheckboxGlow = Library:AddGlow(Checkbox, 0.4)
 
         local CheckImage = Library:CreateIcon(CheckIcon, {
-            ImageColor3 = "FontColor",
+            ImageColor3 = function()
+                return GetOnAccentColor(Library.Scheme.AccentColor)
+            end,
             ImageTransparency = 1,
             Position = UDim2.fromOffset(2, 2),
             Size = UDim2.new(1, -4, 1, -4),
@@ -8132,7 +8152,12 @@ do
                 return
             end
 
-            CheckboxStroke.Transparency = Toggle.Disabled and 0.5 or 0
+            local Checked = Toggle.Value == true and not Toggle.Disabled
+            local CheckColor = if Checked then "AccentColor" else "MainColor"
+
+            CheckboxStroke.Color = Library.Scheme[if Checked then "AccentColor" else "OutlineColor"]
+            Library.Registry[CheckboxStroke].Color = if Checked then "AccentColor" else "OutlineColor"
+            CheckboxStroke.Transparency = Toggle.Disabled and 0.5 or (Checked and 0.5 or 0)
 
             if Toggle.Disabled then
                 Label.TextTransparency = 0.8
@@ -8146,13 +8171,15 @@ do
             end
 
             TweenService:Create(Label, Library.TweenInfo, {
-                TextTransparency = Toggle.Value and 0 or 0.4,
+                TextTransparency = Checked and 0 or 0.4,
             }):Play()
-            TweenIcon(CheckImage, { ImageTransparency = Toggle.Value and 0 or 1 })
-            Library:SetGlow(CheckboxGlow, Toggle.Value)
+            TweenIcon(CheckImage, { ImageTransparency = Checked and 0 or 1 })
+            Library:SetGlow(CheckboxGlow, Checked)
 
-            Checkbox.BackgroundColor3 = Library.Scheme.MainColor
-            Library.Registry[Checkbox].BackgroundColor3 = "MainColor"
+            TweenService:Create(Checkbox, Library.TweenInfo, {
+                BackgroundColor3 = Library.Scheme[CheckColor],
+            }):Play()
+            Library.Registry[Checkbox].BackgroundColor3 = CheckColor
         end
 
         function Toggle:OnChanged(Func)
@@ -11716,7 +11743,7 @@ function Library:ApplyStylePreset(Name: string): boolean
         end
         if Window.TabsPadding then
             Window.TabsPadding.PaddingBottom = UDim.new(0, Style.Padding)
-            Window.TabsPadding.PaddingLeft = UDim.new(0, Style.Padding)
+            Window.TabsPadding.PaddingLeft = UDim.new(0, math.max(2, Style.Padding - 2))
             Window.TabsPadding.PaddingRight = UDim.new(0, Style.Padding)
             Window.TabsPadding.PaddingTop = UDim.new(0, Style.Padding)
         end
@@ -12275,7 +12302,6 @@ function Library:CreateWindow(WindowInfo)
     Library.TabSwipeOffset = math.max(1, WindowInfo.TabSwipeOffset or 26)
     Library.TabSwipeFrom = WindowInfo.TabSwipeFrom or "right"
 
-    local IsDefaultSearchbarSize = WindowInfo.SearchbarSize == UDim2.fromScale(1, 1)
     local MainFrame
     local WindowGlow
     local TabsList
@@ -12284,13 +12310,9 @@ function Library:CreateWindow(WindowInfo)
     local TitleHolder
     local WindowTitle
     local WindowIcon
-    local RightWrapper
     local SearchBox
     local SearchGlow
     local NoResultsLabel
-    local CurrentTabInfo
-    local CurrentTabLabel
-    local CurrentTabDescription
     local ResizeButton
     local Tabs
     local Container
@@ -12300,6 +12322,9 @@ function Library:CreateWindow(WindowInfo)
     local BottomBackgroundCorner
     local FooterLabel
     local TopBar
+    local HeaderLine
+    local TitleList
+    local TitlePadding
     local WindowSnapConfig = {
         Enabled = WindowInfo.Snapping,
         Distance = WindowInfo.SnapDistance,
@@ -12577,9 +12602,9 @@ function Library:CreateWindow(WindowInfo)
             end)
             WindowGlow.Enabled = Library.Glow.Window
         end
-        Library:MakeLine(MainFrame, {
+        HeaderLine = Library:MakeLine(MainFrame, {
             Position = UDim2.fromOffset(0, 96),
-            Size = UDim2.new(1, 0, 0, 1),
+            Size = UDim2.new(0, InitialLeftWidth, 0, 1),
         })
 
         DividerLine = New("Frame", {
@@ -12639,10 +12664,10 @@ function Library:CreateWindow(WindowInfo)
             MainFrame.Position = UDim2.new(0.5, -MainFrame.Size.X.Offset / 2, 0.5, -MainFrame.Size.Y.Offset / 2)
         end
 
-        --// Top Bar \\-
+        --// Top Bar (left sidebar header only) \\-
         TopBar = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 0, 48),
+            Size = UDim2.new(0, InitialLeftWidth, 0, 96),
             Parent = MainFrame,
         })
         Library:MakeDraggable(MainFrame, TopBar, false, true, WindowSnapConfig)
@@ -12650,11 +12675,10 @@ function Library:CreateWindow(WindowInfo)
         --// Title \\--
         TitleHolder = New("Frame", {
             BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(0, 6),
-            Size = UDim2.new(0, InitialLeftWidth, 1, -6),
+            Size = UDim2.fromScale(1, 1),
             Parent = TopBar,
         })
-        New("UIListLayout", {
+        TitleList = New("UIListLayout", {
             FillDirection = Enum.FillDirection.Vertical,
             HorizontalAlignment = Enum.HorizontalAlignment.Center,
             VerticalAlignment = Enum.VerticalAlignment.Top,
@@ -12662,9 +12686,10 @@ function Library:CreateWindow(WindowInfo)
             SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = TitleHolder,
         })
-        New("UIPadding", {
+        TitlePadding = New("UIPadding", {
             PaddingLeft = UDim.new(0, 8),
             PaddingRight = UDim.new(0, 8),
+            PaddingTop = UDim.new(0, 6),
             Parent = TitleHolder,
         })
 
@@ -12701,77 +12726,10 @@ function Library:CreateWindow(WindowInfo)
 
         RefreshWindowTitleSize = function()
             local MaxWidth = math.max(0, (TitleHolder.AbsoluteSize.X / Library.DPIScale) - 16)
-            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, WindowTitle.FontFace, 18)
+            local NaturalWidth = Library:GetTextBounds(WindowTitle.Text, WindowTitle.FontFace, WindowTitle.TextSize)
             WindowTitle.Size = UDim2.new(0, math.min(NaturalWidth, MaxWidth), 0, 20)
         end
         RefreshWindowTitleSize()
-
-        --// Top Right Bar \\--
-        RightWrapper = New("Frame", {
-            AnchorPoint = Vector2.new(1, 0),
-            BackgroundTransparency = 1,
-            Position = UDim2.new(1, -49, 0, 8),
-            Size = UDim2.new(1, -InitialLeftWidth - 57 - 1, 1, -16),
-            Parent = TopBar,
-        })
-
-        New("UIListLayout", {
-            FillDirection = Enum.FillDirection.Horizontal,
-            HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            VerticalAlignment = Enum.VerticalAlignment.Top,
-            Padding = UDim.new(0, 8),
-            Parent = RightWrapper,
-        })
-
-        CurrentTabInfo = New("Frame", {
-            Size = UDim2.fromScale(1, 1),
-            Visible = false,
-            BackgroundTransparency = 1,
-            Parent = RightWrapper,
-        })
-
-        New("UIFlexItem", {
-            FlexMode = Enum.UIFlexMode.Grow,
-            Parent = CurrentTabInfo,
-        })
-
-        New("UIListLayout", {
-            FillDirection = Enum.FillDirection.Vertical,
-            HorizontalAlignment = Enum.HorizontalAlignment.Left,
-            VerticalAlignment = Enum.VerticalAlignment.Top,
-            Parent = CurrentTabInfo,
-        })
-
-        New("UIPadding", {
-            PaddingBottom = UDim.new(0, 4),
-            PaddingLeft = UDim.new(0, 8),
-            PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 2),
-            Parent = CurrentTabInfo,
-        })
-
-        CurrentTabLabel = New("TextLabel", {
-            BackgroundTransparency = 1,
-            FontFace = "FontSemiBold",
-            Size = UDim2.fromScale(1, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = "",
-            TextSize = 15,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            Parent = CurrentTabInfo,
-        })
-
-        CurrentTabDescription = New("TextLabel", {
-            BackgroundTransparency = 1,
-            Size = UDim2.fromScale(1, 0),
-            AutomaticSize = Enum.AutomaticSize.Y,
-            Text = "",
-            TextWrapped = true,
-            TextSize = 13,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextTransparency = 0.5,
-            Parent = CurrentTabInfo,
-        })
 
         SearchBox = New("TextBox", {
             BackgroundColor3 = "MainColor",
@@ -12933,7 +12891,7 @@ function Library:CreateWindow(WindowInfo)
         })
         TabsPadding = New("UIPadding", {
             PaddingBottom = UDim.new(0, TabButtonsStyle.Padding),
-            PaddingLeft = UDim.new(0, TabButtonsStyle.Padding),
+            PaddingLeft = UDim.new(0, math.max(2, TabButtonsStyle.Padding - 2)),
             PaddingRight = UDim.new(0, TabButtonsStyle.Padding),
             PaddingTop = UDim.new(0, TabButtonsStyle.Padding),
             Parent = Tabs,
@@ -12962,18 +12920,17 @@ function Library:CreateWindow(WindowInfo)
         Library.WindowContainer = Container
 
         NoResultsLabel = New("TextLabel", {
-            AnchorPoint = Vector2.new(0.5, 0.5),
             BackgroundTransparency = 1,
             FontFace = "FontMedium",
-            Position = UDim2.fromScale(0.5, 0.5),
-            Size = UDim2.new(1, -24, 0, 24),
-            Text = "No results",
+            Size = UDim2.new(1, 0, 0, 22),
+            Text = "No tabs found",
             TextColor3 = "FontColor",
             TextTransparency = 0.5,
-            TextSize = 16,
+            TextSize = 14,
+            TextXAlignment = Enum.TextXAlignment.Center,
             Visible = false,
             ZIndex = 5,
-            Parent = Container,
+            Parent = Tabs,
         })
         Library.NoResultsLabel = NoResultsLabel
     end
@@ -13211,6 +13168,9 @@ function Library:CreateWindow(WindowInfo)
         end
 
         WindowTitle.Visible = not IsCompact
+        SearchBox.Visible = not IsCompact and not (WindowInfo.DisableSearch or false)
+        TitleList.VerticalAlignment = if IsCompact then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Top
+        TitlePadding.PaddingTop = UDim.new(0, if IsCompact then 0 else 6)
         if not WindowInfo.Icon then
             WindowIcon.Visible = IsCompact
         end
@@ -13235,7 +13195,7 @@ function Library:CreateWindow(WindowInfo)
             end
             if Button.Icon then
                 Button.Icon.AnchorPoint = if IsCompact then Vector2.new(0.5, 0.5) else Vector2.new(0, 0.5)
-                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 9 + Indent, 0.5, 0)
+                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4 + Indent, 0.5, 0)
                 Button.Icon.Size = UDim2.fromOffset(16, 16)
                 Button.Icon.SizeConstraint = Enum.SizeConstraint.RelativeXY
             end
@@ -13271,9 +13231,8 @@ function Library:CreateWindow(WindowInfo)
         Width = math.clamp(Width, 48, MainFrame.Size.X.Offset - WindowInfo.MinContainerWidth - 1)
 
         DividerLine.Position = UDim2.fromOffset(Width, 0)
-
-        TitleHolder.Size = UDim2.new(0, Width, 1, 0)
-        RightWrapper.Size = UDim2.new(1, -Width - 57 - 1, 1, -16)
+        TopBar.Size = UDim2.new(0, Width, 0, 96)
+        HeaderLine.Size = UDim2.new(0, Width, 0, 1)
         Tabs.Size = UDim2.new(0, Width, 1, -118)
         Container.Size = UDim2.new(1, -Width - 1, 1, -118)
 
@@ -13287,23 +13246,9 @@ function Library:CreateWindow(WindowInfo)
         end
     end
 
-    function Window:ShowTabInfo(Name, Description)
-        CurrentTabLabel.Text = Name
-        CurrentTabDescription.Text = Description or ""
-        CurrentTabDescription.Visible = typeof(Description) == "string" and Description ~= ""
-
-        if IsDefaultSearchbarSize then
-            SearchBox.Size = UDim2.fromScale(0.5, 1)
-        end
-        CurrentTabInfo.Visible = true
-    end
-
-    function Window:HideTabInfo()
-        CurrentTabInfo.Visible = false
-        if IsDefaultSearchbarSize then
-            SearchBox.Size = UDim2.fromScale(1, 1)
-        end
-    end
+    --// Kept for API compatibility; the header is now sidebar-only \\--
+    function Window:ShowTabInfo(_Name, _Description) end
+    function Window:HideTabInfo() end
 
     local function CreateTab(ParentTab, ...)
         local Name = nil
@@ -13463,7 +13408,7 @@ function Library:CreateWindow(WindowInfo)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 8
+                CategoryIndent = 4
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             elseif not ParentTab then
                 Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
@@ -13475,8 +13420,8 @@ function Library:CreateWindow(WindowInfo)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 24 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(32 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -13490,7 +13435,7 @@ function Library:CreateWindow(WindowInfo)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 13 + CategoryIndent, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4 + CategoryIndent, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -15300,20 +15245,6 @@ function Tab:AddGroupbox(Info)
                 PaddingTop = UDim.new(0, IsCompact and 6 or 11),
                 Parent = ButtonHolder,
             })
-            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
-                local cat = Window.TabCategories[CategoryName]
-                table.insert(cat.Buttons, TabButton)
-                TabButton.Visible = cat.Open
-                TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
-                cat.NextSlot = cat.NextSlot + 1
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + 8)
-            elseif not ParentTab then
-                Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
-                if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
-                    TabButton.LayoutOrder = 500000 + Window.LooseTabOrder
-                end
-            end
-
             local CategoryIndent = 0
             if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
                 local cat = Window.TabCategories[CategoryName]
@@ -15321,7 +15252,7 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 8
+                CategoryIndent = 4
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             end
 
@@ -15329,8 +15260,8 @@ function Tab:AddGroupbox(Info)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 24 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(32 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15344,7 +15275,7 @@ function Tab:AddGroupbox(Info)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 13 + CategoryIndent, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4 + CategoryIndent, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -15738,20 +15669,6 @@ function Tab:AddGroupbox(Info)
                 PaddingTop = UDim.new(0, IsCompact and 6 or 11),
                 Parent = ButtonHolder,
             })
-            if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
-                local cat = Window.TabCategories[CategoryName]
-                table.insert(cat.Buttons, TabButton)
-                TabButton.Visible = cat.Open
-                TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
-                cat.NextSlot = cat.NextSlot + 1
-                ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + 8)
-            elseif not ParentTab then
-                Window.LooseTabOrder = (Window.LooseTabOrder or 0) + 1
-                if TabButton.LayoutOrder == 0 or TabButton.LayoutOrder == nil then
-                    TabButton.LayoutOrder = 500000 + Window.LooseTabOrder
-                end
-            end
-
             local CategoryIndent = 0
             if (not ParentTab) and CategoryName and Window.TabCategories and Window.TabCategories[CategoryName] then
                 local cat = Window.TabCategories[CategoryName]
@@ -15759,7 +15676,7 @@ function Tab:AddGroupbox(Info)
                 TabButton.Visible = cat.Open
                 TabButton.LayoutOrder = cat.BaseOrder + cat.NextSlot
                 cat.NextSlot = cat.NextSlot + 1
-                CategoryIndent = 8
+                CategoryIndent = 4
                 ButtonPadding.PaddingLeft = UDim.new(0, (IsCompact and 6 or math.max(2, TabButtonsStyle.Padding - 2)) + CategoryIndent)
             end
 
@@ -15767,8 +15684,8 @@ function Tab:AddGroupbox(Info)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, 33 + CategoryIndent, 0.5, 0),
-                Size = UDim2.new(1, -(41 + CategoryIndent), 0, 18),
+                Position = UDim2.new(0, 24 + CategoryIndent, 0.5, 0),
+                Size = UDim2.new(1, -(32 + CategoryIndent), 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15782,7 +15699,7 @@ function Tab:AddGroupbox(Info)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 13 + CategoryIndent, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4 + CategoryIndent, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -16706,7 +16623,11 @@ function Tab:AddGroupbox(Info)
             -- Releasing focus from a text input takes priority and never toggles the window --
             local FocusedBox = UserInputService:GetFocusedTextBox()
             if FocusedBox then
-                FocusedBox:ReleaseFocus()
+                if FocusedBox == SearchBox and SearchBox.Visible and #SearchBox.Text > 0 then
+                    SearchBox.Text = ""
+                else
+                    FocusedBox:ReleaseFocus()
+                end
                 return
             end
 
@@ -16725,6 +16646,14 @@ function Tab:AddGroupbox(Info)
         end
 
         if UserInputService:GetFocusedTextBox() then
+            return
+        end
+
+        local IsSearchShortcut = Input.KeyCode == Enum.KeyCode.Slash
+            or (Input.KeyCode == Enum.KeyCode.F and UserInputService:IsKeyDown(Enum.KeyCode.LeftControl))
+            or (Input.KeyCode == Enum.KeyCode.F and UserInputService:IsKeyDown(Enum.KeyCode.RightControl))
+        if IsSearchShortcut and WindowInfo.DisableSearch ~= true and not IsCompact and MainFrame.Visible then
+            SearchBox:CaptureFocus()
             return
         end
 
