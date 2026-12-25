@@ -26,7 +26,7 @@ local Window = Library:CreateWindow({
 
 	Title = "Aero",
 	Footer = "version: example",
-	Icon = 95816097006870,
+	Icon = "aero",
 	NotifySide = "Right",
 	ShowCustomCursor = true,
 })

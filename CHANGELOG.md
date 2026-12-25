@@ -24,6 +24,8 @@
 + Animations are enabled by default with soft timings and a new "Animations" toggle in Example UI Settings via `Library:SetAnimationsEnabled`
 + Search shortcut (`/` or `Ctrl+F`) focuses the sidebar search and `Esc` clears its text; "No tabs found" now appears in the sidebar when no tabs match
 + Compact/mobile sidebar hides the search box and centers the window icon in the left header
++ Header logo is now Zero UI's Aero icon (`rbxassetid://90846874700488`, alias `Icon = "aero"`) at 44x44 with 8px corners, above the title
++ Search row moved out of the title/logo block into its own Zero-UI-styled bar directly above the tab categories (`"search..."`, accent stroke on focus, 14x14 search icon)
 
 [fixed]
 + Fixed undefined ParentTab and CategoryName globals in Window:AddKeyTab and Window:AddCustomTab (categories now work on custom tabs)

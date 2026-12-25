@@ -482,10 +482,11 @@ local Templates = {
     Window = {
         Title = "No Title",
         Footer = "No Footer",
+        Icon = "aero",
 
         Position = UDim2.fromOffset(6, 6),
         Size = UDim2.fromOffset(720, 600),
-        IconSize = UDim2.fromOffset(30, 30),
+        IconSize = UDim2.fromOffset(44, 44),
 
         AutoShow = true,
         Center = true,
@@ -1628,7 +1629,7 @@ local function ApplyCategorySearchFilter(SearchActive: boolean, Matched: { [stri
         Library.NoResultsLabel.Visible = SearchActive and Matched == nil
     end
     if Library.Window and Library.Window.SearchBox then
-        Library.Window.SearchBox.PlaceholderText = if SearchActive and Matched == nil then "No results" else "Search"
+        Library.Window.SearchBox.PlaceholderText = if SearchActive and Matched == nil then "no results..." else "search..."
     end
 
     local Window = Library.Window
@@ -1811,6 +1812,7 @@ type IconModule = {
     GetAsset: (Name: string) -> Icon?,
 }
 
+local AeroLogoAsset = "rbxassetid://90846874700488" -- Zero UI's Aero branding icon
 local FetchIcons = false
 local Icons: IconModule | nil = nil
 
@@ -1830,6 +1832,10 @@ function Library:GetCustomIcon(IconName: string): any
 
     if typeof(IconName) == "table" then
         return IconName
+    end
+
+    if typeof(IconName) == "string" and string.lower(IconName) == "aero" then
+        IconName = AeroLogoAsset
     end
 
     if tonumber(IconName) then
@@ -12310,6 +12316,7 @@ function Library:CreateWindow(WindowInfo)
     local TitleHolder
     local WindowTitle
     local WindowIcon
+    local SearchHolder
     local SearchBox
     local SearchGlow
     local NoResultsLabel
@@ -12331,6 +12338,10 @@ function Library:CreateWindow(WindowInfo)
         Margin = WindowInfo.SnapMargin,
         AvoidCoreGui = WindowInfo.SnapAvoidCoreGui,
     }
+
+    local HeaderHeight = 100
+    local SearchRowHeight = 38
+    local ContentTop = HeaderHeight + (if WindowInfo.DisableSearch then 0 else SearchRowHeight)
 
     local InitialLeftWidth = math.ceil(WindowInfo.Size.X.Offset * 0.3)
     local IsCompact = WindowInfo.SidebarCompacted
@@ -12603,7 +12614,7 @@ function Library:CreateWindow(WindowInfo)
             WindowGlow.Enabled = Library.Glow.Window
         end
         HeaderLine = Library:MakeLine(MainFrame, {
-            Position = UDim2.fromOffset(0, 96),
+            Position = UDim2.fromOffset(0, HeaderHeight),
             Size = UDim2.new(0, InitialLeftWidth, 0, 1),
         })
 
@@ -12667,12 +12678,12 @@ function Library:CreateWindow(WindowInfo)
         --// Top Bar (left sidebar header only) \\-
         TopBar = New("Frame", {
             BackgroundTransparency = 1,
-            Size = UDim2.new(0, InitialLeftWidth, 0, 96),
+            Size = UDim2.new(0, InitialLeftWidth, 0, HeaderHeight),
             Parent = MainFrame,
         })
         Library:MakeDraggable(MainFrame, TopBar, false, true, WindowSnapConfig)
 
-        --// Title \\--
+        --// Logo + Title \\--
         TitleHolder = New("Frame", {
             BackgroundTransparency = 1,
             Size = UDim2.fromScale(1, 1),
@@ -12682,38 +12693,33 @@ function Library:CreateWindow(WindowInfo)
             FillDirection = Enum.FillDirection.Vertical,
             HorizontalAlignment = Enum.HorizontalAlignment.Center,
             VerticalAlignment = Enum.VerticalAlignment.Top,
-            Padding = UDim.new(0, 2),
+            Padding = UDim.new(0, 4),
             SortOrder = Enum.SortOrder.LayoutOrder,
             Parent = TitleHolder,
         })
         TitlePadding = New("UIPadding", {
             PaddingLeft = UDim.new(0, 8),
             PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 6),
+            PaddingTop = UDim.new(0, 10),
             Parent = TitleHolder,
         })
 
-        if WindowInfo.Icon then
-            WindowIcon = Library:CreateIcon(Library:GetCustomIcon(WindowInfo.Icon), {
-                LayoutOrder = 1,
-                Size = WindowInfo.IconSize,
-                Parent = TitleHolder,
+        WindowIcon = Library:CreateIcon(Library:GetCustomIcon(WindowInfo.Icon) or AeroLogoAsset, {
+            LayoutOrder = 1,
+            Size = WindowInfo.IconSize,
+            Parent = TitleHolder,
+        })
+        table.insert(
+            Library.Corners,
+            New("UICorner", {
+                CornerRadius = UDim.new(0, 8),
+                Parent = WindowIcon,
             })
-        else
-            WindowIcon = New("TextLabel", {
-                BackgroundTransparency = 1,
-                LayoutOrder = 1,
-                Size = WindowInfo.IconSize,
-                Text = WindowInfo.Title:sub(1, 1),
-                TextScaled = true,
-                Visible = false,
-                Parent = TitleHolder,
-            })
-        end
+        )
 
         WindowTitle = New("TextLabel", {
             BackgroundTransparency = 1,
-            FontFace = "FontSemiBold",
+            FontFace = "FontBold",
             LayoutOrder = 2,
             Size = UDim2.new(1, 0, 0, 20),
             Text = WindowInfo.Title,
@@ -12731,66 +12737,82 @@ function Library:CreateWindow(WindowInfo)
         end
         RefreshWindowTitleSize()
 
-        SearchBox = New("TextBox", {
-            BackgroundColor3 = "MainColor",
-            LayoutOrder = 3,
-            PlaceholderText = "Search",
-            Size = UDim2.new(1, -8, 0, 30),
-            TextSize = 14,
-            TextXAlignment = Enum.TextXAlignment.Left,
+        --// Search Row (above tab categories, Zero UI style) \\--
+        SearchHolder = New("Frame", {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(0, HeaderHeight),
+            Size = UDim2.new(0, InitialLeftWidth, 0, SearchRowHeight),
             Visible = not (WindowInfo.DisableSearch or false),
-            Parent = TitleHolder,
+            Parent = MainFrame,
+        })
+        New("UIPadding", {
+            PaddingBottom = UDim.new(0, 4),
+            PaddingLeft = UDim.new(0, 10),
+            PaddingRight = UDim.new(0, 10),
+            PaddingTop = UDim.new(0, 4),
+            Parent = SearchHolder,
+        })
+
+        local SearchFrame = New("Frame", {
+            BackgroundColor3 = "MainColor",
+            Size = UDim2.fromScale(1, 1),
+            Parent = SearchHolder,
         })
         table.insert(
             Library.Corners,
             New("UICorner", {
-                CornerRadius = UDim.new(0, WindowInfo.CornerRadius),
-                Parent = SearchBox,
+                CornerRadius = UDim.new(0, 8),
+                Parent = SearchFrame,
             })
         )
-        New("UIPadding", {
-            PaddingBottom = UDim.new(0, 6),
-            PaddingLeft = UDim.new(0, 28),
-            PaddingRight = UDim.new(0, 8),
-            PaddingTop = UDim.new(0, 6),
-            Parent = SearchBox,
-        })
         local SearchBoxStroke = New("UIStroke", {
-            Color = "OutlineColor",
-            Parent = SearchBox,
+            Color = "AccentColor",
+            Thickness = 1,
+            Transparency = 1,
+            Parent = SearchFrame,
         })
+        SearchGlow = Library:AddGlow(SearchFrame, 0.35)
 
-        SearchGlow = Library:AddGlow(SearchBox, 0.35)
+        local SearchIcon = Library:GetIcon("search")
+        if SearchIcon then
+            Library:CreateIcon(SearchIcon, {
+                ImageColor3 = "FontColor",
+                ImageTransparency = 0.5,
+                Position = UDim2.fromOffset(9, 8),
+                Size = UDim2.fromOffset(14, 14),
+                Parent = SearchFrame,
+            })
+        end
+
+        SearchBox = New("TextBox", {
+            BackgroundTransparency = 1,
+            ClearTextOnFocus = false,
+            FontFace = "FontRegular",
+            PlaceholderColor3 = function()
+                return Library.Scheme.FontColor:Lerp(Library.Scheme.MainColor, 0.5)
+            end,
+            PlaceholderText = "search...",
+            Position = UDim2.fromOffset(28, 0),
+            Size = UDim2.new(1, -34, 1, 0),
+            TextColor3 = "FontColor",
+            TextSize = 13,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Parent = SearchFrame,
+        })
 
         Library:GiveSignal(SearchBox.Focused:Connect(function()
-            Library.Registry[SearchBoxStroke].Color = "AccentColor"
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
-                Color = Library.Scheme.AccentColor,
+                Transparency = 0.6,
             }):Play()
             Library:SetGlow(SearchGlow, true)
         end))
 
         Library:GiveSignal(SearchBox.FocusLost:Connect(function()
-            Library.Registry[SearchBoxStroke].Color = "OutlineColor"
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
-                Color = Library.Scheme.OutlineColor,
+                Transparency = 1,
             }):Play()
             Library:SetGlow(SearchGlow, false)
         end))
-
-        local SearchIcon = Library:GetIcon("search")
-        if SearchIcon then
-            Library:CreateIcon(SearchIcon, {
-                AnchorPoint = Vector2.new(0, 0.5),
-                ImageColor3 = "FontColor",
-                ImageTransparency = 0.5,
-                Position = UDim2.new(0, 8, 0.5, 0),
-                Size = UDim2.fromOffset(14, 14),
-                Parent = SearchBox,
-            })
-        end
-
-        -- (move icon removed)
 
         --// Bottom Bar \\--
         local BottomClip = New("Frame", {
@@ -12878,10 +12900,10 @@ function Library:CreateWindow(WindowInfo)
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
             BackgroundColor3 = "BackgroundColor",
             CanvasSize = UDim2.fromScale(0, 0),
-            Position = UDim2.fromOffset(0, 97),
+            Position = UDim2.fromOffset(0, ContentTop),
             ScrollBarImageTransparency = 1,
             ScrollBarThickness = 0,
-            Size = UDim2.new(0, InitialLeftWidth, 1, -118),
+            Size = UDim2.new(0, InitialLeftWidth, 1, -(ContentTop + 21)),
             Parent = MainFrame,
         })
         TabsList = New("UIListLayout", {
@@ -12905,8 +12927,8 @@ function Library:CreateWindow(WindowInfo)
             end,
             ClipsDescendants = true,
             Name = "Container",
-            Position = UDim2.new(1, 0, 0, 97),
-            Size = UDim2.new(1, -InitialLeftWidth - 1, 1, -118),
+            Position = UDim2.new(1, 0, 0, ContentTop),
+            Size = UDim2.new(1, -InitialLeftWidth - 1, 1, -(ContentTop + 21)),
             Parent = MainFrame,
         })
         New("UIPadding", {
@@ -13161,6 +13183,15 @@ function Library:CreateWindow(WindowInfo)
         end
     end
 
+    local function RefreshContentBounds()
+        local Top = SearchHolder.Visible and (HeaderHeight + SearchRowHeight) or HeaderHeight
+        local Width = Tabs.Size.X.Offset
+        Tabs.Position = UDim2.fromOffset(0, Top)
+        Tabs.Size = UDim2.new(0, Width, 1, -(Top + 21))
+        Container.Position = UDim2.new(1, 0, 0, Top)
+        Container.Size = UDim2.new(1, -Width - 1, 1, -(Top + 21))
+    end
+
     local function ApplyCompact()
         IsCompact = Window:GetSidebarWidth() == WindowInfo.SidebarCompactWidth
         if WindowInfo.DisableCompactingSnap then
@@ -13168,12 +13199,12 @@ function Library:CreateWindow(WindowInfo)
         end
 
         WindowTitle.Visible = not IsCompact
-        SearchBox.Visible = not IsCompact and not (WindowInfo.DisableSearch or false)
+        SearchHolder.Visible = not IsCompact and not (WindowInfo.DisableSearch or false)
         TitleList.VerticalAlignment = if IsCompact then Enum.VerticalAlignment.Center else Enum.VerticalAlignment.Top
-        TitlePadding.PaddingTop = UDim.new(0, if IsCompact then 0 else 6)
-        if not WindowInfo.Icon then
-            WindowIcon.Visible = IsCompact
-        end
+        TitlePadding.PaddingLeft = UDim.new(0, if IsCompact then 0 else 8)
+        TitlePadding.PaddingRight = UDim.new(0, if IsCompact then 0 else 8)
+        TitlePadding.PaddingTop = UDim.new(0, if IsCompact then 0 else 10)
+        RefreshContentBounds()
 
         local Style = Library.StylePresets[Library.Style].TabButtonsStyle
         for _, Button in Library.TabButtons do
@@ -13231,14 +13262,16 @@ function Library:CreateWindow(WindowInfo)
         Width = math.clamp(Width, 48, MainFrame.Size.X.Offset - WindowInfo.MinContainerWidth - 1)
 
         DividerLine.Position = UDim2.fromOffset(Width, 0)
-        TopBar.Size = UDim2.new(0, Width, 0, 96)
+        TopBar.Size = UDim2.new(0, Width, 0, HeaderHeight)
+        SearchHolder.Size = UDim2.new(0, Width, 0, SearchRowHeight)
         HeaderLine.Size = UDim2.new(0, Width, 0, 1)
-        Tabs.Size = UDim2.new(0, Width, 1, -118)
-        Container.Size = UDim2.new(1, -Width - 1, 1, -118)
+        Tabs.Size = UDim2.new(0, Width, 1, -(ContentTop + 21))
+        Container.Size = UDim2.new(1, -Width - 1, 1, -(ContentTop + 21))
 
         if WindowInfo.EnableCompacting then
             ApplyCompact()
         end
+        RefreshContentBounds()
 
         RefreshWindowTitleSize()
         if not IsCompact then

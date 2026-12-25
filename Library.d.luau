@@ -1341,7 +1341,7 @@ export type WindowInfo = {
     Footer: string?,
     Position: UDim2?,
     Size: UDim2?,
-    Icon: string?,
+    Icon: (string | number)?,
     IconSize: UDim2?,
     BackgroundImage: (string | number)?,
     AutoShow: boolean?,
