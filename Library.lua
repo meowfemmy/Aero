@@ -1817,7 +1817,6 @@ local FetchIcons = false
 local Icons: IconModule | nil = nil
 local SearchIconSlots: { GuiObject } = {}
 local ResizeIconSlots: { GuiObject } = {}
-local ResizeIconSlots: { GuiObject } = {}
 
 function Library:GetIcon(IconName: string): Icon?
     if not FetchIcons or not Icons then
@@ -12921,7 +12920,7 @@ function Library:CreateWindow(WindowInfo)
         --// Tabs \\--
         Tabs = New("ScrollingFrame", {
             AutomaticCanvasSize = Enum.AutomaticSize.Y,
-            BackgroundColor3 = "BackgroundColor",
+            BackgroundTransparency = 1,
             CanvasSize = UDim2.fromScale(0, 0),
             Position = UDim2.fromOffset(0, ContentTop),
             ScrollBarImageTransparency = 1,

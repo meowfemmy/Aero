@@ -1,3 +1,12 @@
+## 26.12.2026
+
+```diff
+[fixed]
++ Search magnifier is positioned inside the TextBox's left padding so it no longer overlaps typed text
++ Resize button icon now renders reliably: created inside the Resizable block and backfilled once the async Lucide provider loads
++ Unified sidebar background: the tab list is transparent so the icon/title/search header and the tab selector share the same color
+```
+
 ## 24.12.2026
 
 ```diff
