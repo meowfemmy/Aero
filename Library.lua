@@ -7734,6 +7734,15 @@ do
                 })
                 Button.Tween:Play()
 
+                if Button.Stroke then
+                    Button.Stroke.Color = Library.Scheme[Button.Risky and "RedColor" or "AccentColor"]
+                    Library.Registry[Button.Stroke].Color = Button.Risky and "RedColor" or "AccentColor"
+                    TweenService:Create(Button.Stroke, Library.TweenInfo, {
+                        Transparency = 0,
+                        Color = Library.Scheme[Button.Risky and "RedColor" or "AccentColor"],
+                    }):Play()
+                end
+
                 if Button.IconImage and Button.IconImage.Visible then
                     TweenIcon(Button.IconImage, { ImageTransparency = 0 })
                 end
@@ -7747,6 +7756,15 @@ do
                     TextTransparency = 0.4,
                 })
                 Button.Tween:Play()
+
+                if Button.Stroke then
+                    Button.Stroke.Color = Library.Scheme.OutlineColor
+                    Library.Registry[Button.Stroke].Color = "OutlineColor"
+                    TweenService:Create(Button.Stroke, Library.TweenInfo, {
+                        Transparency = 0,
+                        Color = Library.Scheme.OutlineColor,
+                    }):Play()
+                end
 
                 if Button.IconImage and Button.IconImage.Visible then
                     TweenIcon(Button.IconImage, { ImageTransparency = 0.4 })
@@ -12320,8 +12338,8 @@ function Library:CreateWindow(WindowInfo)
     local TitleHolder
     local WindowTitle
     local WindowIcon
+    local ContainerCorner
     local SearchBox
-    local SearchGlow
     local NoResultsLabel
     local ResizeButton
     local Tabs
@@ -12344,7 +12362,6 @@ function Library:CreateWindow(WindowInfo)
 
     local HeaderHeight = 136
     local ContentTop = HeaderHeight
-    local TabTextInset = 24
 
     local InitialLeftWidth = math.ceil(WindowInfo.Size.X.Offset * 0.3)
     local IsCompact = WindowInfo.SidebarCompacted
@@ -12771,14 +12788,11 @@ function Library:CreateWindow(WindowInfo)
             Parent = SearchBox,
         })
 
-        SearchGlow = Library:AddGlow(SearchBox, 0.35)
-
         Library:GiveSignal(SearchBox.Focused:Connect(function()
             Library.Registry[SearchBoxStroke].Color = "AccentColor"
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
                 Color = Library.Scheme.AccentColor,
             }):Play()
-            Library:SetGlow(SearchGlow, true)
         end))
 
         Library:GiveSignal(SearchBox.FocusLost:Connect(function()
@@ -12786,15 +12800,16 @@ function Library:CreateWindow(WindowInfo)
             TweenService:Create(SearchBoxStroke, Library.TweenInfo, {
                 Color = Library.Scheme.OutlineColor,
             }):Play()
-            Library:SetGlow(SearchGlow, false)
         end))
 
         local SearchIcon = Library:CreateIcon(Library:GetIcon("search"), {
+            Active = false,
             AnchorPoint = Vector2.new(0, 0.5),
             ImageColor3 = "FontColor",
             ImageTransparency = 0.5,
             Position = UDim2.new(0, 8, 0.5, 0),
             Size = UDim2.fromOffset(14, 14),
+            ZIndex = (SearchBox.ZIndex or 1) + 1,
             Parent = SearchBox,
         })
         if not Library:GetIcon("search") then
@@ -12918,6 +12933,15 @@ function Library:CreateWindow(WindowInfo)
             Size = UDim2.new(1, -InitialLeftWidth - 1, 1, -21),
             Parent = MainFrame,
         })
+        ContainerCorner = New("UICorner", {
+            CornerRadius = UDim.new(0, 0),
+            Parent = Container,
+        })
+        ContainerCorner.TopLeftRadius = UDim.new(0, 0)
+        ContainerCorner.TopRightRadius = UDim.new(0, WindowInfo.CornerRadius)
+        ContainerCorner.BottomLeftRadius = UDim.new(0, 0)
+        ContainerCorner.BottomRightRadius = UDim.new(0, 0)
+        table.insert(Library.Corners, ContainerCorner)
         New("UIPadding", {
             PaddingBottom = UDim.new(0, 0),
             PaddingLeft = UDim.new(0, 6),
@@ -13062,7 +13086,9 @@ function Library:CreateWindow(WindowInfo)
         local HalfCurrent = Library.CornerRadius / 2
 
         for _, UICorner in Library.Corners do
-            if math.abs(UICorner.CornerRadius.Offset - HalfCurrent) < 0.001 then
+            if UICorner == ContainerCorner then
+                UICorner.CornerRadius = UDim.new(0, 0)
+            elseif math.abs(UICorner.CornerRadius.Offset - HalfCurrent) < 0.001 then
                 UICorner.CornerRadius = RadiusHalf
             else
                 UICorner.CornerRadius = RadiusUDim
@@ -13077,6 +13103,13 @@ function Library:CreateWindow(WindowInfo)
         end
 
         Library.CornerRadius = Radius
+        if ContainerCorner then
+            ContainerCorner.TopLeftRadius = UDim.new(0, 0)
+            ContainerCorner.TopRightRadius = RadiusUDim
+            ContainerCorner.BottomLeftRadius = UDim.new(0, 0)
+            ContainerCorner.BottomRightRadius = UDim.new(0, 0)
+        end
+
         WindowInfo.CornerRadius = Radius
 
         if ResizeButton then
@@ -13213,7 +13246,7 @@ function Library:CreateWindow(WindowInfo)
             end
             if Button.Icon then
                 Button.Icon.AnchorPoint = if IsCompact then Vector2.new(0.5, 0.5) else Vector2.new(0, 0.5)
-                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4, 0.5, 0)
+                Button.Icon.Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 8, 0.5, 0)
                 Button.Icon.Size = UDim2.fromOffset(16, 16)
                 Button.Icon.SizeConstraint = Enum.SizeConstraint.RelativeXY
             end
@@ -13436,8 +13469,8 @@ function Library:CreateWindow(WindowInfo)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, TabTextInset, 0.5, 0),
-                Size = UDim2.new(1, -TabTextInset - 8, 0, 18),
+                Position = UDim2.new(0, 24, 0.5, 0),
+                Size = UDim2.new(1, -32, 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -13451,7 +13484,7 @@ function Library:CreateWindow(WindowInfo)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 8, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -15080,8 +15113,8 @@ function Tab:AddGroupbox(Info)
 
         local Label = New("TextLabel", {
             BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(TabTextInset, 0),
-            Size = UDim2.new(1, -TabTextInset - 28, 1, 0),
+            Position = UDim2.fromOffset(8, 0),
+            Size = UDim2.new(1, -36, 1, 0),
             FontFace = "FontSemiBold",
             Text = HeaderText,
             TextColor3 = "FontColor",
@@ -15270,8 +15303,8 @@ function Tab:AddGroupbox(Info)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, TabTextInset, 0.5, 0),
-                Size = UDim2.new(1, -TabTextInset - 8, 0, 18),
+                Position = UDim2.new(0, 24, 0.5, 0),
+                Size = UDim2.new(1, -32, 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15285,7 +15318,7 @@ function Tab:AddGroupbox(Info)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 8, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -15690,8 +15723,8 @@ function Tab:AddGroupbox(Info)
                 AnchorPoint = Vector2.new(0, 0.5),
                 BackgroundTransparency = 1,
                 FontFace = "FontMedium",
-                Position = UDim2.new(0, TabTextInset, 0.5, 0),
-                Size = UDim2.new(1, -TabTextInset - 8, 0, 18),
+                Position = UDim2.new(0, 24, 0.5, 0),
+                Size = UDim2.new(1, -32, 0, 18),
                 Text = Name,
                 TextSize = 14,
                 TextTransparency = 0.5,
@@ -15705,7 +15738,7 @@ function Tab:AddGroupbox(Info)
                     AnchorPoint = IsCompact and Vector2.new(0.5, 0.5) or Vector2.new(0, 0.5),
                     ImageColor3 = Icon.Custom and "FontColor" or "AccentColor",
                     ImageTransparency = 0.5,
-                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 4, 0.5, 0),
+                    Position = if IsCompact then UDim2.new(0.5, 0, 0.5, 0) else UDim2.new(0, 8, 0.5, 0),
                     Size = UDim2.fromOffset(16, 16),
                     SizeConstraint = Enum.SizeConstraint.RelativeXY,
                     Parent = ButtonHolder,
@@ -16677,7 +16710,7 @@ function Tab:AddGroupbox(Info)
     Window.MainFrame = MainFrame
     Window.Glow = WindowGlow
     Window.SearchBox = SearchBox
-    Window.SearchGlow = SearchGlow
+    Window.SearchGlow = nil
     Window.TabsList = TabsList
     Window.TabsPadding = TabsPadding
     Library.Window = Window
