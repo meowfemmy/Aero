@@ -1816,6 +1816,8 @@ local AeroLogoAsset = "rbxassetid://90846874700488" -- Zero UI's Aero branding i
 local FetchIcons = false
 local Icons: IconModule | nil = nil
 local SearchIconSlots: { GuiObject } = {}
+local ResizeIconSlots: { GuiObject } = {}
+local ResizeIconSlots: { GuiObject } = {}
 
 function Library:GetIcon(IconName: string): Icon?
     if not FetchIcons or not Icons then
@@ -2369,6 +2371,17 @@ function Library:SetIconModule(module: IconModule)
                 SearchIconSlots[Index] = Library:ApplyIcon(Slot, ResolvedSearchIcon)
             else
                 SearchIconSlots[Index] = nil
+            end
+        end
+    end
+
+    local ResolvedResizeIcon = ResizeIcon or Library:GetIcon("move-diagonal-2")
+    if ResolvedResizeIcon then
+        for Index, Slot in ResizeIconSlots do
+            if Slot and Slot.Parent then
+                ResizeIconSlots[Index] = Library:ApplyIcon(Slot, ResolvedResizeIcon)
+            else
+                ResizeIconSlots[Index] = nil
             end
         end
     end
@@ -12805,11 +12818,12 @@ function Library:CreateWindow(WindowInfo)
         local SearchIcon = Library:CreateIcon(Library:GetIcon("search"), {
             Active = false,
             AnchorPoint = Vector2.new(0, 0.5),
+            BackgroundTransparency = 1,
             ImageColor3 = "FontColor",
             ImageTransparency = 0.5,
-            Position = UDim2.new(0, 8, 0.5, 0),
+            Position = UDim2.new(0, -20, 0.5, 0),
             Size = UDim2.fromOffset(14, 14),
-            ZIndex = (SearchBox.ZIndex or 1) + 1,
+            ZIndex = 2,
             Parent = SearchBox,
         })
         if not Library:GetIcon("search") then
@@ -12873,12 +12887,14 @@ function Library:CreateWindow(WindowInfo)
         --// Resize Button \\--
         if WindowInfo.Resizable then
             ResizeButton = New("TextButton", {
+                Name = "ResizeButton",
                 AnchorPoint = Vector2.new(1, 0),
                 BackgroundTransparency = 1,
                 Position = UDim2.new(1, -WindowInfo.CornerRadius / 4, 0, 0),
                 Size = UDim2.fromScale(1, 1),
                 SizeConstraint = Enum.SizeConstraint.RelativeYY,
                 Text = "",
+                ZIndex = 5,
                 Parent = BottomBar,
             })
 
@@ -12887,15 +12903,20 @@ function Library:CreateWindow(WindowInfo)
                     Tab:Resize(true)
                 end
             end)
-        end
 
-        Library:CreateIcon(ResizeIcon, {
-            ImageColor3 = "FontColor",
-            ImageTransparency = 0.5,
-            Position = UDim2.fromOffset(2, 2),
-            Size = UDim2.new(1, -4, 1, -4),
-            Parent = ResizeButton,
-        })
+            local ResizeIconImage = Library:CreateIcon(ResizeIcon, {
+                Active = false,
+                ImageColor3 = "FontColor",
+                ImageTransparency = 0.5,
+                Position = UDim2.fromOffset(2, 2),
+                Size = UDim2.new(1, -4, 1, -4),
+                ZIndex = 6,
+                Parent = ResizeButton,
+            })
+            if not ResizeIcon then
+                table.insert(ResizeIconSlots, ResizeIconImage)
+            end
+        end
 
         --// Tabs \\--
         Tabs = New("ScrollingFrame", {
